@@ -15,7 +15,7 @@ public static class RemoveChannelMemberEndpoint
                 async (Guid id, string userId, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new RemoveChannelMemberCommand(id, userId), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("RemoveChannelMember")
             .WithSummary("Remove a member (admin) or leave the channel (self)")

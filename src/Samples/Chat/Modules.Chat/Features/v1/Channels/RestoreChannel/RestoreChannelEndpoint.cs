@@ -15,7 +15,7 @@ public static class RestoreChannelEndpoint
                 async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new RestoreChannelCommand(id), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("RestoreChannel")
             .WithSummary("Restore an archived channel (admin moderation)")

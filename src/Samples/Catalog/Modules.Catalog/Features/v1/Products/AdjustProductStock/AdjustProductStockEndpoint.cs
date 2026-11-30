@@ -17,7 +17,7 @@ public static class AdjustProductStockEndpoint
                 {
                     ArgumentNullException.ThrowIfNull(body);
                     var command = body with { ProductId = productId };
-                    return Results.Ok(new { stock = await mediator.Send(command, ct) });
+                    return TypedResults.Ok(new ProductStockDto(await mediator.Send(command, ct)));
                 })
             .WithName("AdjustProductStock")
             .WithSummary("Adjust product stock by a delta (+/-)")

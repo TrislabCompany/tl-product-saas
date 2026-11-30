@@ -13,7 +13,7 @@ public static class ListChannelMessagesEndpoint
     internal static RouteHandlerBuilder MapListChannelMessagesEndpoint(this IEndpointRouteBuilder endpoints)
         => endpoints.MapGet("/channels/{id:guid}/messages",
                 async (Guid id, Guid? before, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
-                    Results.Ok(await mediator.Send(
+                    TypedResults.Ok(await mediator.Send(
                         new ListChannelMessagesQuery(id, before, pageSize ?? 50),
                         cancellationToken)))
             .WithName("ListChannelMessages")

@@ -22,7 +22,7 @@ class-variance-authority (shadcn-style) · `@microsoft/signalr`. Path alias `@` 
   - the health result, whose `status` the pages narrow to a union; a field the app narrows otherwise takes the generated type with that field replaced (`Omit<Schemas["TenantStatusDto"], "expiryState"> & { expiryState: TenantExpiryState }`);
   - status unions left open with `(string & {})`, so a value added after this build is shown raw; their members are in `src/api/generated/enums.ts`;
   - the dashboard's theme, which is also the PUT body;
-  - responses the document has no schema for: chat, tickets, notifications, the wallet's balance and transactions, and the file upload and download URLs, whose endpoints don't declare their response type (`.Produces<T>()`).
+  - responses the document has no schema for: notifications, the wallet's balance and transactions, and the file upload and download URLs. Their framework endpoints don't declare their response type yet (tl-framework#57 declares them; after that release, alias them too); a starter endpoint returns `TypedResults` (with a named type, never an anonymous one), so its response is in the document.
 - The generated types make every property required, as the API writes each one with `null` included, and type numbers as `number`, as the API writes them (the document also allows a string, which the API reads).
 - Keep `const BASE = "/api/v1/..."` and thin async functions calling `apiFetch` in each `src/api/{feature}.ts`.
 - Auth header `Authorization: Bearer <access>` from `tokenStore.getAccessToken()` (unless `skipAuth:true`).

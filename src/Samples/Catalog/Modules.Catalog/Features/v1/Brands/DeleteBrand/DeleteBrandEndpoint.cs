@@ -16,7 +16,7 @@ public static class DeleteBrandEndpoint
                 async (Guid brandId, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new DeleteBrandCommand(brandId), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("DeleteBrand")
             .WithSummary("Delete a brand")

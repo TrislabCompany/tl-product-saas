@@ -15,7 +15,7 @@ public static class RemoveProductImageEndpoint
                 async (Guid productId, Guid imageId, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new RemoveProductImageCommand(productId, imageId), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("RemoveProductImage")
             .WithSummary("Detach an image from a product")

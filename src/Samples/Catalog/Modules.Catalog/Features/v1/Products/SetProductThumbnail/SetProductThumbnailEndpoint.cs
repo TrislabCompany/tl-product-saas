@@ -15,7 +15,7 @@ public static class SetProductThumbnailEndpoint
                 async (Guid productId, Guid imageId, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new SetProductThumbnailCommand(productId, imageId), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("SetProductThumbnail")
             .WithSummary("Promote a product image to thumbnail (cover)")

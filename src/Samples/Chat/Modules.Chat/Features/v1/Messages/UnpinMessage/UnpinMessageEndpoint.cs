@@ -15,7 +15,7 @@ public static class UnpinMessageEndpoint
                 async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new UnpinMessageCommand(id), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("UnpinMessage")
             .WithSummary("Remove a pin from a message")

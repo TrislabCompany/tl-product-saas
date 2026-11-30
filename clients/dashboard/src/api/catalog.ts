@@ -306,8 +306,8 @@ export async function changeProductPrice(input: ChangeProductPriceInput): Promis
 
 export async function adjustProductStock(
   input: AdjustProductStockInput,
-): Promise<{ stock: number }> {
-  return apiFetch<{ stock: number }>(
+): Promise<Schemas["ProductStockDto"]> {
+  return apiFetch<Schemas["ProductStockDto"]>(
     `/api/v1/catalog/products/${encodeURIComponent(input.productId)}/stock`,
     {
       method: "PATCH",

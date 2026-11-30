@@ -216,6 +216,9 @@ export function Composer({
         editedAtUtc: null,
         deletedAtUtc: null,
         createdAtUtc: now,
+        isPinned: false,
+        pinnedByUserId: null,
+        pinnedAtUtc: null,
         attachments: attachment
           ? [
               {

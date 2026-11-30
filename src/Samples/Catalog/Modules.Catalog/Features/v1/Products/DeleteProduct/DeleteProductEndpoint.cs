@@ -16,7 +16,7 @@ public static class DeleteProductEndpoint
                 async (Guid productId, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new DeleteProductCommand(productId), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("DeleteProduct")
             .WithSummary("Delete a product")

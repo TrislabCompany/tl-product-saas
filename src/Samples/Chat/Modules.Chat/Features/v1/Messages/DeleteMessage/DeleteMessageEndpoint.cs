@@ -15,7 +15,7 @@ public static class DeleteMessageEndpoint
                 async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new DeleteMessageCommand(id), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("DeleteMessage")
             .WithSummary("Delete a message — author can delete own; moderators can delete any")

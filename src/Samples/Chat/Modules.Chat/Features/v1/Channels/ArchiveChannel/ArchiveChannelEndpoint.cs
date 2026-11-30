@@ -15,7 +15,7 @@ public static class ArchiveChannelEndpoint
                 async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new ArchiveChannelCommand(id), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("ArchiveChannel")
             .WithSummary("Soft-archive a channel (channel admin only)")
