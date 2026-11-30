@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { BACKEND_ENUMS } from "./backend-enums";
+import { API_ENUMS } from "../../src/api/generated/enums";
 import { INVOICE_STATUS_KEYS, statusKey, TOPUP_STATUS_KEYS } from "../../src/lib/status-keys";
 
 // Several labels build their catalog key from a value the API sends (`invoices.status.${status}`,
@@ -9,12 +9,13 @@ import { INVOICE_STATUS_KEYS, statusKey, TOPUP_STATUS_KEYS } from "../../src/lib
 // both locales can be missing the same key and still match — so a value the backend emits and the
 // catalog never learned about renders as the key itself.
 //
-// The member list comes from tests/i18n/backend-enums.ts, which Architecture.Tests keeps equal to the C#
-// enum, so adding a member to the enum without translating it fails a test instead of reaching a screen.
+// The member list comes from src/api/generated/enums.ts, generated from the API's OpenAPI document
+// (scripts/api-contract.mjs), so adding a member to the enum without translating it fails a test instead of
+// reaching a screen.
 
 function enumMembers(enumName: string): readonly string[] {
-  const members = BACKEND_ENUMS[enumName];
-  expect(members, `${enumName} is not in tests/i18n/backend-enums.ts`).toBeDefined();
+  const members = (API_ENUMS as Record<string, readonly string[]>)[enumName];
+  expect(members, `${enumName} is not an enum of the API (src/api/generated/enums.ts)`).toBeDefined();
   return members!;
 }
 

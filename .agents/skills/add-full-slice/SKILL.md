@@ -41,7 +41,7 @@ the order of operations and the **contract** that keeps the two halves in sync.
 |---|---|
 | Endpoint route `api/v{n}/{module}/{resources}` | `apiFetch` path |
 | Request: the `Command`/`Query` record fields | request body / query-param keys (admin params PascalCase; **body JSON camelCase**) |
-| Response: the DTO record (camelCase JSON) | the hand-written TS `type` |
+| Response: the DTO record (camelCase JSON) | the generated type, aliased in `src/api/{resource}.ts` after `node scripts/api-contract.mjs` |
 | `.RequirePermission({X}Permissions...)` | (admin) `RouteGuard perms` + the mirrored constant; (dashboard) `perm` in `nav-data.ts` + `guarded(navGate(…))` |
 | Paginated → `PagedResponse<T>` | `PagedResponse<T>` (admin: `@/lib/api-types`; dashboard: inline) |
 

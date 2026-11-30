@@ -1,22 +1,18 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/lib/api-types";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 export type { PagedResponse } from "@/lib/api-types";
 
 export type TenantExpiryState = "Active" | "InGrace" | "Expired" | (string & {});
 
-export type TenantDto = {
-  id: string;
-  name: string;
-  adminEmail: string;
-  isActive: boolean;
-  validUpto: string;
-  issuer?: string;
-  /** Present on the status endpoint (TenantStatusDto); absent on the list projection. */
-  plan?: string | null;
-  expiryState?: TenantExpiryState;
-  graceEndsUtc?: string;
-};
+// The API's types come from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
+export type TenantDto = Schemas["TenantDto"];
+
+/** The status endpoint's view of a tenant: the list's fields, the plan and where it is in its expiry. */
+export type TenantStatusDto = Omit<Schemas["TenantStatusDto"], "expiryState"> & { expiryState: TenantExpiryState };
 
 export type ListTenantsParams = {
   pageNumber?: number;
@@ -35,48 +31,12 @@ export type CreateTenantInput = {
   planKey?: string | null;
 };
 
-export type RenewTenantResponse = {
-  tenantId: string;
-  validUpto: string;
-  planKey: string;
-  planChanged: boolean;
-};
-
-export type AdjustTenantValidityResponse = {
-  tenantId: string;
-  validUpto: string;
-};
-
-export type CreateTenantResponse = {
-  id: string;
-  provisioningCorrelationId?: string;
-  status?: string;
-};
-
-export type TenantLifecycleResult = {
-  tenantId: string;
-  isActive: boolean;
-};
-
-export type TenantProvisioningStep = {
-  step: string;
-  status: string;
-  startedUtc?: string | null;
-  completedUtc?: string | null;
-  error?: string | null;
-};
-
-export type TenantProvisioningStatus = {
-  tenantId: string;
-  status: string;
-  correlationId: string;
-  currentStep?: string | null;
-  error?: string | null;
-  createdUtc: string;
-  startedUtc?: string | null;
-  completedUtc?: string | null;
-  steps: TenantProvisioningStep[];
-};
+export type RenewTenantResponse = Schemas["RenewTenantCommandResponse"];
+export type AdjustTenantValidityResponse = Schemas["AdjustTenantValidityCommandResponse"];
+export type CreateTenantResponse = Schemas["CreateTenantCommandResponse"];
+export type TenantLifecycleResult = Schemas["TenantLifecycleResultDto"];
+export type TenantProvisioningStep = Schemas["TenantProvisioningStepDto"];
+export type TenantProvisioningStatus = Schemas["TenantProvisioningStatusDto"];
 
 export async function listTenants(params: ListTenantsParams = {}): Promise<PagedResponse<TenantDto>> {
   const query = new URLSearchParams();
@@ -86,8 +46,8 @@ export async function listTenants(params: ListTenantsParams = {}): Promise<Paged
   return apiFetch<PagedResponse<TenantDto>>(`/api/v1/tenants/?${query.toString()}`);
 }
 
-export async function getTenantStatus(id: string): Promise<TenantDto> {
-  return apiFetch<TenantDto>(`/api/v1/tenants/${encodeURIComponent(id)}/status`);
+export async function getTenantStatus(id: string): Promise<TenantStatusDto> {
+  return apiFetch<TenantStatusDto>(`/api/v1/tenants/${encodeURIComponent(id)}/status`);
 }
 
 export async function getTenantProvisioningStatus(id: string): Promise<TenantProvisioningStatus> {
@@ -129,13 +89,10 @@ export async function adjustTenantValidity(id: string, validUpto: string): Promi
   });
 }
 
-export type RestoreAdminAccessOutcome = "RoleAssigned" | "Invited";
+export type RestoreAdminAccessOutcome = Schemas["RestoreAdminAccessOutcome"];
 
-export type RestoreAdminAccessResponse = {
-  outcome: RestoreAdminAccessOutcome;
-  /** How many of the tenant's active Admins were told by e-mail. */
-  adminsNotified: number;
-};
+/** `adminsNotified`: how many of the tenant's active Admins were told by e-mail. */
+export type RestoreAdminAccessResponse = Schemas["RestoreAdminAccessResponse"];
 
 /**
  * Gives a tenant an Admin again, after the operator checked with the customer (D-44): an active member with the
@@ -183,47 +140,11 @@ export async function retryTenantProvisioning(id: string): Promise<TenantProvisi
 // root-operator override middleware permits this for root callers.
 // ─────────────────────────────────────────────────────────────────────────
 
-export type PaletteDto = {
-  primary: string;
-  secondary: string;
-  tertiary: string;
-  background: string;
-  surface: string;
-  error: string;
-  warning: string;
-  success: string;
-  info: string;
-};
-
-export type BrandAssetsDto = {
-  logoUrl?: string | null;
-  logoDarkUrl?: string | null;
-  faviconUrl?: string | null;
-  deleteLogo?: boolean;
-  deleteLogoDark?: boolean;
-  deleteFavicon?: boolean;
-};
-
-export type TypographyDto = {
-  fontFamily: string;
-  headingFontFamily: string;
-  fontSizeBase: number;
-  lineHeightBase: number;
-};
-
-export type LayoutDto = {
-  borderRadius: string;
-  defaultElevation: number;
-};
-
-export type TenantThemeDto = {
-  lightPalette: PaletteDto;
-  darkPalette: PaletteDto;
-  brandAssets: BrandAssetsDto;
-  typography: TypographyDto;
-  layout: LayoutDto;
-  isDefault: boolean;
-};
+export type PaletteDto = Schemas["PaletteDto"];
+export type BrandAssetsDto = Schemas["BrandAssetsDto"];
+export type TypographyDto = Schemas["TypographyDto"];
+export type LayoutDto = Schemas["LayoutDto"];
+export type TenantThemeDto = Schemas["TenantThemeDto"];
 
 /** Fetch a tenant's theme, read through the `tenant` header. Caller needs MultitenancyPermissions.Tenants.ViewTheme. */
 export async function getTenantTheme(tenantId: string): Promise<TenantThemeDto> {

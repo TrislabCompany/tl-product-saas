@@ -8,10 +8,11 @@ import { apiFetch } from "@/lib/api-client";
 // Unlike the admin app, the dashboard never targets a *different* tenant, so
 // we send NO `tenant:` header: every call operates on the signed-in tenant.
 //
-// Types mirror clients/admin/src/api/tenants.ts (the two Vite apps duplicate
-// by design — no cross-app imports). Keep the shapes in sync if the server
-// DTO changes. Typography + layout exist on the server DTO but the editor
-// omits them (parity with the admin card's v1 scope).
+// Hand-written, not from src/api/generated/schema.d.ts: the theme is also the
+// PUT body, which leaves out the uploads (logo, logoDark, favicon) that the
+// generated BrandAssetsDto lists. Keep the shapes equal to the server DTO.
+// Typography + layout exist on the server DTO but the editor omits them
+// (parity with the admin card's v1 scope).
 // ─────────────────────────────────────────────────────────────────────────
 
 export type PaletteDto = {

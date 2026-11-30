@@ -18,6 +18,8 @@ import { pathToFileURL } from 'node:url';
 // The parts, in the order they run, each with the commands it runs from the repository root.
 export const PARTS = {
   api: ['dotnet test src/App.slnx'],
+  // The committed OpenAPI document and the apps' generated types are what the API builds today.
+  contract: ['node scripts/api-contract.mjs --check'],
   admin: ['bash scripts/test-clients.sh admin'],
   dashboard: ['bash scripts/test-clients.sh dashboard'],
   smoke: ['bash scripts/smoke-test.sh'],
@@ -58,15 +60,23 @@ export const RULES = [
   ['scripts/affected-tests.test.mjs', ['scripts']],
   ['scripts/update-from-template.mjs', ['scripts']],
   ['scripts/update-from-template.test.mjs', ['scripts']],
+  ['scripts/api-contract.mjs', ['contract']],
   ['.github/workflows/ci.yml', 'all'],
-  // The API, its modules and the samples, their build settings and the SDK: the .NET tests and the smoke test.
-  ['src/**', ['api', 'smoke']],
-  ['global.json', ['api', 'smoke']],
-  ['nuget.config', ['api', 'smoke']],
+  // The API, its modules and the samples, their build settings and the SDK: the .NET tests, the smoke test, and
+  // the contract the React apps are typed from.
+  ['src/**', ['api', 'contract', 'smoke']],
+  ['global.json', ['api', 'contract', 'smoke']],
+  ['nuget.config', ['api', 'contract', 'smoke']],
   ['.config/**', ['api', 'smoke']],
   ['.editorconfig', ['api']],
   ['coverage.runsettings', ['api']],
   ['scripts/smoke-test.sh', ['smoke']],
+  // The contract: the document, each app's generated types, and the generator's version in each app.
+  ['clients/openapi/**', ['contract']],
+  ['clients/admin/src/api/generated/**', ['contract', 'admin']],
+  ['clients/dashboard/src/api/generated/**', ['contract', 'dashboard']],
+  ['clients/admin/package*.json', ['contract', 'admin']],
+  ['clients/dashboard/package*.json', ['contract', 'dashboard']],
   // Each React app on its own. Their Playwright tests mock the API, so an API change doesn't run them.
   ['clients/admin/**', ['admin']],
   ['clients/dashboard/**', ['dashboard']],

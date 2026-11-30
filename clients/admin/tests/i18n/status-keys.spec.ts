@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { BACKEND_ENUMS } from "./backend-enums";
+import { API_ENUMS } from "../../src/api/generated/enums";
 import {
   IMPERSONATION_REQUEST_STATUS_KEYS,
   IMPERSONATION_STATUS_KEYS,
@@ -15,14 +15,15 @@ import {
 // what shipped for top-ups: approving one moves it to `Invoiced`, and the badge read
 // "status.invoiced".
 //
-// The member list comes from tests/i18n/backend-enums.ts, which Architecture.Tests keeps equal to the C#
-// enum, so adding a member to the enum without translating it fails a test instead of reaching a screen. Where the app maps a
+// The member list comes from src/api/generated/enums.ts, generated from the API's OpenAPI document
+// (scripts/api-contract.mjs), so adding a member to the enum without translating it fails a test instead of
+// reaching a screen. Where the app maps a
 // status to its key (src/lib/status-keys.ts) the test reads that map, so a member the map lacks fails
 // too; where it still builds the key from the value, the test applies the same transformation.
 
 function enumMembers(enumName: string): readonly string[] {
-  const members = BACKEND_ENUMS[enumName];
-  expect(members, `${enumName} is not in tests/i18n/backend-enums.ts`).toBeDefined();
+  const members = (API_ENUMS as Record<string, readonly string[]>)[enumName];
+  expect(members, `${enumName} is not an enum of the API (src/api/generated/enums.ts)`).toBeDefined();
   return members!;
 }
 
