@@ -20,9 +20,10 @@ Runs once, in the first pull request of a new product repository. The skill is `
 3. **Dry run:** `pwsh scripts/init-product.ps1 -Keep <list> -Slug <id> -PortBlock <n> -DryRun`. Read what it would delete. `-Keep none` keeps only Identity, Multitenancy and Auditing.
 4. **Run it:** `pwsh scripts/init-product.ps1 -Keep <list> -Slug <id> -PortBlock <n> -TemplateVersion <vX.Y.Z> -TemplateCommit <full sha of the tag>`. It removes the tagged lines of a removed module and strips every tag of a kept one, deletes the removed samples' folders, tests, pages and catalogs, deletes what only the template needs (`template-manifest.yaml` and the `template-only` paths), writes the local ports, the database `trislab_<slug>` and the compose project name into `.env.example` and `docker-compose.yml`, and writes `.template-version`.
 5. **Delete the front-end pages of a removed framework module** by hand in `clients/admin` and `clients/dashboard` ([docs/modules.md](../../../docs/modules.md#3-delete-a-module), step 3): their pages, API calls, menu entries and permission entries. The script removes only what the samples own.
-6. **Check:** `dotnet test src/App.slnx`; in each client `npm ci`, `npm run lint` and `npm run build`; `bash scripts/smoke-test.sh`. Fix what the removal broke.
-7. **Write the product's own files:** `README.md` (what the product is, from its definition, no client data), and `AGENTS.md` (replace the Role block with the product's, keep the rules). The repository is public: no client names, prices or personal data.
-8. **Commit and open the PR** `Initialise <product> from template-saas vX.Y.Z`. Never merge or approve it.
+6. **Regenerate the contract:** `node scripts/api-contract.mjs`. The committed OpenAPI document and the apps' generated types (`src/api/generated/`) still describe the removed modules until it runs; `ci / ci` fails on them. A type error in a client then shows an API call of a removed module.
+7. **Check:** `dotnet test src/App.slnx`; in each client `npm ci`, `npm run lint` and `npm run build`; `bash scripts/smoke-test.sh`. Fix what the removal broke.
+8. **Write the product's own files:** `README.md` (what the product is, from its definition, no client data), and `AGENTS.md` (replace the Role block with the product's, keep the rules). The repository is public: no client names, prices or personal data.
+9. **Commit and open the PR** `Initialise <product> from template-saas vX.Y.Z`. Never merge or approve it.
 
 ## Rules
 

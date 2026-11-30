@@ -111,6 +111,7 @@ The script has these parts, and runs the ones the changed paths need, by the rul
 | Part | Runs | For a change to |
 | --- | --- | --- |
 | `api` | `dotnet test src/App.slnx` | `src/`, `global.json`, `nuget.config` |
+| `contract` | `node scripts/api-contract.mjs --check`: the committed OpenAPI document and the apps' generated types match the API | `src/`, `clients/openapi/`, `clients/<app>/src/api/generated/`, the apps' `package.json` |
 | `admin`, `dashboard` | `bash scripts/test-clients.sh <app>`: the app's lint and its Playwright tests, with the API mocked | `clients/<app>/` |
 | `smoke` | `bash scripts/smoke-test.sh` | `src/`, `global.json`, `nuget.config` |
 

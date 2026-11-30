@@ -55,7 +55,7 @@ playbook is the review procedure, not a second copy of the rules.
 
 ### Frontend (`frontend/*` rules)
 
-- Hand-written types + `apiFetch`; mutation data passed via `mutate(arg)`; query keys hierarchical; admin gates routes with `RouteGuard` + mirrors the permission; dashboard uses `withSuspense`, and `guarded(navGate(…))` for a page behind a permission.
+- Generated types (aliased from `src/api/generated/schema.d.ts`; the contract regenerated after an API change) + `apiFetch`; mutation data passed via `mutate(arg)`; query keys hierarchical; admin gates routes with `RouteGuard` + mirrors the permission; dashboard uses `withSuspense`, and `guarded(navGate(…))` for a page behind a permission.
 
 ## Commands
 

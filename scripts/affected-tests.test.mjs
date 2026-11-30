@@ -9,21 +9,30 @@ test('documentation alone runs no test', () => {
   assert.deepEqual(parts('README.md', 'docs/modules.md', 'clients/admin/README.md', '.claude/rules/testing.md', 'LICENSE'), []);
 });
 
-test('a change to the API or a sample runs the .NET tests and the smoke test', () => {
-  assert.deepEqual(parts('src/Host/App.Api/Program.cs'), ['api', 'smoke']);
-  assert.deepEqual(parts('src/Samples/Catalog/Catalog.cs'), ['api', 'smoke']);
-  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'smoke']);
+test('a change to the API or a sample runs the .NET tests, the contract check and the smoke test', () => {
+  assert.deepEqual(parts('src/Host/App.Api/Program.cs'), ['api', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Samples/Catalog/Catalog.cs'), ['api', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'contract', 'smoke']);
+});
+
+test('a change to the contract checks it, and runs the app whose types changed', () => {
+  assert.deepEqual(parts('clients/openapi/App.Api.json'), ['contract']);
+  assert.deepEqual(parts('scripts/api-contract.mjs'), ['contract']);
+  assert.deepEqual(parts('clients/admin/src/api/generated/schema.d.ts'), ['contract', 'admin']);
+  assert.deepEqual(parts('clients/dashboard/src/api/generated/enums.ts'), ['contract', 'dashboard']);
 });
 
 test('a change to one React app runs only its tests', () => {
   assert.deepEqual(parts('clients/admin/src/App.tsx'), ['admin']);
-  assert.deepEqual(parts('clients/dashboard/package.json'), ['dashboard']);
+  assert.deepEqual(parts('clients/dashboard/src/api/tickets.ts'), ['dashboard']);
+  assert.deepEqual(parts('clients/dashboard/package.json'), ['contract', 'dashboard']);
   assert.deepEqual(parts('scripts/test-clients.sh'), ['admin', 'dashboard']);
 });
 
 test('the parts run in PARTS order', () => {
   assert.deepEqual(parts('clients/dashboard/src/a.ts', 'src/Host/App.Api/Program.cs', 'clients/admin/src/a.ts'), [
     'api',
+    'contract',
     'admin',
     'dashboard',
     'smoke',

@@ -11,7 +11,7 @@ Checked by: `tsc -b` with `strict`, `noUnusedLocals` and `noUnusedParameters` (`
 ## Types
 
 - No `any`. Use `unknown` and narrow it, or write the type. An `as` cast only at a boundary where the type is known (a parsed `config.json`), with a comment.
-- DTO types are hand-written in `src/api/<feature>.ts`, with the API's field names. One type per response; don't reuse a response type as a form type.
+- DTO types come from the API's OpenAPI document: alias the generated type in `src/api/<feature>.ts` (`.claude/rules/frontend/shared.md`), and hand-write one only where the document lacks it. One type per response; don't reuse a response type as a form type.
 - Prefer `type` for data shapes and unions, string-literal unions over `enum`.
 
 ## Components

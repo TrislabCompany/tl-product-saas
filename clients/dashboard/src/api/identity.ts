@@ -1,5 +1,8 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/api/paged";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // -----------------------------
 // Types
@@ -427,15 +430,10 @@ export async function removeUserFromGroup(groupId: string, userId: string): Prom
 // Impersonation
 // -----------------------------
 
-export type ImpersonationResponse = {
-  accessToken: string;
-  accessTokenExpiresAt: string;
-  actorUserId: string;
-  actorTenantId: string;
-  impersonatedUserId: string;
-  impersonatedTenantId: string;
-};
+// The API's types come from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
+export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 
+/** Hand-written: the end endpoint's response has no schema in the OpenAPI document. */
 export type EndImpersonationResponse = {
   accessToken: string;
   refreshToken: string;
@@ -447,24 +445,9 @@ export type EndImpersonationResponse = {
 // with a reason, the user approves or denies it here, and only an approved request starts, once. The user can
 // deny it at any time, which also ends the impersonation it started.
 
-/** The request's status as the API computes it; a status added after this build is shown raw. */
-export type ImpersonationRequestStatus = "Pending" | "Approved" | "Denied" | "Used" | "Expired";
-
-export type ImpersonationRequestDto = {
-  id: string;
-  actorUserId: string;
-  actorUserName?: string | null;
-  actorTenantId: string;
-  targetUserId: string;
-  targetUserName?: string | null;
-  targetTenantId: string;
-  reason: string;
-  requestedAtUtc: string;
-  expiresAtUtc: string;
-  answeredAtUtc?: string | null;
-  grantId?: string | null;
-  status: ImpersonationRequestStatus;
-};
+/** The request's status as the API computes it. */
+export type ImpersonationRequestStatus = Schemas["ImpersonationRequestStatus"];
+export type ImpersonationRequestDto = Schemas["ImpersonationRequestDto"];
 
 const IMPERSONATION = "/api/v1/identity/impersonation";
 

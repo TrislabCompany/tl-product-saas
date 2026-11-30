@@ -1,4 +1,7 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // Impersonation only reads and needs the user's approval (the framework's D-44 rule):
 //   1. the operator requests access to one user, with a reason (`requestImpersonation`);
@@ -10,30 +13,12 @@ import { apiFetch } from "@/lib/api-client";
 // The admin never holds an impersonation session itself, so ending one from here is revoking its grant
 // (`revokeImpersonationGrant` in impersonation-grants.ts).
 
-/** The request's status as the API computes it; a status added after this build is shown raw. */
-export type ImpersonationRequestStatus = "Pending" | "Approved" | "Denied" | "Used" | "Expired";
+// The API's types come from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
 
-export type ImpersonationRequestDto = {
-  id: string;
-  actorUserId: string;
-  actorUserName?: string | null;
-  actorTenantId: string;
-  targetUserId: string;
-  targetUserName?: string | null;
-  targetTenantId: string;
-  reason: string;
-  requestedAtUtc: string;
-  expiresAtUtc: string;
-  answeredAtUtc?: string | null;
-  grantId?: string | null;
-  status: ImpersonationRequestStatus;
-};
-
-export type RequestImpersonationInput = {
-  targetUserId: string;
-  targetTenantId: string;
-  reason: string;
-};
+/** The request's status as the API computes it. */
+export type ImpersonationRequestStatus = Schemas["ImpersonationRequestStatus"];
+export type ImpersonationRequestDto = Schemas["ImpersonationRequestDto"];
+export type RequestImpersonationInput = Schemas["RequestImpersonationCommand"];
 
 /** Asks the user for access. A second open request for the same user is a 409. */
 export function requestImpersonation(input: RequestImpersonationInput): Promise<ImpersonationRequestDto> {
@@ -53,14 +38,7 @@ export function listSentImpersonationRequests(
   return apiFetch<ImpersonationRequestDto[]>(`/api/v1/identity/impersonation/requests?${q.toString()}`);
 }
 
-export type ImpersonationResponse = {
-  accessToken: string;
-  accessTokenExpiresAt: string;
-  actorUserId: string;
-  actorTenantId: string;
-  impersonatedUserId: string;
-  impersonatedTenantId: string;
-};
+export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 
 /**
  * Starts an approved request; each request starts once. `durationMinutes` is 1..60, and null lets the

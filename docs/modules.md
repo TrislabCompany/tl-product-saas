@@ -42,7 +42,7 @@ A new product keeps only the modules it chooses: `pwsh scripts/init-product.ps1 
 1. Remove it from the four places in the two `Program.cs` files, and its project or package references from `App.Api` and `App.DbMigrator`.
 2. Delete `src/Modules/<Name>` (its migrations go with it) and its tests, and remove them from `src/App.slnx`.
 3. Delete its pages, API calls and menu entries in `clients/admin` and `clients/dashboard`, its permission entries, and its part of the demo data in `src/Host/App.DbMigrator/DemoSeed/DemoSeeder.cs`.
-4. Run `dotnet test src/App.slnx`, `bash scripts/smoke-test.sh` and build both front ends. A module that another one still uses fails the build, through the other's reference to its `.Contracts`.
+4. Run `node scripts/api-contract.mjs` (the OpenAPI document and the apps' generated types lose the module), then `dotnet test src/App.slnx`, `bash scripts/smoke-test.sh` and build both front ends. A module that another one still uses fails the build, through the other's reference to its `.Contracts`.
 
 Deleting a module leaves its tables in an existing database: a later migration in another module doesn't touch them. Drop them by hand, or start the Environment's database empty.
 

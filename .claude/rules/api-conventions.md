@@ -79,7 +79,7 @@ The API, the `.Contracts` projects and the integration events are contracts: the
 - Errors are always ProblemDetails (RFC 9457) with `traceId`; validation errors in `errors` keyed by the field name. Don't invent another error shape.
 - Lists are pages: `IPagedQuery` in, `PagedResponse<T>` out, `PageSize` capped by the validator.
 - Times are UTC, named `…Utc` (`CreatedAtUtc`), ISO 8601 on the wire. Ids are `Guid` (`Guid.CreateVersion7()`). Money is `decimal` next to its `Currency`.
-- Document every endpoint for OpenAPI: `.WithName`, `.WithSummary`, `.Produces<T>()` and the error codes it returns. The front ends' hand-written types follow it.
+- Document every endpoint for OpenAPI: `.WithName`, `.WithSummary`, `.Produces<T>()` and the error codes it returns. The React apps are typed from that document: after changing an endpoint or a DTO, run `node scripts/api-contract.mjs` and commit `clients/openapi/` and each app's `src/api/generated/` (`ci / ci` checks them).
 
 ## Adding a feature (checklist)
 

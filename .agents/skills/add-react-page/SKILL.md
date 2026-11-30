@@ -22,7 +22,7 @@ The frontend slice. Read `.claude/rules/frontend/shared.md` plus the app file (`
 | Route wrapper | `<RouteGuard perms={[…]}>` | `withSuspense(<X/>)`, or `guarded(navGate("/x"), <X/>)` for a page behind a permission |
 | Permissions | mirror in `src/lib/permissions.ts` | fetched from `GET /identity/permissions` (not JWT); the gate is `perm`/`anyPerm` on the item in `nav-data.ts`, read by both the menu and the route (`navGate`); the server 403 backstops |
 
-Shared everywhere: types are **hand-written** (no codegen); `apiFetch<T>` from `@/lib/api-client`; `cn()` from `@/lib/cn`; `env.apiBase` from runtime `/config.json`; CVA `components/ui` + `components/list` primitives; Tailwind v4 CSS-first (tokens in `src/styles/globals.css`); `toast` from `sonner`; pages are **named exports**; `placeholderData: keepPreviousData` (v5).
+Shared everywhere: types come from the API's OpenAPI document (`src/api/generated/schema.d.ts`, `node scripts/api-contract.mjs` after the backend change), aliased in `src/api/{resource}.ts`; `apiFetch<T>` from `@/lib/api-client`; `cn()` from `@/lib/cn`; `env.apiBase` from runtime `/config.json`; CVA `components/ui` + `components/list` primitives; Tailwind v4 CSS-first (tokens in `src/styles/globals.css`); `toast` from `sonner`; pages are **named exports**; `placeholderData: keepPreviousData` (v5).
 
 ## Step 1 — API module (`src/api/{resource}.ts`)
 
@@ -143,7 +143,7 @@ hand (`.agents/rules/frontend/shared.md`, Translations).
 
 ## Checklist
 
-- [ ] API module: hand-written types, `apiFetch`, correct param casing per app (Pascal=admin, camel=dashboard)
+- [ ] API module: generated types (contract regenerated and committed), `apiFetch`, correct param casing per app (Pascal=admin, camel=dashboard)
 - [ ] English keys in `src/locales/en-US/{ns}.json` (sl-SI optional); every visible string, toast and `aria-label` through `t()`
 - [ ] Page is a **named export**; `useQuery` key hierarchical + `placeholderData: keepPreviousData`
 - [ ] Mutation passes data via `mutate(arg)`, invalidates in `onSuccess`

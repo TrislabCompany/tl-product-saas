@@ -10,10 +10,18 @@
 		     kills startup. Named cultures are all it needs: resource lookup goes by name, and formatting is
 		     pinned to InvariantCulture by design (see UseTrislabLocalization). -->
 		<PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+
+		<!-- The OpenAPI document the React apps are typed from is written by scripts/api-contract.mjs, not by every
+		     build: generating it runs the host under dotnet-getdocument, which a test or image build doesn't need. -->
+		<OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
