@@ -21,6 +21,8 @@ for app in "${apps[@]}"; do
   npm run lint
   # No raw colour outside a theme.css (docs/theme.md).
   npx framework-ui-check-colors src
+  # Every text in both languages, no catalog over 300 keys, the first screen's texts within budget (.claude/rules/frontend/shared.md).
+  npm run check:i18n
   # Skips the download when this Chromium is already installed. --with-deps adds the system libraries on CI.
   if [ -n "${CI:-}" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
   npx playwright test

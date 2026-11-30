@@ -1,4 +1,4 @@
 namespace Trislab.Modules.Chat.Localization;
 
-/// <summary>Marker type binding <c>IStringLocalizer&lt;ChatResources&gt;</c> to the Chat resx catalog.</summary>
+/// <summary>Marker type binding <c>IStringLocalizer&lt;ChatResources&gt;</c> to the Chat JSON catalog.</summary>
 public sealed class ChatResources;

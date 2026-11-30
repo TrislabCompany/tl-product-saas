@@ -1,0 +1,14 @@
+{
+  "Tickets.TicketNotFound": "Ticket {0} not found.",
+  "Tickets.ClosedCannotResolve": "A closed ticket cannot be resolved — reopen it first.",
+  "Tickets.OnlyResolvedCanClose": "Only a resolved ticket can be closed — current status is {0}. Resolve it first.",
+  "Tickets.ClosedCannotEdit": "A closed ticket cannot be edited — reopen it first.",
+  "Tickets.ClosedCannotComment": "A closed ticket cannot accept new comments — reopen it first.",
+  "Tickets.CannotAssignInStatus": "Cannot assign a ticket in status {0} — reopen it first.",
+  "Tickets.CommentAuthorRequired": "Cannot post a comment without an authenticated author.",
+  "Tickets.ReporterRequired": "Cannot create a ticket without an authenticated reporter.",
+  "TicketStatus.Open": "Open",
+  "TicketStatus.InProgress": "In progress",
+  "TicketStatus.Resolved": "Resolved",
+  "TicketStatus.Closed": "Closed"
+}

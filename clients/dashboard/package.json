@@ -9,6 +9,7 @@
     "preview": "vite preview --port 4174",
     "lint": "eslint . --max-warnings 0",
     "check:colors": "framework-ui-check-colors src",
+    "check:i18n": "framework-ui-check-i18n src/locales --eager common,auth,notifications",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
@@ -20,7 +21,7 @@
     "@radix-ui/react-slot": "^1.5.0",
     "@tanstack/react-query": "^5.105.3",
     "@tanstack/react-virtual": "^3.14.26",
-    "@trislabcompany/framework-ui": "0.8.0",
+    "@trislabcompany/framework-ui": "0.9.0-pr.59.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

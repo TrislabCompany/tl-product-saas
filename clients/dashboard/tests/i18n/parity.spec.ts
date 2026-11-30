@@ -30,7 +30,7 @@ const catalogFiles = (locale: string): string[] =>
     .sort();
 
 // One entry per shipped namespace. Add new namespaces here as each wave lands.
-const NAMESPACES = ["common", "auth", "settings", "identity", "overview", "subscription", "activity", "catalog", "tickets", "files", "audits", "commandPalette", "notifications", "system", "chat", "health"];
+const NAMESPACES = ["common", "auth", "settings", "identity", "identityRoles", "identityGroups", "overview", "subscription", "activity", "catalog", "tickets", "files", "audits", "commandPalette", "notifications", "system", "chat", "health"];
 
 // Slovenian has four plural forms (_one, _two, _few, _other); English has two. A sl-SI plural
 // form is not an orphan when en-US has the same key with _one or _other.

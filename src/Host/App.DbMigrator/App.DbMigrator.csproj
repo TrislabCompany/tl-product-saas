@@ -39,6 +39,7 @@
     <ProjectReference Include="..\..\Samples\Tickets\Modules.Tickets.Contracts\Modules.Tickets.Contracts.csproj" /> <!-- [module:Tickets] -->
     <PackageReference Include="Trislab.Modules.Webhooks" /> <!-- [module:Webhooks] -->
     <PackageReference Include="Trislab.Modules.Notifications" /> <!-- [module:Notifications] -->
+    <PackageReference Include="Trislab.Modules.Translations" /> <!-- [module:Translations] -->
   </ItemGroup>
 
   <!-- Share configuration with the API so connection strings + tenant options

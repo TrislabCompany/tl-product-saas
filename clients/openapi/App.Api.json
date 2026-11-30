@@ -3121,6 +3121,162 @@
         ]
       }
     },
+    "/api/v1/translations/overrides": {
+      "get": {
+        "tags": [
+          "Translations"
+        ],
+        "summary": "The product's overrides of one language and namespace, with an ETag",
+        "operationId": "GetTranslationOverrides",
+        "parameters": [
+          {
+            "name": "lng",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ns",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Translations"
+        ],
+        "summary": "Set the text of one key in one language and namespace",
+        "operationId": "SetTranslationOverride",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTranslationOverrideCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOverrideDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/translations/overrides/all": {
+      "get": {
+        "tags": [
+          "Translations"
+        ],
+        "summary": "Every translation override of the product, optionally of one language and namespace",
+        "operationId": "ListTranslationOverrides",
+        "parameters": [
+          {
+            "name": "lng",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ns",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationOverrideDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/translations/overrides/{id}": {
+      "delete": {
+        "tags": [
+          "Translations"
+        ],
+        "summary": "Remove one translation override",
+        "operationId": "DeleteTranslationOverride",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/tenants/{id}/activation": {
       "post": {
         "tags": [
@@ -13591,6 +13747,29 @@
           }
         }
       },
+      "SetTranslationOverrideCommand": {
+        "required": [
+          "culture",
+          "namespace",
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "culture": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
       "SignInResponse": {
         "required": [
           "accessToken",
@@ -14330,6 +14509,39 @@
           "Rejected",
           "Cancelled"
         ]
+      },
+      "TranslationOverrideDto": {
+        "required": [
+          "id",
+          "culture",
+          "namespace",
+          "key",
+          "value",
+          "updatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "culture": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "TwoFactorEnrollmentResponse": {
         "required": [
@@ -15291,6 +15503,9 @@
     },
     {
       "name": "Tickets"
+    },
+    {
+      "name": "Translations"
     },
     {
       "name": "Webhooks"

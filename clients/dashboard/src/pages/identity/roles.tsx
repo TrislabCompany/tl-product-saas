@@ -54,7 +54,7 @@ function newGuid(): string {
 }
 
 export function RolesPage() {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   const [createOpen, setCreateOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -193,14 +193,14 @@ export function RolesPage() {
 //  Rows
 // ───────────────────────────────────────────────────────────────────────
 
-function permissionLabel(role: RoleDto, t: TFunction<"identity">) {
+function permissionLabel(role: RoleDto, t: TFunction<"identityRoles">) {
   if (role.permissions === undefined || role.permissions === null)
     return t("rolesList.permNone");
   return t("rolesList.perm", { count: role.permissions.length });
 }
 
 function RoleMobileCard({ role }: { role: RoleDto }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   const isSystem = SYSTEM_ROLE_NAMES.has(role.name.toLowerCase());
   return (
     <EntityMobileCard
@@ -239,7 +239,7 @@ function RoleMobileCard({ role }: { role: RoleDto }) {
 }
 
 function RoleDesktopRow({ role, isLast }: { role: RoleDto; isLast: boolean }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   const isSystem = SYSTEM_ROLE_NAMES.has(role.name.toLowerCase());
   return (
     <EntityListRow className={DESKTOP_COLS} isLast={isLast}>
@@ -293,7 +293,7 @@ function CreateRoleDialog({
   open: boolean;
   onClose: () => void;
 }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [name, setName] = useState("");

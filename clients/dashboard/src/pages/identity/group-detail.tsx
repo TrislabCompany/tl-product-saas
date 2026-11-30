@@ -61,20 +61,20 @@ import {
 import { describe, pad2 } from "@/lib/list-helpers";
 import { cn } from "@/lib/cn";
 
-function memberDisplay(m: GroupMemberDto, t: TFunction<"identity">): string {
+function memberDisplay(m: GroupMemberDto, t: TFunction<"identityGroups">): string {
   const parts = [m.firstName, m.lastName].filter(Boolean);
   if (parts.length > 0) return parts.join(" ");
   return m.userName ?? m.email ?? t("groupDetail.unknownUser");
 }
 
-function userDisplay(u: UserDto, t: TFunction<"identity">): string {
+function userDisplay(u: UserDto, t: TFunction<"identityGroups">): string {
   const parts = [u.firstName, u.lastName].filter(Boolean);
   if (parts.length > 0) return parts.join(" ");
   return u.userName ?? u.email ?? t("groupDetail.unknownUser");
 }
 
 export function GroupDetailPage() {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   const { groupId = "" } = useParams<{ groupId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -475,7 +475,7 @@ function RoleToggleRow({
   selected: boolean;
   onToggle: () => void;
 }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   return (
     <li
       className={cn(
@@ -526,7 +526,7 @@ function AddMembersDialog({
   existingMemberIds: Set<string>;
   onClose: () => void;
 }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");

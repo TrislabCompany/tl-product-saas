@@ -3,10 +3,10 @@ import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks, ADMIN_PERMS, paged } from "../helpers/shell-mocks";
 import { mockJsonResponse } from "../helpers/api-mocks";
 
-// Only en-US ships in the main bundle; sl-SI is one lazy chunk (src/locales/sl-SI.ts). That makes
+// Only en-US ships in the main bundle; sl-SI is one lazy chunk per namespace (src/locales/sl-SI/<namespace>.json). That makes
 // two failure modes possible that a static import could not have: a sl-SI user seeing English
 // until the chunk lands, and a catalog that never arrives. In dev the "chunk" is the module request
-// for src/locales/sl-SI.ts and its JSON files; in a build it is assets/sl-SI-<hash>.js.
+// for each src/locales/sl-SI/<namespace>.json.
 const PT_BR_CATALOG = /\/(src\/locales\/sl-SI|assets\/sl-SI-)/;
 
 test.describe("lazy sl-SI catalog", () => {

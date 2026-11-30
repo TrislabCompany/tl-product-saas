@@ -1,3 +1,4 @@
+using Trislab.Framework.Web.Localization;
 using System;
 using System.Globalization;
 using Trislab.Modules.Tickets.Contracts.Dtos;
@@ -9,7 +10,7 @@ using Microsoft.Extensions.Localization;
 namespace Tickets.Tests.Localization;
 
 // Proves the TicketsResources catalog is embedded under the correct manifest name so the module
-// resx resolves at runtime. A wrong manifest name would flip ResourceNotFound and leak raw keys or
+// catalog resolves at runtime. A wrong manifest name would flip ResourceNotFound and leak raw keys or
 // English text, and a sl-SI key the neutral catalog lacks is an orphan of a rename or delete. Both are
 // caught here; a missing sl-SI entry is allowed and falls back to English. This is the module's only
 // unit test project, added when Tickets exception bodies were localized.
@@ -19,7 +20,7 @@ public sealed class TicketsResourcesTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddLocalization(o => o.ResourcesPath = "");
+        services.AddTrislabTranslations();
         return services.BuildServiceProvider()
             .GetRequiredService<IStringLocalizerFactory>()
             .Create(typeof(TicketsResources));
@@ -47,8 +48,8 @@ public sealed class TicketsResourcesTests
     [Fact]
     public void Every_slSI_key_exists_in_the_neutral_catalog()
     {
-        var neutral = KeysFor(string.Empty);   // TicketsResources.resx (English / fallback)
-        var sl = KeysFor("sl-SI");                 // TicketsResources.sl-SI.resx
+        var neutral = KeysFor(string.Empty);   // en-US/TicketsResources.json (English / fallback)
+        var sl = KeysFor("sl-SI");                 // sl-SI/TicketsResources.json
 
         neutral.ShouldNotBeEmpty();
         sl.Except(neutral, StringComparer.Ordinal)
@@ -66,13 +67,13 @@ public sealed class TicketsResourcesTests
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");
             var en = localizer["Tickets.ClosedCannotResolve"];
             en.ResourceNotFound.ShouldBeFalse(
-                "resx did not resolve 'Tickets.ClosedCannotResolve' for en-US — check ResourcesPath/resx manifest name.");
+                "catalog did not resolve 'Tickets.ClosedCannotResolve' for en-US — check the catalog's Localization/<culture>/<Marker>.json is embedded.");
             en.Value.ShouldBe("A closed ticket cannot be resolved — reopen it first.");
 
             CultureInfo.CurrentUICulture = new CultureInfo("sl-SI");
             var sl = localizer["Tickets.ClosedCannotResolve"];
             sl.ResourceNotFound.ShouldBeFalse(
-                "resx did not resolve 'Tickets.ClosedCannotResolve' for sl-SI — check the .sl-SI catalog manifest name.");
+                "catalog did not resolve 'Tickets.ClosedCannotResolve' for sl-SI — check the .sl-SI catalog manifest name.");
             sl.Value.ShouldBe("Zaprtega zahtevka ni mogoče rešiti – najprej ga znova odprite.");
 
             sl.Value.ShouldNotBe(en.Value);

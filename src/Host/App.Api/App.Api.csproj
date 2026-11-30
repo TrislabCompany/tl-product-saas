@@ -41,6 +41,7 @@
     <PackageReference Include="Trislab.Modules.Multitenancy" />
     <PackageReference Include="Trislab.Modules.Webhooks" /> <!-- [module:Webhooks] -->
     <PackageReference Include="Trislab.Modules.Notifications" /> <!-- [module:Notifications] -->
+    <PackageReference Include="Trislab.Modules.Translations" /> <!-- [module:Translations] -->
     <PackageReference Include="Trislab.Modules.SubscriptionsUsage" /> <!-- [module:SubscriptionsUsage] -->
     <PackageReference Include="Trislab.Modules.SubscriptionsUsage.Contracts" /> <!-- [module:SubscriptionsUsage] -->
     <ProjectReference Include="..\..\Samples\Catalog\Modules.Catalog\Modules.Catalog.csproj" /> <!-- [module:Catalog] -->

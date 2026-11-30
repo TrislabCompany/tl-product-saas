@@ -52,4 +52,10 @@
 		<Version>0.1.0</Version>
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
+	<!-- Translation catalogs of the product's own modules: Localization/{culture}/{Marker}.json, embedded as
+	     i18n/{culture}/{Marker}.json, the names the framework's localizer reads (tl-framework .claude/rules/localization.md).
+	     The culture is a folder, so MSBuild never makes a satellite assembly of it. -->
+	<ItemGroup>
+		<EmbeddedResource Include="Localization\**\*.json" LogicalName="i18n/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+	</ItemGroup>
 </Project>

@@ -8,7 +8,7 @@
   Identity, Multitenancy and Auditing are always kept: Multitenancy makes the host multi-tenant, and Identity writes
   its security events through Auditing (it does not start without it). Every other module is optional:
 
-    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks
+    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations
     samples             Catalog (needs Files), Tickets, Chat (needs Files and Notifications)
 
   A module that is not kept is removed at creation, so the product never carries code it does not use:
@@ -68,14 +68,16 @@ $modules = [ordered]@{
   Files         = @{ Kind = 'framework'; Requires = @() }
   Notifications = @{ Kind = 'framework'; Requires = @() }
   Webhooks      = @{ Kind = 'framework'; Requires = @() }
+  Translations  = @{ Kind = 'framework'; Requires = @() }
   Catalog       = @{ Kind = 'sample'; Requires = @('Files') }
   Tickets       = @{ Kind = 'sample'; Requires = @() }
   Chat          = @{ Kind = 'sample'; Requires = @('Files', 'Notifications') }
 }
 $alwaysKept = @('Identity', 'Multitenancy', 'Auditing')
 
-# What a sample owns outside src/Samples/<Name>.
+# What a module owns outside its package (a framework module) or src/Samples/<Name> (a sample).
 $sampleFiles = @{
+  Translations = @('src/Tests/Integration.Tests/Tests/Translations')
   Catalog = @(
     'src/Tests/Integration.Tests/Tests/Catalog',
     'clients/dashboard/src/pages/catalog', 'clients/dashboard/src/api/catalog.ts',
@@ -176,6 +178,8 @@ function Remove-Path([string] $path) {
 foreach ($name in $removed) {
   if ($modules[$name].Kind -eq 'sample') {
     Remove-Path "src/Samples/$name"
+  }
+  if ($sampleFiles.Contains($name)) {
     foreach ($p in $sampleFiles[$name]) { Remove-Path $p }
   }
 }
