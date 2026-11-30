@@ -16,7 +16,7 @@ public static class AddChannelMembersEndpoint
                 async (Guid id, [FromBody] AddMembersBody body, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new AddChannelMembersCommand(id, body.UserIds), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("AddChannelMembers")
             .WithSummary("Invite users to a channel")

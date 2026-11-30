@@ -15,7 +15,7 @@ public static class GetPinnedMessagesEndpoint
                 async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     var result = await mediator.Send(new GetPinnedMessagesQuery(id), cancellationToken);
-                    return Results.Ok(result);
+                    return TypedResults.Ok(result);
                 })
             .WithName("ListPinnedMessages")
             .WithSummary("Pinned messages in a channel — most recently pinned first")

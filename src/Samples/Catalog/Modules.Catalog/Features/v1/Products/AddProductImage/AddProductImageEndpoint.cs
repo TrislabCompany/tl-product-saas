@@ -15,7 +15,7 @@ public static class AddProductImageEndpoint
     internal static RouteHandlerBuilder MapAddProductImageEndpoint(this IEndpointRouteBuilder endpoints)
         => endpoints.MapPost("/products/{productId:guid}/images",
                 async (Guid productId, [FromBody] AddImageBody body, IMediator mediator, CancellationToken ct) =>
-                    Results.Ok(await mediator.Send(
+                    TypedResults.Ok(await mediator.Send(
                         new AddProductImageCommand(productId, body.FileAssetId, body.Url),
                         ct)))
             .WithName("AddProductImage")

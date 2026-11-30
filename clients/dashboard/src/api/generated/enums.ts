@@ -3,6 +3,8 @@
 export const API_ENUMS = {
   AuditEventType: ["None", "EntityChange", "Security", "Activity", "Exception"],
   AuditSeverity: ["None", "Trace", "Debug", "Information", "Warning", "Error", "Critical"],
+  ChannelMemberRole: ["Member", "Admin"],
+  ChannelType: ["DirectMessage", "GroupMessage", "Channel"],
   ExceptionArea: ["None", "Api", "Worker", "Ui", "Infra", "Unknown"],
   FileAssetStatus: ["PendingUpload", "Available", "Quarantined"],
   ImpersonationGrantStatus: ["Active", "Ended", "Revoked", "Expired"],

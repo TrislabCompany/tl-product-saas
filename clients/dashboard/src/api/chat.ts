@@ -1,4 +1,8 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "@/api/generated/schema";
+
+// The responses come from the API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
+type Schemas = components["schemas"];
 
 // Mirrors Trislab.Modules.Chat.Domain.ChannelType. The API serializes enums as
 // their string name (global JsonStringEnumConverter).
@@ -16,62 +20,15 @@ export const ChannelMemberRole = {
 } as const;
 export type ChannelMemberRoleValue = (typeof ChannelMemberRole)[keyof typeof ChannelMemberRole];
 
-export type ChannelMemberDto = {
-  id: string;
-  userId: string;
-  role: ChannelMemberRoleValue;
-  joinedAtUtc: string;
-  lastReadMessageId?: string | null;
-};
+export type ChannelMemberDto = Schemas["ChannelMemberDto"];
 
-export type ChannelDto = {
-  id: string;
-  type: ChannelTypeValue;
-  name?: string | null;
-  slug?: string | null;
-  description?: string | null;
-  isPrivate: boolean;
-  createdByUserId: string;
-  createdAtUtc: string;
-  updatedAtUtc?: string | null;
-  lastMessageAtUtc?: string | null;
-  unreadCount: number;
-  members: ChannelMemberDto[];
-};
+export type ChannelDto = Schemas["ChannelDto"];
 
-export type MessageAttachmentDto = {
-  id: string;
-  fileAssetId?: string | null;
-  url: string;
-  contentType: string;
-  originalFileName: string;
-  sizeBytes: number;
-};
+export type MessageAttachmentDto = Schemas["MessageAttachmentDto"];
 
-export type MessageReactionDto = {
-  id: string;
-  messageId: string;
-  userId: string;
-  emoji: string;
-  createdAtUtc: string;
-};
+export type MessageReactionDto = Schemas["MessageReactionDto"];
 
-export type MessageDto = {
-  id: string;
-  channelId: string;
-  authorUserId: string;
-  body?: string | null;
-  parentMessageId?: string | null;
-  replyCount: number;
-  editedAtUtc?: string | null;
-  deletedAtUtc?: string | null;
-  createdAtUtc: string;
-  attachments: MessageAttachmentDto[];
-  reactions: MessageReactionDto[];
-  isPinned?: boolean;
-  pinnedByUserId?: string | null;
-  pinnedAtUtc?: string | null;
-};
+export type MessageDto = Schemas["MessageDto"];
 
 // ── Channels ───────────────────────────────────────────────────────────
 

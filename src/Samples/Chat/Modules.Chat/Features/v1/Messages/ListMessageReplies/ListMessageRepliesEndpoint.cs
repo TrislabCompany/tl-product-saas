@@ -13,7 +13,7 @@ public static class ListMessageRepliesEndpoint
     internal static RouteHandlerBuilder MapListMessageRepliesEndpoint(this IEndpointRouteBuilder endpoints)
         => endpoints.MapGet("/messages/{id:guid}/replies",
                 async (Guid id, Guid? before, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
-                    Results.Ok(await mediator.Send(
+                    TypedResults.Ok(await mediator.Send(
                         new ListMessageRepliesQuery(id, before, pageSize ?? 50),
                         cancellationToken)))
             .WithName("ListMessageReplies")

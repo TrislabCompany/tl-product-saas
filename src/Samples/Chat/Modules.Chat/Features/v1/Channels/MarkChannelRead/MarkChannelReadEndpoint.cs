@@ -16,7 +16,7 @@ public static class MarkChannelReadEndpoint
                 async (Guid id, [FromBody] MarkChannelReadBody body, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new MarkChannelReadCommand(id, body.MessageId), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("MarkChannelRead")
             .WithSummary("Advance the caller's last-read marker in a channel")

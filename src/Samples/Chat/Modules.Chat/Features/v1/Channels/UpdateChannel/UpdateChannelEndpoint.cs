@@ -16,7 +16,7 @@ public static class UpdateChannelEndpoint
                 async (Guid id, [FromBody] UpdateChannelBody body, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new UpdateChannelCommand(id, body.Name, body.Description, body.IsPrivate), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("UpdateChannel")
             .WithSummary("Rename / re-describe / re-privacy a named channel (channel admin only)")

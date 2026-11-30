@@ -39,7 +39,7 @@ public static class SearchTicketsEndpoint
                         SortBy = sortBy,
                         SortDir = sortDir,
                     };
-                    return Results.Ok(await mediator.Send(query, ct));
+                    return TypedResults.Ok(await mediator.Send(query, ct));
                 })
             .WithName("SearchTickets")
             .WithSummary("Search tickets")

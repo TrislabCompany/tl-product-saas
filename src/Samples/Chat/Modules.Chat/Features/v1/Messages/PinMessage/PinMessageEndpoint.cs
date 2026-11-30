@@ -15,7 +15,7 @@ public static class PinMessageEndpoint
                 async (Guid id, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new PinMessageCommand(id), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("PinMessage")
             .WithSummary("Pin a message to its channel")

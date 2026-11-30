@@ -17,7 +17,7 @@ public static class ChangeProductPriceEndpoint
                 {
                     ArgumentNullException.ThrowIfNull(body);
                     var command = body with { ProductId = productId };
-                    return Results.Ok(await mediator.Send(command, ct));
+                    return TypedResults.Ok(await mediator.Send(command, ct));
                 })
             .WithName("ChangeProductPrice")
             .WithSummary("Change a product's price")

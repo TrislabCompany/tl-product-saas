@@ -16,7 +16,7 @@ public static class ReorderProductImagesEndpoint
                 async (Guid productId, [FromBody] ReorderBody body, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new ReorderProductImagesCommand(productId, body.OrderedImageIds), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("ReorderProductImages")
             .WithSummary("Set the sort order of a product's images")

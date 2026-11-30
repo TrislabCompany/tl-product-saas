@@ -16,7 +16,7 @@ public static class DeleteCategoryEndpoint
                 async (Guid categoryId, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new DeleteCategoryCommand(categoryId), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("DeleteCategory")
             .WithSummary("Delete a category")

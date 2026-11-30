@@ -16,7 +16,7 @@ public static class EditMessageEndpoint
                 async (Guid id, [FromBody] EditMessageBody body, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new EditMessageCommand(id, body.Body), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("UpdateMessage")
             .WithSummary("Edit a message — author only")

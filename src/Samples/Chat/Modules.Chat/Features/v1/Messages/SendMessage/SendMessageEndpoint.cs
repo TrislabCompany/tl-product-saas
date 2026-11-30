@@ -15,7 +15,7 @@ public static class SendMessageEndpoint
     internal static RouteHandlerBuilder MapSendMessageEndpoint(this IEndpointRouteBuilder endpoints)
         => endpoints.MapPost("/channels/{id:guid}/messages",
                 async (Guid id, [FromBody] SendMessageBody body, IMediator mediator, CancellationToken cancellationToken) =>
-                    Results.Ok(await mediator.Send(
+                    TypedResults.Ok(await mediator.Send(
                         new SendMessageCommand(id, body.Body, body.ParentMessageId, body.Attachments ?? []),
                         cancellationToken)))
             .WithName("SendMessage")

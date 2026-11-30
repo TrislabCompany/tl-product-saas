@@ -1,5 +1,9 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/api/paged";
+import type { components } from "@/api/generated/schema";
+
+// The responses come from the API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
+type Schemas = components["schemas"];
 
 // ─── Enums (string-serialized via JsonStringEnumConverter) ───────────────
 
@@ -23,32 +27,9 @@ export const TICKET_PRIORITIES: readonly TicketPriority[] = [
 
 // ─── DTOs ─────────────────────────────────────────────────────────────────
 
-export type TicketDto = {
-  id: string;
-  number: string;
-  title: string;
-  description?: string | null;
-  status: TicketStatus;
-  priority: TicketPriority;
-  reporterUserId: string;
-  assignedToUserId?: string | null;
-  resolutionNote?: string | null;
-  createdAtUtc: string;
-  updatedAtUtc?: string | null;
-  resolvedAtUtc?: string | null;
-  closedAtUtc?: string | null;
-  commentCount: number;
-  deletedOnUtc?: string | null;
-  deletedBy?: string | null;
-};
+export type TicketDto = Schemas["TicketDto"];
 
-export type TicketCommentDto = {
-  id: string;
-  ticketId: string;
-  authorUserId: string;
-  body: string;
-  createdAtUtc: string;
-};
+export type TicketCommentDto = Schemas["TicketCommentDto"];
 
 // ─── Inputs ───────────────────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+using App.Api;
 using App.Api.Platform;
 using Trislab.Framework.Eventing;
 using Trislab.Framework.Shared.Health;
@@ -159,16 +160,14 @@ app.MapHealthChecks("/healthz", new HealthCheckOptions { Predicate = _ => false 
 app.MapHealthChecks("/readyz", new HealthCheckOptions { Predicate = c => !c.Tags.Contains(HealthCheckTags.DetailsOnly) }).AllowAnonymous();
 
 // Called through a front end, shows that its /api proxy reaches the API.
-app.MapGet("/api/health/info", (IConfiguration config) => Results.Ok(new
-   {
-       name = "App.Api",
-       version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
-       environment = config["Platform:Environment"],
-   }))
+app.MapGet("/api/health/info", (IConfiguration config) => TypedResults.Ok(new ApiInfo(
+       "App.Api",
+       typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
+       config["Platform:Environment"])))
    .WithTags("Health")
    .AllowAnonymous();
 
-app.MapGet("/", () => Results.Ok(new { message = "hello world!" }))
+app.MapGet("/", () => TypedResults.Ok(new Greeting("hello world!")))
    .WithTags("PlayGround")
    .AllowAnonymous();
 

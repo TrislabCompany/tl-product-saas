@@ -16,7 +16,7 @@ public static class AddReactionEndpoint
                 async (Guid id, [FromBody] AddReactionBody body, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new AddReactionCommand(id, body.Emoji), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("AddReaction")
             .WithSummary("Toggle on a reaction emoji on a message")

@@ -15,7 +15,7 @@ public static class RemoveReactionEndpoint
                 async (Guid id, string emoji, IMediator mediator, CancellationToken cancellationToken) =>
                 {
                     await mediator.Send(new RemoveReactionCommand(id, Uri.UnescapeDataString(emoji)), cancellationToken);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("RemoveReaction")
             .WithSummary("Toggle off a reaction emoji on a message")

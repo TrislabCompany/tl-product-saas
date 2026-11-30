@@ -15,7 +15,7 @@ public static class CreateCategoryEndpoint
     {
         return endpoints.MapPost("/categories",
                 async (CreateCategoryCommand command, IMediator mediator, CancellationToken ct) =>
-                    Results.Ok(await mediator.Send(command, ct)))
+                    TypedResults.Ok(await mediator.Send(command, ct)))
             .WithName("CreateCategory")
             .WithSummary("Create a category")
             .RequirePermission(CatalogPermissions.Categories.Create)

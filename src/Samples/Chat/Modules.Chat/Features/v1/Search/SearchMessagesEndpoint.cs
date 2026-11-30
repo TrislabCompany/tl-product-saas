@@ -13,7 +13,7 @@ public static class SearchMessagesEndpoint
     internal static RouteHandlerBuilder MapSearchMessagesEndpoint(this IEndpointRouteBuilder endpoints)
         => endpoints.MapGet("/search",
                 async (string q, Guid? channelId, int? page, int? pageSize, IMediator mediator, CancellationToken cancellationToken) =>
-                    Results.Ok(await mediator.Send(
+                    TypedResults.Ok(await mediator.Send(
                         new SearchMessagesQuery(q ?? string.Empty, channelId, page ?? 1, pageSize ?? 50),
                         cancellationToken)))
             .WithName("SearchMessages")

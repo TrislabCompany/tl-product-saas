@@ -16,7 +16,7 @@ public static class DeleteTicketEndpoint
                 async (Guid ticketId, IMediator mediator, CancellationToken ct) =>
                 {
                     await mediator.Send(new DeleteTicketCommand(ticketId), ct);
-                    return Results.NoContent();
+                    return TypedResults.NoContent();
                 })
             .WithName("DeleteTicket")
             .WithSummary("Soft-delete a ticket (restorable from trash)")
