@@ -1,8 +1,11 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // ────────────────────────────────────────────────────────────────────────
-// Enum mirrors of the API contracts. Keep in lockstep with
-// src/Modules/Auditing/Modules.Auditing.Contracts/AuditEnums.cs.
+// The audit enums as open unions. Their members are in src/api/generated/enums.ts, which the
+// contract check keeps current; a value added after this build is shown raw.
 // ────────────────────────────────────────────────────────────────────────
 
 // The API serializes single-value enums as their string name
@@ -92,20 +95,9 @@ export function decodeTags(mask: number): string[] {
 // DTOs
 // ────────────────────────────────────────────────────────────────────────
 
-export type AuditSummaryDto = {
-  id: string;
-  occurredAtUtc: string;
-  eventType: AuditEventType;
-  severity: AuditSeverity;
-  tenantId?: string | null;
-  userId?: string | null;
-  userName?: string | null;
-  traceId?: string | null;
-  correlationId?: string | null;
-  requestId?: string | null;
-  source?: string | null;
-  tags: number;
-};
+/** `tags` is the AuditTag flags as a number: the API writes it with a numeric converter, though the document
+ *  types it as a string. */
+export type AuditSummaryDto = Omit<Schemas["AuditSummaryDto"], "tags"> & { tags: number };
 
 export type AuditDetailDto = AuditSummaryDto & {
   receivedAtUtc: string;
@@ -114,13 +106,7 @@ export type AuditDetailDto = AuditSummaryDto & {
   payload: unknown;
 };
 
-export type AuditSummaryAggregateDto = {
-  /** keys are AuditEventType / AuditSeverity string names */
-  eventsByType: Record<string, number>;
-  eventsBySeverity: Record<string, number>;
-  eventsBySource: Record<string, number>;
-  eventsByTenant: Record<string, number>;
-};
+export type AuditSummaryAggregateDto = Schemas["AuditSummaryAggregateDto"];
 
 export type PagedResponse<T> = {
   items: T[];

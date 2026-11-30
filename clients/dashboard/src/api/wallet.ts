@@ -2,6 +2,9 @@ import { apiFetch } from "@/lib/api-client";
 import type { ParseKeys } from "i18next";
 import type { PagedResult } from "@/api/billing";
 import { statusKey, TOPUP_STATUS_KEYS } from "@/lib/status-keys";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // Wallet transaction kinds. The backend serializes enums as STRINGS
 // (see project_api_string_enums); mirror them as a string union with an
@@ -46,20 +49,7 @@ export function topupStatusKey(status: TopupRequestStatus): ParseKeys<"subscript
   return statusKey(TOPUP_STATUS_KEYS, status);
 }
 
-export type TopupRequestDto = {
-  id: string;
-  tenantId: string;
-  amount: number;
-  currency: string;
-  note?: string | null;
-  status: TopupRequestStatus;
-  invoiceId?: string | null;
-  requestedBy?: string | null;
-  decisionNote?: string | null;
-  createdAtUtc: string;
-  decidedAtUtc?: string | null;
-  completedAtUtc?: string | null;
-};
+export type TopupRequestDto = Schemas["TopupRequestDto"];
 
 export type CreateTopupRequestInput = {
   amount: number;

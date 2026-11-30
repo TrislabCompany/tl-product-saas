@@ -1,5 +1,8 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/api/paged";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // Mirrors Trislab.Modules.Files.Contracts.v1.DTOs.Visibility. The API serializes enums as
 // their string name (global JsonStringEnumConverter).
@@ -17,26 +20,8 @@ export const FileAssetStatus = {
 } as const;
 export type FileAssetStatusValue = (typeof FileAssetStatus)[keyof typeof FileAssetStatus];
 
-// Mirrors Trislab.Modules.Files.Contracts.v1.DTOs.FileAssetDto.
-export type FileAssetDto = {
-  id: string;
-  ownerType: string;
-  ownerId?: string | null;
-  originalFileName: string;
-  contentType: string;
-  sizeBytes: number;
-  visibility: VisibilityValue;
-  status: FileAssetStatusValue;
-  scanStatus: number;
-  createdAtUtc: string;
-  publicUrl?: string | null;
-  /** The user that uploaded the file. Use with useUserDisplay to resolve a name.
-   *  Older server versions before the field was added send "" — guard against it
-   *  when deciding whether to render an "uploaded by" attribution row. */
-  createdByUserId: string;
-  deletedOnUtc?: string | null;
-  deletedBy?: string | null;
-};
+/** `createdByUserId` may be `""` from an older server: guard it before using it as an id. */
+export type FileAssetDto = Schemas["FileAssetDto"];
 
 export type PresignedUploadResponse = {
   fileAssetId: string;

@@ -1,11 +1,9 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
 
-export type RoleDto = {
-  id: string;
-  name: string;
-  description?: string | null;
-  permissions?: string[] | null;
-};
+type Schemas = components["schemas"];
+
+export type RoleDto = Schemas["RoleDto"];
 
 export type UpsertRoleInput = {
   /** Pass empty string to create a new role; existing GUID to update. */

@@ -15,7 +15,14 @@ class-variance-authority (shadcn-style) · `@microsoft/signalr`. Path alias `@` 
 
 - One fetch wrapper: `apiFetch<T>(path, init)`. No axios.
 - **Types come from the API's OpenAPI document.** `node scripts/api-contract.mjs` writes `clients/openapi/App.Api.json` and, in each app, `src/api/generated/schema.d.ts` (openapi-typescript) and `src/api/generated/enums.ts` (every string enum's members). Never edit them; run the script after an API change and commit what it writes. `ci / ci` fails when they are out of date (`--check`).
-- In `src/api/{feature}.ts`, alias the generated type: `type Schemas = components["schemas"]`, then `export type TenantDto = Schemas["TenantDto"]`. Hand-write a type only where the document lacks it or differs from what the app sends, and say why in a comment (the dashboard's theme, the end of an impersonation). A new or changed `src/api/*.ts` file uses the generated types. The impersonation and tenant files already do; the others still have hand-written types until they move over.
+- In `src/api/{feature}.ts`, alias the generated type: `type Schemas = components["schemas"]`, then `export type TenantDto = Schemas["TenantDto"]`. Hand-write a type only where the document lacks it or differs from what the app sends, and say why in a comment (the dashboard's theme, the end of an impersonation). A new or changed `src/api/*.ts` file uses the generated types. What stays hand-written, and why:
+  - request bodies (`…Input`) and query parameters: the generated command types make every property required, and the query parameters have no schema;
+  - `UserDto` and `UserRoleDto`: the framework's DTO declares every field nullable, the id included;
+  - `tags` of the audit DTOs, a number: the API writes the flags with a numeric converter, the document says a string;
+  - the health result, whose `status` the pages narrow to a union; a field the app narrows otherwise takes the generated type with that field replaced (`Omit<Schemas["TenantStatusDto"], "expiryState"> & { expiryState: TenantExpiryState }`);
+  - status unions left open with `(string & {})`, so a value added after this build is shown raw; their members are in `src/api/generated/enums.ts`;
+  - the dashboard's theme, which is also the PUT body;
+  - responses the document has no schema for: chat, tickets, notifications, the wallet's balance and transactions, and the file upload and download URLs, whose endpoints don't declare their response type (`.Produces<T>()`).
 - The generated types make every property required, as the API writes each one with `null` included, and type numbers as `number`, as the API writes them (the document also allows a string, which the API reads).
 - Keep `const BASE = "/api/v1/..."` and thin async functions calling `apiFetch` in each `src/api/{feature}.ts`.
 - Auth header `Authorization: Bearer <access>` from `tokenStore.getAccessToken()` (unless `skipAuth:true`).

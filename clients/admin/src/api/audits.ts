@@ -1,5 +1,8 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/lib/api-types";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 export type AuditEventType = "None" | "EntityChange" | "Security" | "Activity" | "Exception";
 
@@ -38,20 +41,9 @@ export const AUDIT_SEVERITIES: AuditSeverity[] = [
   "Critical",
 ];
 
-export type AuditSummaryDto = {
-  id: string;
-  occurredAtUtc: string;
-  eventType: AuditEventType;
-  severity: AuditSeverity;
-  tenantId?: string | null;
-  userId?: string | null;
-  userName?: string | null;
-  traceId?: string | null;
-  correlationId?: string | null;
-  requestId?: string | null;
-  source?: string | null;
-  tags: AuditTag | number;
-};
+/** `tags` is the AuditTag flags as a number: the API writes it with a numeric converter, though the document
+ *  types it as a string. */
+export type AuditSummaryDto = Omit<Schemas["AuditSummaryDto"], "tags"> & { tags: number };
 
 export type AuditDetailDto = AuditSummaryDto & {
   receivedAtUtc: string;
@@ -59,12 +51,7 @@ export type AuditDetailDto = AuditSummaryDto & {
   payload: unknown;
 };
 
-export type AuditSummaryAggregateDto = {
-  eventsByType: Partial<Record<AuditEventType, number>>;
-  eventsBySeverity: Partial<Record<AuditSeverity, number>>;
-  eventsBySource: Record<string, number>;
-  eventsByTenant: Record<string, number>;
-};
+export type AuditSummaryAggregateDto = Schemas["AuditSummaryAggregateDto"];
 
 export type ListAuditsParams = {
   pageNumber?: number;

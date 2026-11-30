@@ -1,6 +1,11 @@
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/lib/api-types";
+import type { components } from "./generated/schema";
 
+type Schemas = components["schemas"];
+
+/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
+ *  fills the id. Moves to the generated type once the framework's nullability is exact. */
 export type UserDto = {
   id: string;
   userName?: string | null;
@@ -16,6 +21,8 @@ export type UserDto = {
   locale?: string | null;
 };
 
+/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
+ *  fills the id. Moves to the generated type once the framework's nullability is exact. */
 export type UserRoleDto = {
   roleId: string;
   roleName: string;
@@ -40,15 +47,7 @@ export type SearchUsersParams = {
 };
 
 /** An invitation into the operator's tenant, root (`POST/GET /identity/invitations`). */
-export type InvitationDto = {
-  id: string;
-  email: string;
-  status: string;
-  createdOnUtc: string;
-  expiresOnUtc: string;
-  acceptedOnUtc?: string | null;
-  revokedOnUtc?: string | null;
-};
+export type InvitationDto = Schemas["InvitationDto"];
 
 export type InviteUserInput = {
   email: string;

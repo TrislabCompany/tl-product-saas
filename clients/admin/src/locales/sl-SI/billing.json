@@ -21,7 +21,7 @@
   "purpose.usage": "Poraba",
   "kind.baseFee": "Osnovna cena",
   "kind.overage": "Preseganje",
-  "kind.metered": "Merjeno",
+  "kind.adjustment": "Prilagoditev",
   "perYear": "na leto",
   "perMonth": "na mesec",
   "label.tenant": "najemnik",
