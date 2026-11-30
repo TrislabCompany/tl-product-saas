@@ -35,4 +35,12 @@ The packages are owned by `tl-framework`. The organisation gives this repository
 
 ## 4. Debugging into the framework
 
-Each package embeds its PDB and links its sources to the commit (Source Link), so you can step into framework code. To try a framework change before it is released, pack it in `tl-framework` (`dotnet pack src/App.slnx -c Release -o <folder>`) and add `<folder>` as a package source in a local `nuget.config`; never commit that.
+Each package embeds its PDB and links its sources to the commit (Source Link), so you can step into framework code. To try a framework change on your machine only, pack it in `tl-framework` (`dotnet pack src/App.slnx -c Release -o <folder>`) and add `<folder>` as a package source in a local `nuget.config`; never commit that. A change that this repository's pull request needs uses the framework pull request's prerelease instead (section 5).
+
+## 5. A pull request that needs a framework change
+
+Every `tl-framework` pull request that changes a package publishes a prerelease of all of them: the next MINOR after the newest release, then the pull request and the run, such as `0.7.0-pr.56.1` ([the framework's packages page](https://github.com/TrislabCompany/tl-framework/blob/main/docs/packages.md#3-using-the-packages-in-a-product), item 5). The framework's Renovate preset skips `-pr.` versions, so nothing here takes one by itself. When this repository needs the change, its pull request opens at the same time as the framework's:
+
+1. **Pin the prerelease** that the framework run's summary names: `TrislabFrameworkVersion` in `src/Directory.Packages.props`, and in each client `npm install @trislabcompany/framework-ui@<version> --save-exact`, which updates the lockfile.
+2. **Say `Depends on TrislabCompany/tl-framework#<number>`** in the description. Each push to the framework pull request publishes a new run: pin the newest.
+3. **Before merging, pin the release.** Once the framework pull request is merged and released, set both pins to the release in the same pull request and push. This repository never merges on a prerelease: the PR template's checklist asks for it.
