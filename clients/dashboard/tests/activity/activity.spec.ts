@@ -3,6 +3,10 @@ import { mockJsonResponse } from "../helpers/api-mocks";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installShellMocks, paged } from "../helpers/shell-mocks";
 
+// The first request of /activity waits for the lazy page to load, which under a full parallel run can take longer
+// than the 10 s actionTimeout. 20 s covers that load and still fails here, not at the test timeout, if it never comes.
+const LAZY_ROUTE_WAIT = { timeout: 20_000 };
+
 // /activity shows two separate things:
 //   - Live: SSE events held in memory since the tab connected (gone on refresh).
 //   - Recent history: the persisted audit trail, loaded once from GET /audits —
@@ -103,7 +107,7 @@ test.describe("activity (/activity)", () => {
   test("history request drops the per-request system Activity noise", async ({ page }) => {
     await grantPermissions(page, [AUDIT_VIEW]);
     await mockJsonResponse(page, "**/api/v1/audits**", paged([HISTORY_ROW]));
-    const request = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/v1/audits");
+    const request = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/v1/audits", LAZY_ROUTE_WAIT);
 
     await page.goto("/activity");
     const url = new URL((await request).url());
@@ -131,7 +135,7 @@ test.describe("activity (/activity)", () => {
     page.on("request", (r) => {
       if (new URL(r.url()).pathname === "/api/v1/audits") tenantTrail.push(r.url());
     });
-    const request = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/v1/audits/mine");
+    const request = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/v1/audits/mine", LAZY_ROUTE_WAIT);
 
     await page.goto("/activity");
     expect(new URL((await request).url()).searchParams.get("ExcludeEventType")).toBe("Activity");
