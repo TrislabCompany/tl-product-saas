@@ -562,9 +562,7 @@ function AddMembersDialog({
     placeholderData: keepPreviousData,
   });
 
-  const candidates = (usersQuery.data?.items ?? []).filter(
-    (u): u is UserDto & { id: string } => !!u.id,
-  );
+  const candidates = usersQuery.data?.items ?? [];
 
   const togglePick = (userId: string) => {
     setPicked((prev) => {

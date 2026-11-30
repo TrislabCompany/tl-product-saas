@@ -273,7 +273,7 @@ function ContextGrid({ event }: { event: AuditDetailDto }) {
     ? `${event.userName} (${event.userId})`
     : event.userId ?? "—";
 
-  const tags = renderTagsInline(event.tags as number);
+  const tags = renderTagsInline(event.tags);
 
   const tiles: Array<{ label: string; value: React.ReactNode; mono?: boolean }> = [
     { label: t("detail.tile.occurredAt"), value: formatTimestamp(event.occurredAtUtc), mono: true },

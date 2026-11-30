@@ -23,17 +23,9 @@ export type FileAssetStatusValue = (typeof FileAssetStatus)[keyof typeof FileAss
 /** `createdByUserId` may be `""` from an older server: guard it before using it as an id. */
 export type FileAssetDto = Schemas["FileAssetDto"];
 
-export type PresignedUploadResponse = {
-  fileAssetId: string;
-  uploadUrl: string;
-  requiredHeaders: Record<string, string>;
-  expiresAt: string;
-};
+export type PresignedUploadResponse = Schemas["PresignedUploadResponse"];
 
-export type PresignedDownloadResponse = {
-  url: string;
-  expiresAt: string;
-};
+export type PresignedDownloadResponse = Schemas["PresignedDownloadResponse"];
 
 export type RequestUploadUrlInput = {
   ownerType: string;

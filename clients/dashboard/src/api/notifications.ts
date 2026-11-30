@@ -1,17 +1,10 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // Mirrors Trislab.Modules.Notifications.Contracts.v1.DTOs.NotificationDto.
-export type NotificationDto = {
-  id: string;
-  type: string;
-  title: string;
-  body?: string | null;
-  link?: string | null;
-  source: string;
-  metadataJson: string;
-  readAtUtc?: string | null;
-  createdAtUtc: string;
-};
+export type NotificationDto = Schemas["NotificationDto"];
 
 export function listNotifications(params: { unreadOnly?: boolean; page?: number; pageSize?: number } = {}): Promise<NotificationDto[]> {
   const qs = new URLSearchParams();

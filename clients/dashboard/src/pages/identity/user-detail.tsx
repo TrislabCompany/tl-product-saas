@@ -39,6 +39,7 @@ import {
   resendUserConfirmationEmail,
   toggleUserStatus,
   type AdminUserSessionDto,
+  type UserDto,
   type UserRoleDto,
 } from "@/api/identity";
 import { useAuth } from "@/auth/use-auth";
@@ -74,7 +75,7 @@ type DialogState =
   | { mode: "impersonate" }
   | { mode: "revoke-all-sessions" };
 
-function fullName(u: { firstName?: string; lastName?: string; userName?: string; email?: string }, t: TFunction<"identity">): string {
+function fullName(u: Pick<UserDto, "firstName" | "lastName" | "userName" | "email">, t: TFunction<"identity">): string {
   const parts = [u.firstName, u.lastName].filter(Boolean);
   if (parts.length > 0) return parts.join(" ");
   return u.userName ?? u.email ?? t("unnamedUser");
@@ -135,14 +136,12 @@ export function UserDetailPage() {
   }
 
   const effective = (role: UserRoleDto) => {
-    if (!role.roleId) return role.enabled;
     return pending.has(role.roleId) ? !!pending.get(role.roleId) : role.enabled;
   };
 
   const dirtyIds = useMemo(() => {
     const out: string[] = [];
     for (const r of roles) {
-      if (!r.roleId) continue;
       if (pending.has(r.roleId) && pending.get(r.roleId) !== r.enabled) {
         out.push(r.roleId);
       }
@@ -153,11 +152,10 @@ export function UserDetailPage() {
   const isDirty = dirtyIds.length > 0;
 
   const toggle = (role: UserRoleDto) => {
-    if (!role.roleId) return;
     setPending((prev) => {
       const next = new Map(prev);
-      const current = next.has(role.roleId!) ? !!next.get(role.roleId!) : role.enabled;
-      next.set(role.roleId!, !current);
+      const current = next.has(role.roleId) ? !!next.get(role.roleId) : role.enabled;
+      next.set(role.roleId, !current);
       return next;
     });
   };
@@ -536,7 +534,6 @@ export function UserDetailPage() {
               {roles.map((role) => {
                 const isOn = effective(role);
                 const dirty =
-                  role.roleId !== undefined &&
                   pending.has(role.roleId) &&
                   pending.get(role.roleId) !== role.enabled;
                 return (

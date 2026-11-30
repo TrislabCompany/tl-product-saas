@@ -3210,7 +3210,8 @@ export interface components {
             source: null | string;
             tags: components["schemas"]["AuditTag"];
         };
-        AuditTag: string;
+        /** Format: int32 */
+        AuditTag: number;
         BillingPlanDto: {
             /** Format: uuid */
             id: string;
@@ -3711,6 +3712,20 @@ export interface components {
             amount: number;
             currency: string;
         };
+        NotificationDto: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+            title: string;
+            body: null | string;
+            link: null | string;
+            source: string;
+            metadataJson: string;
+            /** Format: date-time */
+            readAtUtc: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+        };
         PagedResponseOfAuditSummaryDto: {
             items: components["schemas"]["AuditSummaryDto"][];
             /** Format: int32 */
@@ -3739,6 +3754,19 @@ export interface components {
         };
         PagedResponseOfCategoryDto: {
             items: components["schemas"]["CategoryDto"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+            hasPrevious: boolean;
+        };
+        PagedResponseOfFileAssetDto: {
+            items: components["schemas"]["FileAssetDto"][];
             /** Format: int32 */
             pageNumber: number;
             /** Format: int32 */
@@ -3921,6 +3949,23 @@ export interface components {
             /** Format: double */
             extraUnitPrice: null | number;
         };
+        PresignedDownloadResponse: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PresignedUploadResponse: {
+            /** Format: uuid */
+            fileAssetId: string;
+            /** Format: uri */
+            uploadUrl: string;
+            requiredHeaders: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
         ProductDto: {
             /** Format: uuid */
             id: string;
@@ -4087,12 +4132,19 @@ export interface components {
             selectionToken: null | string;
             tenants: null | components["schemas"]["TenantMembershipDto"][];
         };
+        /** @description The answer of `POST /api/v1/sse/token`: the short-lived token that opens `GET /api/v1/sse/stream?token=`. */
+        SseTokenResponse: {
+            /** Format: uuid */
+            token: string;
+        };
         StartImpersonationCommand: {
             /** Format: uuid */
             requestId: string;
             /** Format: int32 */
             durationMinutes?: null | number;
         };
+        /** Format: binary */
+        Stream: string;
         SubscriptionDto: {
             /** Format: uuid */
             id: string;
@@ -4395,17 +4447,17 @@ export interface components {
             capturedAtUtc: string;
         };
         UserDto: {
-            id: null | string;
-            userName: null | string;
-            firstName: null | string;
-            lastName: null | string;
-            email: null | string;
-            isActive: boolean;
-            emailConfirmed: boolean;
-            phoneNumber: null | string;
-            imageUrl: null | string;
-            twoFactorEnabled: boolean;
-            locale: null | string;
+            id: string;
+            userName?: null | string;
+            firstName?: null | string;
+            lastName?: null | string;
+            email?: null | string;
+            isActive?: boolean;
+            emailConfirmed?: boolean;
+            phoneNumber?: null | string;
+            imageUrl?: null | string;
+            twoFactorEnabled?: boolean;
+            locale?: null | string;
         };
         UserLookupDto: {
             id: string;
@@ -4414,9 +4466,14 @@ export interface components {
             lastName: null | string;
             imageUrl: null | string;
         };
+        /** @description One user's online status, as `GET /api/v1/realtime/presence` answers it. */
+        UserPresence: {
+            userId: string;
+            online: boolean;
+        };
         UserRoleDto: {
-            roleId: null | string;
-            roleName: null | string;
+            roleId: string;
+            roleName: string;
             description: null | string;
             enabled: boolean;
         };
@@ -4448,6 +4505,29 @@ export interface components {
         Visibility: "Public" | "Private";
         VoidInvoiceBody: {
             reason: null | string;
+        };
+        WalletDto: {
+            /** Format: uuid */
+            id: string;
+            tenantId: string;
+            currency: string;
+            /** Format: double */
+            balance: number;
+            status: string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            recentTransactions: components["schemas"]["WalletTransactionDto"][];
+        };
+        WalletTransactionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            amount: number;
+            kind: string;
+            description: string;
+            referenceId: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
         };
         WebhookDeliveryDto: {
             /** Format: uuid */
@@ -5347,8 +5427,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7906,7 +7986,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfFileAssetDto"];
+                };
             };
         };
     };
@@ -7928,7 +8010,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PresignedUploadResponse"];
+                };
             };
         };
     };
@@ -7949,7 +8033,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FileAssetDto"][];
+                };
             };
         };
     };
@@ -7970,7 +8056,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FileAssetDto"][];
+                };
             };
         };
     };
@@ -7991,7 +8079,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfFileAssetDto"];
+                };
             };
         };
     };
@@ -8006,8 +8096,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8031,7 +8121,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FileAssetDto"];
+                };
             };
         };
     };
@@ -8053,7 +8145,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PresignedDownloadResponse"];
+                };
             };
         };
     };
@@ -8120,7 +8214,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FileAssetDto"];
+                };
             };
         };
     };
@@ -8135,8 +8231,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8298,7 +8394,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8322,7 +8420,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8346,7 +8446,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8430,7 +8532,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8545,7 +8649,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/pdf": components["schemas"]["Stream"];
+                };
             };
             /** @description Not Found */
             404: {
@@ -8574,7 +8680,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AnonymousTypeOfint"];
+                };
             };
         };
     };
@@ -8598,7 +8706,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8618,7 +8728,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8642,7 +8754,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8729,7 +8843,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["WalletDto"];
+                };
             };
         };
     };
@@ -8776,7 +8892,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8824,7 +8942,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -8848,7 +8968,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
@@ -9866,7 +9988,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["NotificationDto"][];
+                };
             };
         };
     };
@@ -9884,7 +10008,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": number;
+                };
             };
         };
     };
@@ -9902,7 +10028,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AnonymousTypeOfint"];
+                };
             };
         };
     };
@@ -9917,8 +10045,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10476,6 +10604,15 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
+                content: {
+                    "application/json": components["schemas"]["SseTokenResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content?: never;
             };
         };
@@ -10496,7 +10633,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserPresence"][];
+                };
             };
         };
     };
