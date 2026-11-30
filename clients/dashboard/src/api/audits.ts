@@ -95,9 +95,8 @@ export function decodeTags(mask: number): string[] {
 // DTOs
 // ────────────────────────────────────────────────────────────────────────
 
-/** `tags` is the AuditTag flags as a number: the API writes it with a numeric converter, though the document
- *  types it as a string. */
-export type AuditSummaryDto = Omit<Schemas["AuditSummaryDto"], "tags"> & { tags: number };
+/** `tags` is the AuditTag flags as a number (any combination of AuditTag). */
+export type AuditSummaryDto = Schemas["AuditSummaryDto"];
 
 export type AuditDetailDto = AuditSummaryDto & {
   receivedAtUtc: string;

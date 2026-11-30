@@ -1,16 +1,9 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
 
-export type NotificationDto = {
-  id: string;
-  type: string;
-  title: string;
-  body?: string | null;
-  link?: string | null;
-  source: string;
-  metadataJson: string;
-  readAtUtc?: string | null;
-  createdAtUtc: string;
-};
+type Schemas = components["schemas"];
+
+export type NotificationDto = Schemas["NotificationDto"];
 
 const ROOT = "/api/v1/notifications";
 

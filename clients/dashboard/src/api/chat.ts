@@ -200,7 +200,7 @@ export function removeReaction(messageId: string, emoji: string): Promise<void> 
 
 // ── Presence ───────────────────────────────────────────────────────────
 
-export type PresenceEntry = { userId: string; online: boolean };
+export type PresenceEntry = Schemas["UserPresence"];
 
 export function getPresence(userIds: string[]): Promise<PresenceEntry[]> {
   const csv = userIds.filter((id) => !!id).join(",");

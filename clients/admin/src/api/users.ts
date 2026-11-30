@@ -4,31 +4,9 @@ import type { components } from "./generated/schema";
 
 type Schemas = components["schemas"];
 
-/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
- *  fills the id. Moves to the generated type once the framework's nullability is exact. */
-export type UserDto = {
-  id: string;
-  userName?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  email?: string | null;
-  isActive: boolean;
-  emailConfirmed: boolean;
-  phoneNumber?: string | null;
-  imageUrl?: string | null;
-  twoFactorEnabled?: boolean;
-  /** Persisted BCP 47 UI language tag (e.g. "sl-SI"); null when the user never chose. */
-  locale?: string | null;
-};
+export type UserDto = Schemas["UserDto"];
 
-/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
- *  fills the id. Moves to the generated type once the framework's nullability is exact. */
-export type UserRoleDto = {
-  roleId: string;
-  roleName: string;
-  description?: string | null;
-  enabled: boolean;
-};
+export type UserRoleDto = Schemas["UserRoleDto"];
 
 export type SearchUsersParams = {
   pageNumber?: number;

@@ -8,30 +8,9 @@ type Schemas = components["schemas"];
 // Types
 // -----------------------------
 
-/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
- *  fills the id. Moves to the generated type once the framework's nullability is exact. */
-export type UserDto = {
-  id?: string;
-  userName?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  isActive: boolean;
-  emailConfirmed: boolean;
-  phoneNumber?: string;
-  imageUrl?: string;
-  twoFactorEnabled?: boolean;
-  locale?: string | null;
-};
+export type UserDto = Schemas["UserDto"];
 
-/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
- *  fills the id. Moves to the generated type once the framework's nullability is exact. */
-export type UserRoleDto = {
-  roleId?: string;
-  roleName?: string;
-  description?: string;
-  enabled: boolean;
-};
+export type UserRoleDto = Schemas["UserRoleDto"];
 
 export type RoleDto = Schemas["RoleDto"];
 

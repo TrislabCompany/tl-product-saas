@@ -17,22 +17,12 @@ export type WalletTransactionKind =
 
 export type WalletStatus = "Active" | "Suspended" | "Closed" | (string & {});
 
-export type WalletTransactionDto = {
-  id: string;
-  amount: number;
-  kind: WalletTransactionKind;
-  description: string;
-  referenceId?: string | null;
-  createdAtUtc: string;
-};
+/** `kind` narrowed to the known kinds, left open (see WalletTransactionKind). */
+export type WalletTransactionDto = Omit<Schemas["WalletTransactionDto"], "kind"> & { kind: WalletTransactionKind };
 
-export type WalletDto = {
-  id: string;
-  tenantId: string;
-  currency: string;
-  balance: number;
+/** `status` narrowed to the known statuses, left open (see WalletStatus). */
+export type WalletDto = Omit<Schemas["WalletDto"], "status" | "recentTransactions"> & {
   status: WalletStatus;
-  createdAtUtc: string;
   recentTransactions: WalletTransactionDto[];
 };
 
