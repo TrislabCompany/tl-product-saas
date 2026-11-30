@@ -1,22 +1,9 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
 
-export type UserSessionDto = {
-  id: string;
-  userId?: string | null;
-  userName?: string | null;
-  userEmail?: string | null;
-  ipAddress?: string | null;
-  deviceType?: string | null;
-  browser?: string | null;
-  browserVersion?: string | null;
-  operatingSystem?: string | null;
-  osVersion?: string | null;
-  createdAt: string;
-  lastActivityAt: string;
-  expiresAt: string;
-  isActive: boolean;
-  isCurrentSession: boolean;
-};
+type Schemas = components["schemas"];
+
+export type UserSessionDto = Schemas["UserSessionDto"];
 
 const ROOT = "/api/v1/identity";
 

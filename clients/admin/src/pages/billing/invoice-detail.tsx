@@ -367,8 +367,8 @@ function LineItemRow({
       ? t("kind.baseFee")
       : item.kind === "Overage"
         ? t("kind.overage")
-        : item.kind === "Metered"
-          ? t("kind.metered")
+        : item.kind === "Adjustment"
+          ? t("kind.adjustment")
           : item.kind;
   return (
     <li

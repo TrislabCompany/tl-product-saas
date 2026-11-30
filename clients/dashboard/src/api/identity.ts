@@ -8,6 +8,8 @@ type Schemas = components["schemas"];
 // Types
 // -----------------------------
 
+/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
+ *  fills the id. Moves to the generated type once the framework's nullability is exact. */
 export type UserDto = {
   id?: string;
   userName?: string;
@@ -22,6 +24,8 @@ export type UserDto = {
   locale?: string | null;
 };
 
+/** Hand-written: the framework's DTO declares every field nullable, the id included, though the API always
+ *  fills the id. Moves to the generated type once the framework's nullability is exact. */
 export type UserRoleDto = {
   roleId?: string;
   roleName?: string;
@@ -29,12 +33,7 @@ export type UserRoleDto = {
   enabled: boolean;
 };
 
-export type RoleDto = {
-  id: string;
-  name: string;
-  description?: string | null;
-  permissions?: string[] | null;
-};
+export type RoleDto = Schemas["RoleDto"];
 
 export type SearchUsersParams = {
   pageNumber?: number;
@@ -47,15 +46,7 @@ export type SearchUsersParams = {
 };
 
 /** An invitation into the caller's tenant (`POST/GET /identity/invitations`). */
-export type InvitationDto = {
-  id: string;
-  email: string;
-  status: string;
-  createdOnUtc: string;
-  expiresOnUtc: string;
-  acceptedOnUtc?: string | null;
-  revokedOnUtc?: string | null;
-};
+export type InvitationDto = Schemas["InvitationDto"];
 
 export type InviteUserInput = {
   email: string;
@@ -64,13 +55,7 @@ export type InviteUserInput = {
 };
 
 /** What a user picker shows (`GET /identity/users/lookup`): no e-mail, phone or status. */
-export type UserLookupDto = {
-  id: string;
-  userName?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  imageUrl?: string | null;
-};
+export type UserLookupDto = Schemas["UserLookupDto"];
 
 export type UpsertRoleInput = {
   id: string;
@@ -171,7 +156,7 @@ export async function revokeInvitation(id: string): Promise<void> {
 }
 
 /** The tenant an accepted invitation opened. */
-export type AcceptInvitationResponse = { tenant: string; tenantName?: string | null };
+export type AcceptInvitationResponse = Schemas["AcceptInvitationResponse"];
 
 /**
  * Accepts an invitation. A new or unconfirmed account sends the password it sets (which also confirms the
@@ -273,14 +258,7 @@ export async function deleteRole(id: string): Promise<void> {
 // endpoint is the single source of truth — every module's permissions land
 // here at startup, filtered to the caller's tenant context (Admin set for
 // regular tenants; Admin + Root set for the root tenant).
-export type PermissionCatalogEntryDto = {
-  name: string;
-  description: string;
-  resource: string;
-  action: string;
-  isBasic: boolean;
-  isRoot: boolean;
-};
+export type PermissionCatalogEntryDto = Schemas["PermissionCatalogEntryDto"];
 
 export async function getPermissionsCatalog(): Promise<PermissionCatalogEntryDto[]> {
   return apiFetch<PermissionCatalogEntryDto[]>(`/api/v1/identity/permissions/catalog`);
@@ -290,23 +268,7 @@ export async function getPermissionsCatalog(): Promise<PermissionCatalogEntryDto
 // User sessions (admin)
 // -----------------------------
 
-export type AdminUserSessionDto = {
-  id: string;
-  userId?: string | null;
-  userName?: string | null;
-  userEmail?: string | null;
-  ipAddress?: string | null;
-  deviceType?: string | null;
-  browser?: string | null;
-  browserVersion?: string | null;
-  operatingSystem?: string | null;
-  osVersion?: string | null;
-  createdAt: string;
-  lastActivityAt: string;
-  expiresAt: string;
-  isActive: boolean;
-  isCurrentSession: boolean;
-};
+export type AdminUserSessionDto = Schemas["UserSessionDto"];
 
 export async function getUserSessionsAdmin(userId: string): Promise<AdminUserSessionDto[]> {
   return apiFetch<AdminUserSessionDto[]>(
@@ -334,27 +296,9 @@ export async function adminRevokeAllUserSessions(
 // Groups
 // -----------------------------
 
-export type GroupDto = {
-  id: string;
-  name: string;
-  description?: string | null;
-  isDefault: boolean;
-  isSystemGroup: boolean;
-  memberCount: number;
-  roleIds?: string[] | null;
-  roleNames?: string[] | null;
-  createdAt: string;
-};
+export type GroupDto = Schemas["GroupDto"];
 
-export type GroupMemberDto = {
-  userId: string;
-  userName?: string | null;
-  email?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  addedAt: string;
-  addedBy?: string | null;
-};
+export type GroupMemberDto = Schemas["GroupMemberDto"];
 
 export type CreateGroupInput = {
   name: string;
@@ -433,13 +377,8 @@ export async function removeUserFromGroup(groupId: string, userId: string): Prom
 // The API's types come from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
 export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 
-/** Hand-written: the end endpoint's response has no schema in the OpenAPI document. */
-export type EndImpersonationResponse = {
-  accessToken: string;
-  refreshToken: string;
-  refreshTokenExpiresAt: string;
-  accessTokenExpiresAt: string;
-};
+/** Ending an impersonation returns the operator's own token pair again. */
+export type EndImpersonationResponse = Schemas["TokenResponse"];
 
 // Impersonation only reads and needs the user's approval (the framework's D-44 rule): the actor requests access
 // with a reason, the user approves or denies it here, and only an approved request starts, once. The user can
@@ -662,10 +601,7 @@ export async function changePassword(input: {
 // Two-factor enrollment (TOTP)
 // -----------------------------
 
-export type TwoFactorEnrollmentResponse = {
-  sharedKey: string;
-  authenticatorUri: string;
-};
+export type TwoFactorEnrollmentResponse = Schemas["TwoFactorEnrollmentResponse"];
 
 /**
  * Begin (or rotate) TOTP enrollment. 2FA is NOT enabled until the user

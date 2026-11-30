@@ -4,6 +4,9 @@ import type { PagedResponse } from "@/lib/api-types";
 import { INVOICE_STATUS_KEYS, statusKey } from "@/lib/status-keys";
 import { env } from "@/env";
 import { tokenStore } from "@/auth/token-store";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // ─── shared enums ────────────────────────────────────────────────────
 
@@ -31,17 +34,7 @@ export type QuotaResource =
 
 // ─── plans ───────────────────────────────────────────────────────────
 
-export type BillingPlanDto = {
-  id: string;
-  key: string;
-  name: string;
-  currency: string;
-  monthlyBasePrice: number;
-  overageRates: Partial<Record<QuotaResource, number>>;
-  isActive: boolean;
-  interval: PlanInterval;
-  annualPrice?: number | null;
-};
+export type BillingPlanDto = Schemas["BillingPlanDto"];
 
 export type CreatePlanInput = {
   key: string;
@@ -105,15 +98,7 @@ export function updatePlan(input: UpdatePlanInput): Promise<string> {
 
 // ─── subscriptions ───────────────────────────────────────────────────
 
-export type SubscriptionDto = {
-  id: string;
-  tenantId: string;
-  planId: string;
-  planKey: string;
-  startUtc: string;
-  endUtc?: string | null;
-  status: SubscriptionStatus;
-};
+export type SubscriptionDto = Schemas["SubscriptionDto"];
 
 export type AssignSubscriptionInput = {
   tenantId: string;
@@ -136,36 +121,9 @@ export function assignSubscription(input: AssignSubscriptionInput): Promise<stri
 
 // ─── invoices ────────────────────────────────────────────────────────
 
-export type InvoiceLineItemDto = {
-  id: string;
-  kind: InvoiceLineItemKind;
-  resource?: QuotaResource | null;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  amount: number;
-};
+export type InvoiceLineItemDto = Schemas["InvoiceLineItemDto"];
 
-export type InvoiceDto = {
-  id: string;
-  tenantId: string;
-  invoiceNumber: string;
-  periodYear: number;
-  periodMonth: number;
-  currency: string;
-  subtotalAmount: number;
-  status: InvoiceStatus;
-  createdAtUtc: string;
-  issuedAtUtc?: string | null;
-  dueAtUtc?: string | null;
-  paidAtUtc?: string | null;
-  voidedAtUtc?: string | null;
-  notes?: string | null;
-  lineItems: InvoiceLineItemDto[];
-  purpose: InvoicePurpose;
-  periodStartUtc?: string | null;
-  periodEndUtc?: string | null;
-};
+export type InvoiceDto = Schemas["InvoiceDto"];
 
 export type ListInvoicesParams = {
   tenantId?: string;

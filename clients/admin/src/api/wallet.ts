@@ -1,9 +1,12 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/lib/api-types";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 // ─── shared enums ────────────────────────────────────────────────────
 
-// Mirrors TopupRequestStatus in Modules.SubscriptionsUsage.Contracts/BillingEnums.cs. "Approved" was never
+// An open union of TopupRequestStatus (src/api/generated/enums.ts), so a status added after this build is shown raw. "Approved" was never
 // one of them: approving a request moves it to Invoiced.
 export type TopupRequestStatus =
   | "Pending"
@@ -15,20 +18,7 @@ export type TopupRequestStatus =
 
 // ─── top-up requests ─────────────────────────────────────────────────
 
-export type TopupRequestDto = {
-  id: string;
-  tenantId: string;
-  amount: number;
-  currency: string;
-  note?: string | null;
-  status: TopupRequestStatus;
-  invoiceId?: string | null;
-  requestedBy?: string | null;
-  decisionNote?: string | null;
-  createdAtUtc: string;
-  decidedAtUtc?: string | null;
-  completedAtUtc?: string | null;
-};
+export type TopupRequestDto = Schemas["TopupRequestDto"];
 
 export type ListTopupRequestsParams = {
   tenantId?: string;

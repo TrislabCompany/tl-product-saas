@@ -1,9 +1,9 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
 
-export type TwoFactorEnrollmentResponse = {
-  sharedKey: string;
-  authenticatorUri: string;
-};
+type Schemas = components["schemas"];
+
+export type TwoFactorEnrollmentResponse = Schemas["TwoFactorEnrollmentResponse"];
 
 const ROOT = "/api/v1/identity";
 

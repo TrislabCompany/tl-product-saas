@@ -1,17 +1,10 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/api/paged";
+import type { components } from "./generated/schema";
 
-export type BrandDto = {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  logoUrl?: string | null;
-  createdAtUtc: string;
-  updatedAtUtc?: string | null;
-  deletedOnUtc?: string | null;
-  deletedBy?: string | null;
-};
+type Schemas = components["schemas"];
+
+export type BrandDto = Schemas["BrandDto"];
 
 export type SearchBrandsParams = {
   search?: string;
@@ -79,25 +72,9 @@ export async function deleteBrand(id: string): Promise<void> {
 
 // ─── Categories ────────────────────────────────────────────────────────
 
-export type CategoryDto = {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  parentCategoryId?: string | null;
-  createdAtUtc: string;
-  updatedAtUtc?: string | null;
-  deletedOnUtc?: string | null;
-  deletedBy?: string | null;
-};
+export type CategoryDto = Schemas["CategoryDto"];
 
-export type CategoryTreeNodeDto = {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  children: CategoryTreeNodeDto[];
-};
+export type CategoryTreeNodeDto = Schemas["CategoryTreeNodeDto"];
 
 export type SearchCategoriesParams = {
   search?: string;
@@ -178,39 +155,11 @@ export async function deleteCategory(id: string): Promise<void> {
 
 // ─── Products ──────────────────────────────────────────────────────────
 
-export type MoneyDto = {
-  amount: number;
-  currency: string;
-};
+export type MoneyDto = Schemas["MoneyDto"];
 
-export type ProductImageDto = {
-  id: string;
-  fileAssetId?: string | null;
-  url: string;
-  isThumbnail: boolean;
-  sortOrder: number;
-  createdAtUtc: string;
-};
+export type ProductImageDto = Schemas["ProductImageDto"];
 
-export type ProductDto = {
-  id: string;
-  sku: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  brandId: string;
-  categoryId: string;
-  price: MoneyDto;
-  stock: number;
-  isActive: boolean;
-  /** Convenience: the URL of the thumbnail image (if any). Derived server-side from images[]. */
-  thumbnailUrl?: string | null;
-  images: ProductImageDto[];
-  createdAtUtc: string;
-  updatedAtUtc?: string | null;
-  deletedOnUtc?: string | null;
-  deletedBy?: string | null;
-};
+export type ProductDto = Schemas["ProductDto"];
 
 export type SearchProductsParams = {
   search?: string;

@@ -1,24 +1,12 @@
 import { apiFetch } from "@/lib/api-client";
 import type { PagedResponse } from "@/lib/api-types";
+import type { components } from "./generated/schema";
 
-export type WebhookSubscriptionDto = {
-  id: string;
-  url: string;
-  events: string[];
-  isActive: boolean;
-  createdAtUtc: string;
-};
+type Schemas = components["schemas"];
 
-export type WebhookDeliveryDto = {
-  id: string;
-  subscriptionId: string;
-  eventType: string;
-  httpStatusCode: number;
-  success: boolean;
-  attemptCount: number;
-  attemptedAtUtc: string;
-  errorMessage?: string | null;
-};
+export type WebhookSubscriptionDto = Schemas["WebhookSubscriptionDto"];
+
+export type WebhookDeliveryDto = Schemas["WebhookDeliveryDto"];
 
 export type CreateWebhookSubscriptionInput = {
   url: string;

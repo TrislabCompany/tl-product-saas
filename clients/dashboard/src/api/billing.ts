@@ -3,6 +3,9 @@ import { apiFetch, ApiRequestError } from "@/lib/api-client";
 import { INVOICE_STATUS_KEYS, statusKey } from "@/lib/status-keys";
 import { env } from "@/env";
 import { tokenStore } from "@/auth/token-store";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 export type QuotaResource =
   | "ApiCalls"
@@ -11,17 +14,7 @@ export type QuotaResource =
   | "WebhookDeliveries"
   | (string & {});
 
-export type UsageSnapshotDto = {
-  id: string;
-  tenantId: string;
-  periodYear: number;
-  periodMonth: number;
-  resource: QuotaResource;
-  usedUnits: number;
-  limitUnits: number;
-  overage: number;
-  capturedAtUtc: string;
-};
+export type UsageSnapshotDto = Schemas["UsageSnapshotDto"];
 
 export type InvoiceStatus = "Draft" | "Issued" | "Paid" | "Void" | (string & {});
 
@@ -34,63 +27,18 @@ export type InvoicePurpose = "Subscription" | "Usage" | (string & {});
 
 export type InvoiceLineItemKind = "BaseFee" | "Overage" | "Adjustment" | (string & {});
 
-export type InvoiceLineItemDto = {
-  id: string;
-  kind: InvoiceLineItemKind;
-  resource?: string | null;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  amount: number;
-};
+export type InvoiceLineItemDto = Schemas["InvoiceLineItemDto"];
 
-export type InvoiceDto = {
-  id: string;
-  tenantId: string;
-  invoiceNumber: string;
-  periodYear: number;
-  periodMonth: number;
-  currency: string;
-  subtotalAmount: number;
-  status: InvoiceStatus;
-  createdAtUtc: string;
-  issuedAtUtc?: string | null;
-  dueAtUtc?: string | null;
-  paidAtUtc?: string | null;
-  voidedAtUtc?: string | null;
-  notes?: string | null;
-  lineItems: InvoiceLineItemDto[];
-  purpose?: InvoicePurpose;
-  periodStartUtc?: string | null;
-  periodEndUtc?: string | null;
-};
+export type InvoiceDto = Schemas["InvoiceDto"];
 
 export type SubscriptionStatus = "Active" | "Suspended" | "Cancelled" | (string & {});
 
-export type SubscriptionDto = {
-  id: string;
-  tenantId: string;
-  planId: string;
-  planKey: string;
-  startUtc: string;
-  endUtc?: string | null;
-  status: SubscriptionStatus;
-};
+export type SubscriptionDto = Schemas["SubscriptionDto"];
 
 export type TenantExpiryState = "Active" | "InGrace" | "Expired" | (string & {});
 
-export type TenantStatusDto = {
-  id: string;
-  name: string;
-  isActive: boolean;
-  validUpto: string;
-  hasConnectionString: boolean;
-  adminEmail: string;
-  issuer?: string | null;
-  plan?: string | null;
-  expiryState: TenantExpiryState;
-  graceEndsUtc: string;
-};
+/** The document types `expiryState` as a string; the app narrows it. */
+export type TenantStatusDto = Omit<Schemas["TenantStatusDto"], "expiryState"> & { expiryState: TenantExpiryState };
 
 export type PagedResult<T> = {
   items: T[];

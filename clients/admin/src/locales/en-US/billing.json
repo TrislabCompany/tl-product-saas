@@ -21,7 +21,7 @@
   "purpose.usage": "Usage",
   "kind.baseFee": "BaseFee",
   "kind.overage": "Overage",
-  "kind.metered": "Metered",
+  "kind.adjustment": "Adjustment",
   "perYear": "per year",
   "perMonth": "per month",
   "label.tenant": "tenant",

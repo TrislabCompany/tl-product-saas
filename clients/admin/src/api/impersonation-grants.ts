@@ -1,26 +1,11 @@
 import { apiFetch } from "@/lib/api-client";
+import type { components } from "./generated/schema";
+
+type Schemas = components["schemas"];
 
 export type ImpersonationGrantStatus = "Active" | "Ended" | "Revoked" | "Expired";
 
-export type ImpersonationGrantDto = {
-  id: string;
-  jti: string;
-  actorUserId: string;
-  actorUserName?: string | null;
-  actorTenantId: string;
-  impersonatedUserId: string;
-  impersonatedUserName?: string | null;
-  impersonatedTenantId: string;
-  reason: string;
-  startedAtUtc: string;
-  expiresAtUtc: string;
-  endedAtUtc?: string | null;
-  revokedAtUtc?: string | null;
-  revokedByUserId?: string | null;
-  revokedByUserName?: string | null;
-  revokeReason?: string | null;
-  status: ImpersonationGrantStatus;
-};
+export type ImpersonationGrantDto = Schemas["ImpersonationGrantDto"];
 
 export type ListGrantsParams = {
   status?: ImpersonationGrantStatus;
