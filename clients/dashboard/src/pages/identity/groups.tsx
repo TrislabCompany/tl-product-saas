@@ -51,7 +51,7 @@ import { describe } from "@/lib/list-helpers";
 const DESKTOP_COLUMNS = "grid-cols-[1fr_160px_120px_24px]";
 
 export function GroupsPage() {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   const [createOpen, setCreateOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -169,7 +169,7 @@ export function GroupsPage() {
 }
 
 function MobileGroupCard({ group }: { group: GroupDto }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   return (
     <EntityMobileCard
       href={`/identity/groups/${group.id}`}
@@ -225,7 +225,7 @@ function DesktopGroupRow({
   group: GroupDto;
   isLast: boolean;
 }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   const navigate = useNavigate();
   return (
     <EntityListRow
@@ -292,7 +292,7 @@ function DesktopGroupRow({
 }
 
 function CreateGroupDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityGroups");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [name, setName] = useState("");

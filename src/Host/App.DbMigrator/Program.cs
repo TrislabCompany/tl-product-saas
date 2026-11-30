@@ -108,6 +108,8 @@ builder.Services.AddMediator(o =>
         typeof(Trislab.Modules.Chat.ChatModule), // [module:Chat]
         typeof(Trislab.Modules.Notifications.Contracts.v1.Commands.MarkNotificationReadCommand), // [module:Notifications]
         typeof(Trislab.Modules.Notifications.NotificationsModule), // [module:Notifications]
+        typeof(Trislab.Modules.Translations.Contracts.TranslationsContractsMarker), // [module:Translations]
+        typeof(Trislab.Modules.Translations.TranslationsModule), // [module:Translations]
     ];
 });
 
@@ -123,6 +125,7 @@ var moduleAssemblies = new Assembly[]
     typeof(TicketsModule).Assembly, // [module:Tickets]
     typeof(Trislab.Modules.Chat.ChatModule).Assembly, // [module:Chat]
     typeof(Trislab.Modules.Notifications.NotificationsModule).Assembly, // [module:Notifications]
+    typeof(Trislab.Modules.Translations.TranslationsModule).Assembly, // [module:Translations]
 };
 
 // Tenancy first: multi-tenant, like the API. The tenant catalog of the Multitenancy module lists the tenants to

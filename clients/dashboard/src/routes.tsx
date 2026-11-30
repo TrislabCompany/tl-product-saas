@@ -88,10 +88,10 @@ const TrashPage = lazyNamed(() => import("@/pages/system/trash"), "TrashPage", [
 const SessionsPage = lazyNamed(() => import("@/pages/system/sessions"), "SessionsPage", ["system"]);
 const UsersPage = lazyNamed(() => import("@/pages/identity/users"), "UsersPage", ["identity"]);
 const UserDetailPage = lazyNamed(() => import("@/pages/identity/user-detail"), "UserDetailPage", ["identity"]);
-const RolesPage = lazyNamed(() => import("@/pages/identity/roles"), "RolesPage", ["identity"]);
-const RoleDetailPage = lazyNamed(() => import("@/pages/identity/role-detail"), "RoleDetailPage", ["identity"]);
-const GroupsPage = lazyNamed(() => import("@/pages/identity/groups"), "GroupsPage", ["identity"]);
-const GroupDetailPage = lazyNamed(() => import("@/pages/identity/group-detail"), "GroupDetailPage", ["identity"]);
+const RolesPage = lazyNamed(() => import("@/pages/identity/roles"), "RolesPage", ["identityRoles"]);
+const RoleDetailPage = lazyNamed(() => import("@/pages/identity/role-detail"), "RoleDetailPage", ["identityRoles"]);
+const GroupsPage = lazyNamed(() => import("@/pages/identity/groups"), "GroupsPage", ["identityGroups"]);
+const GroupDetailPage = lazyNamed(() => import("@/pages/identity/group-detail"), "GroupDetailPage", ["identityGroups"]);
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage", ["files"]);
 const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat"]); // [module:Chat]
 

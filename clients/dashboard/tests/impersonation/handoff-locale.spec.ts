@@ -50,8 +50,12 @@ function handoffUrl(locale?: string): string {
  * every session, not just impersonation — and is out of scope for this fix, so
  * it is named here rather than filtered away silently. Any OTHER path that stops
  * carrying the locale will fail the assertion below and force a decision.
+ *
+ * The translation overrides are read by framework-ui with its own fetch, anonymous and without credentials,
+ * so the browser's response cache can revalidate them by ETag. Their language is the `lng` query parameter,
+ * not `Accept-Language`, so the header carries nothing they depend on.
  */
-const NON_APIFETCH_PATHS = ["/api/v1/realtime/hub/negotiate"];
+const NON_APIFETCH_PATHS = ["/api/v1/realtime/hub/negotiate", "/api/v1/translations/overrides"];
 
 test.describe("impersonation handoff locale", () => {
   // Records Accept-Language per request path for every API call the shell makes.

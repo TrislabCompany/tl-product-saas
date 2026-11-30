@@ -1,4 +1,5 @@
-import { createFrameworkI18n, SUPPORTED_LANGUAGES, type Catalog } from "@trislabcompany/framework-ui";
+import { createFrameworkI18n, namespacesFromGlob, SUPPORTED_LANGUAGES, type Catalog } from "@trislabcompany/framework-ui";
+import { env } from "@/env"; // [module:Translations]
 import enCommon from "@/locales/en-US/common.json";
 import enAuth from "@/locales/en-US/auth.json";
 import enNotifications from "@/locales/en-US/notifications.json";
@@ -21,11 +22,13 @@ const eagerCatalogs = {
 //
 // To add a namespace: add its en-US JSON here (or to eagerCatalogs when the shell uses it) and list
 // it on the routes that use it. The namespace list and the t() key types derive from these two
-// maps. Its sl-SI file (optional) is picked up by src/locales/sl-SI.ts; a namespace or key sl-SI
-// lacks renders in English through the fallback chain.
+// maps. Its sl-SI file is loaded with it; a namespace or key sl-SI lacks renders in English
+// through the fallback chain (npm run check:i18n fails on one).
 const lazyCatalogs = {
   settings: () => import("@/locales/en-US/settings.json"),
   identity: () => import("@/locales/en-US/identity.json"),
+  identityRoles: () => import("@/locales/en-US/identityRoles.json"),
+  identityGroups: () => import("@/locales/en-US/identityGroups.json"),
   overview: () => import("@/locales/en-US/overview.json"),
   subscription: () => import("@/locales/en-US/subscription.json"),
   activity: () => import("@/locales/en-US/activity.json"),
@@ -47,13 +50,21 @@ export type Catalogs = typeof eagerCatalogs & {
 };
 
 // One i18next instance, set up by framework-ui as every Trislab app runs it: en-US the terminal
-// fallback, sl-SI one lazy chunk loaded before the switch, the choice kept in localStorage under
+// fallback, sl-SI one lazy chunk per namespace loaded before the switch, the choice kept in localStorage under
 // this app's own key, `?culture=` honoured, and the document's `lang` kept in step.
 const framework = createFrameworkI18n<LazyNamespace>({
   storageKey: "tl.dashboard",
   eager: eagerCatalogs,
   lazy: lazyCatalogs,
-  languages: { "sl-SI": () => import("@/locales/sl-SI") },
+  // sl-SI: one small chunk per namespace, loaded when Slovenian is on screen and a page uses it. Vite names
+  // each by its content's hash, so the browser keeps it for a year.
+  languages: { "sl-SI": namespacesFromGlob(import.meta.glob("./locales/sl-SI/*.json")) },
+  // The texts the root operator changed without a release (the framework's Translations module), over each
+  // namespace once it has loaded, as `dashboard.<namespace>`; the browser revalidates them with their ETag.
+  overrides: { // [module:Translations]
+    get url() { return `${env.apiBase}/api/v1/translations/overrides`; }, // [module:Translations]
+    namespace: (ns) => `dashboard.${ns}`, // [module:Translations]
+  }, // [module:Translations]
   onMissingKey: (key) => {
     if (import.meta.env.DEV) {
       console.warn(`[i18n] missing key: ${key}`);

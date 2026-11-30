@@ -1,0 +1,12 @@
+{
+  "Chat.ChannelNotFound": "Channel not found.",
+  "Chat.ChannelAdminRoleRequired": "Channel admin role required.",
+  "Chat.OnlyAdminsCanAddMembersToPrivateChannel": "Only channel admins can add members to private channels.",
+  "Chat.MessageNotFound": "Message not found.",
+  "Chat.MessageNotFoundInChannel": "Message not found in this channel.",
+  "Chat.ParentMessageNotFound": "Parent message not found.",
+  "Chat.ParentMessageDifferentChannel": "Parent message belongs to a different channel.",
+  "Chat.CannotReplyToReply": "Cannot reply to a reply — threads are single-level only.",
+  "Chat.CannotDmYourself": "Cannot DM yourself.",
+  "Validation.BodyOrAttachmentRequired": "Either a body or an attachment is required."
+}

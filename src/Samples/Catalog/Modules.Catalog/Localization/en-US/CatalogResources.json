@@ -1,0 +1,19 @@
+{
+  "Catalog.ProductNotFound": "Product {0} not found.",
+  "Catalog.BrandNotFound": "Brand {0} not found.",
+  "Catalog.CategoryNotFound": "Category {0} not found.",
+  "Catalog.ParentCategoryNotFound": "Parent category {0} not found.",
+  "Catalog.ProductImageNotFound": "Image {0} not found on product {1}.",
+  "Catalog.ProductSkuAlreadyExists": "A product with SKU '{0}' already exists.",
+  "Catalog.ProductNameAlreadyExists": "A product with name '{0}' already exists.",
+  "Catalog.AnotherProductNameAlreadyExists": "Another product with name '{0}' already exists.",
+  "Catalog.BrandNameAlreadyExists": "A brand with name '{0}' already exists.",
+  "Catalog.AnotherBrandNameAlreadyExists": "Another brand with name '{0}' already exists.",
+  "Catalog.CategoryNameAlreadyExists": "A category with name '{0}' already exists.",
+  "Catalog.AnotherCategoryNameAlreadyExists": "Another category with name '{0}' already exists.",
+  "Catalog.CategoryCannotBeOwnParent": "A category cannot be its own parent.",
+  "Catalog.CategoryParentCycle": "Setting this parent would create a cycle.",
+  "Catalog.CategoryHasChildren": "Cannot delete a category that has child categories. Move or remove the children first.",
+  "Validation.DeltaNonZero": "Delta must be non-zero.",
+  "Catalog.StockAdjustmentNegative": "Stock adjustment of {0} would result in negative stock (current: {1})."
+}

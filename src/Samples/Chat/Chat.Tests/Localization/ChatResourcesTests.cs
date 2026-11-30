@@ -1,3 +1,4 @@
+using Trislab.Framework.Web.Localization;
 using System.Globalization;
 using System.Linq;
 using Trislab.Modules.Chat.Localization;
@@ -6,8 +7,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Chat.Tests.Localization;
 
-// Proves the ChatResources catalog is embedded under the correct manifest name (ResourcesPath="" =>
-// co-located marker + resx). A wrong manifest name flips ResourceNotFound and leaks raw keys; a
+// Proves the ChatResources catalog is embedded under the name the localizer reads
+// (i18n/{culture}/{Marker}.json). A wrong manifest name flips ResourceNotFound and leaks raw keys; a
 // sl-SI key the neutral catalog lacks is an orphan of a rename or delete. Both are caught here.
 // A missing sl-SI entry is allowed: it falls back to English.
 public sealed class ChatResourcesTests
@@ -16,7 +17,7 @@ public sealed class ChatResourcesTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddLocalization(o => o.ResourcesPath = "");
+        services.AddTrislabTranslations();
         return services.BuildServiceProvider()
             .GetRequiredService<IStringLocalizerFactory>()
             .Create(typeof(ChatResources));
@@ -44,8 +45,8 @@ public sealed class ChatResourcesTests
     [Fact]
     public void Every_slSI_key_exists_in_the_neutral_catalog()
     {
-        var neutral = KeysFor(string.Empty);   // ChatResources.resx (English / fallback)
-        var sl = KeysFor("sl-SI");                 // ChatResources.sl-SI.resx
+        var neutral = KeysFor(string.Empty);   // en-US/ChatResources.json (English / fallback)
+        var sl = KeysFor("sl-SI");                 // sl-SI/ChatResources.json
 
         neutral.ShouldNotBeEmpty();
         sl.Except(neutral, StringComparer.Ordinal)
@@ -63,13 +64,13 @@ public sealed class ChatResourcesTests
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");
             var en = localizer["Chat.ChannelNotFound"];
             en.ResourceNotFound.ShouldBeFalse(
-                "resx did not resolve 'Chat.ChannelNotFound' for en-US — check ResourcesPath/resx manifest name.");
+                "catalog did not resolve 'Chat.ChannelNotFound' for en-US — check the catalog's Localization/<culture>/<Marker>.json is embedded.");
             en.Value.ShouldBe("Channel not found.");
 
             CultureInfo.CurrentUICulture = new CultureInfo("sl-SI");
             var sl = localizer["Chat.ChannelNotFound"];
             sl.ResourceNotFound.ShouldBeFalse(
-                "resx did not resolve 'Chat.ChannelNotFound' for sl-SI — check the .sl-SI catalog manifest name.");
+                "catalog did not resolve 'Chat.ChannelNotFound' for sl-SI — check the .sl-SI catalog manifest name.");
             sl.Value.ShouldBe("Kanal ni najden.");
 
             sl.Value.ShouldNotBe(en.Value);

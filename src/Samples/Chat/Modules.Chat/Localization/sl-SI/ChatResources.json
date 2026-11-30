@@ -1,0 +1,12 @@
+{
+  "Chat.ChannelNotFound": "Kanal ni najden.",
+  "Chat.ChannelAdminRoleRequired": "Potrebna je vloga skrbnika kanala.",
+  "Chat.OnlyAdminsCanAddMembersToPrivateChannel": "Člane v zasebne kanale lahko dodajajo samo skrbniki kanala.",
+  "Chat.MessageNotFound": "Sporočilo ni najdeno.",
+  "Chat.MessageNotFoundInChannel": "Sporočilo ni najdeno v tem kanalu.",
+  "Chat.ParentMessageNotFound": "Nadrejeno sporočilo ni najdeno.",
+  "Chat.ParentMessageDifferentChannel": "Nadrejeno sporočilo pripada drugemu kanalu.",
+  "Chat.CannotReplyToReply": "Na odgovor ni mogoče odgovoriti – niti so samo enonivojske.",
+  "Chat.CannotDmYourself": "Neposrednega sporočila ni mogoče poslati samemu sebi.",
+  "Validation.BodyOrAttachmentRequired": "Obvezno je besedilo ali priloga."
+}

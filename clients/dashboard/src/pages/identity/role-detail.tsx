@@ -65,7 +65,7 @@ const isSystemRoleName = (name?: string | null): boolean =>
   !!name && SYSTEM_ROLE_NAMES.includes(name);
 
 export function RoleDetailPage() {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   const { roleId = "" } = useParams<{ roleId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -817,7 +817,7 @@ function PermissionGroupCard({
   initial: Set<string>;
   disabled?: boolean;
 }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   return (
     <div>
       {/* Header — clickable to toggle expand. The group checkbox + chip
@@ -1007,7 +1007,7 @@ function PermissionRow({
   onToggle: () => void;
   disabled?: boolean;
 }) {
-  const { t } = useTranslation("identity");
+  const { t } = useTranslation("identityRoles");
   return (
     <label
       className={cn(

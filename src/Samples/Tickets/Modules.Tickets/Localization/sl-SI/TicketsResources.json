@@ -1,0 +1,14 @@
+{
+  "Tickets.TicketNotFound": "Zahtevek {0} ni najden.",
+  "Tickets.ClosedCannotResolve": "Zaprtega zahtevka ni mogoče rešiti – najprej ga znova odprite.",
+  "Tickets.OnlyResolvedCanClose": "Zapreti je mogoče samo rešen zahtevek – trenutno stanje je {0}. Najprej ga rešite.",
+  "Tickets.ClosedCannotEdit": "Zaprtega zahtevka ni mogoče urejati – najprej ga znova odprite.",
+  "Tickets.ClosedCannotComment": "Zaprt zahtevek ne sprejema novih komentarjev – najprej ga znova odprite.",
+  "Tickets.CannotAssignInStatus": "Zahtevka v stanju {0} ni mogoče dodeliti – najprej ga znova odprite.",
+  "Tickets.CommentAuthorRequired": "Komentarja ni mogoče objaviti brez prijavljenega avtorja.",
+  "Tickets.ReporterRequired": "Zahtevka ni mogoče ustvariti brez prijavljenega prijavitelja.",
+  "TicketStatus.Open": "Odprt",
+  "TicketStatus.InProgress": "V obdelavi",
+  "TicketStatus.Resolved": "Rešen",
+  "TicketStatus.Closed": "Zaprt"
+}

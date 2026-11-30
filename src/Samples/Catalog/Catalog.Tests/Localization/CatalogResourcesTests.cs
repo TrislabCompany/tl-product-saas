@@ -1,3 +1,4 @@
+using Trislab.Framework.Web.Localization;
 using System.Globalization;
 using System.Linq;
 using Trislab.Modules.Catalog.Localization;
@@ -6,8 +7,8 @@ using Microsoft.Extensions.Localization;
 
 namespace Catalog.Tests.Localization;
 
-// Proves the CatalogResources catalog is embedded under the correct manifest name (ResourcesPath="" =>
-// co-located marker + resx). A wrong manifest name flips ResourceNotFound and leaks raw keys; a
+// Proves the CatalogResources catalog is embedded under the name the localizer reads
+// (i18n/{culture}/{Marker}.json). A wrong manifest name flips ResourceNotFound and leaks raw keys; a
 // sl-SI key the neutral catalog lacks is an orphan of a rename or delete. Both are caught here.
 // A missing sl-SI entry is allowed: it falls back to English.
 public sealed class CatalogResourcesTests
@@ -16,7 +17,7 @@ public sealed class CatalogResourcesTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddLocalization(o => o.ResourcesPath = "");
+        services.AddTrislabTranslations();
         return services.BuildServiceProvider()
             .GetRequiredService<IStringLocalizerFactory>()
             .Create(typeof(CatalogResources));
@@ -44,8 +45,8 @@ public sealed class CatalogResourcesTests
     [Fact]
     public void Every_slSI_key_exists_in_the_neutral_catalog()
     {
-        var neutral = KeysFor(string.Empty);   // CatalogResources.resx (English / fallback)
-        var sl = KeysFor("sl-SI");                 // CatalogResources.sl-SI.resx
+        var neutral = KeysFor(string.Empty);   // en-US/CatalogResources.json (English / fallback)
+        var sl = KeysFor("sl-SI");                 // sl-SI/CatalogResources.json
 
         neutral.ShouldNotBeEmpty();
         sl.Except(neutral, StringComparer.Ordinal)
@@ -63,13 +64,13 @@ public sealed class CatalogResourcesTests
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");
             var en = localizer["Catalog.CategoryCannotBeOwnParent"];
             en.ResourceNotFound.ShouldBeFalse(
-                "resx did not resolve 'Catalog.CategoryCannotBeOwnParent' for en-US — check ResourcesPath/resx manifest name.");
+                "catalog did not resolve 'Catalog.CategoryCannotBeOwnParent' for en-US — check the catalog's Localization/<culture>/<Marker>.json is embedded.");
             en.Value.ShouldBe("A category cannot be its own parent.");
 
             CultureInfo.CurrentUICulture = new CultureInfo("sl-SI");
             var sl = localizer["Catalog.CategoryCannotBeOwnParent"];
             sl.ResourceNotFound.ShouldBeFalse(
-                "resx did not resolve 'Catalog.CategoryCannotBeOwnParent' for sl-SI — check the .sl-SI catalog manifest name.");
+                "catalog did not resolve 'Catalog.CategoryCannotBeOwnParent' for sl-SI — check the .sl-SI catalog manifest name.");
             sl.Value.ShouldBe("Kategorija ne more biti sama sebi nadrejena.");
 
             sl.Value.ShouldNotBe(en.Value);

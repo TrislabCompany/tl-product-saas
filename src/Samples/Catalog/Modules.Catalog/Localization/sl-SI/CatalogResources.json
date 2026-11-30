@@ -1,0 +1,19 @@
+{
+  "Catalog.ProductNotFound": "Izdelek {0} ni najden.",
+  "Catalog.BrandNotFound": "Blagovna znamka {0} ni najdena.",
+  "Catalog.CategoryNotFound": "Kategorija {0} ni najdena.",
+  "Catalog.ParentCategoryNotFound": "Nadrejena kategorija {0} ni najdena.",
+  "Catalog.ProductImageNotFound": "Slika {0} ni najdena pri izdelku {1}.",
+  "Catalog.ProductSkuAlreadyExists": "Izdelek s kodo SKU »{0}« že obstaja.",
+  "Catalog.ProductNameAlreadyExists": "Izdelek z imenom »{0}« že obstaja.",
+  "Catalog.AnotherProductNameAlreadyExists": "Drug izdelek z imenom »{0}« že obstaja.",
+  "Catalog.BrandNameAlreadyExists": "Blagovna znamka z imenom »{0}« že obstaja.",
+  "Catalog.AnotherBrandNameAlreadyExists": "Druga blagovna znamka z imenom »{0}« že obstaja.",
+  "Catalog.CategoryNameAlreadyExists": "Kategorija z imenom »{0}« že obstaja.",
+  "Catalog.AnotherCategoryNameAlreadyExists": "Druga kategorija z imenom »{0}« že obstaja.",
+  "Catalog.CategoryCannotBeOwnParent": "Kategorija ne more biti sama sebi nadrejena.",
+  "Catalog.CategoryParentCycle": "Z nastavitvijo te nadrejene kategorije bi nastal cikel.",
+  "Catalog.CategoryHasChildren": "Kategorije, ki ima podrejene kategorije, ni mogoče izbrisati. Najprej premaknite ali odstranite podrejene kategorije.",
+  "Validation.DeltaNonZero": "Sprememba ne sme biti nič.",
+  "Catalog.StockAdjustmentNegative": "Prilagoditev zaloge za {0} bi povzročila negativno zalogo (trenutno: {1})."
+}

@@ -10,7 +10,7 @@
   <PropertyGroup>
     <!-- The one framework version every Trislab.* package uses (lockstep, docs/packages.md of tl-framework).
          Renovate raises it in one pull request per framework release. -->
-    <TrislabFrameworkVersion>0.8.0</TrislabFrameworkVersion>
+    <TrislabFrameworkVersion>0.9.0-pr.59.4</TrislabFrameworkVersion>
   </PropertyGroup>
   <ItemGroup Label="Trislab framework">
     <PackageVersion Include="Trislab.Framework.Core" Version="$(TrislabFrameworkVersion)" />
@@ -37,6 +37,8 @@
     <PackageVersion Include="Trislab.Modules.Multitenancy.Contracts" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Notifications" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Notifications.Contracts" Version="$(TrislabFrameworkVersion)" />
+    <PackageVersion Include="Trislab.Modules.Translations" Version="$(TrislabFrameworkVersion)" />
+    <PackageVersion Include="Trislab.Modules.Translations.Contracts" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Webhooks" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Webhooks.Contracts" Version="$(TrislabFrameworkVersion)" />
   </ItemGroup>
