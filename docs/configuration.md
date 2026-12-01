@@ -41,7 +41,7 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 | `S3_*` | `Storage:Provider` = `s3`, and `Storage:S3:*` | `local`: files on the replica's disk, lost on restart |
 | `JWT_SIGNING_KEY` | `JwtOptions:SigningKey` | The API doesn't start |
 | `HANGFIRE_PASSWORD` | `HangfireOptions:Password` | No Hangfire dashboard at `/jobs`; the jobs still run |
-| `SEED_ADMIN_PASSWORD` | `Seed:DefaultAdminPassword` | No first operator account, `admin@root.com` |
+| `SEED_ADMIN_PASSWORD` | `Seed:DefaultAdminPassword` | No first product admin account, `admin@root.com` |
 | `SMTP_PASSWORD` | `MailOptions:Smtp:Password` | Mail is off: each mail is logged, not sent |
 | `SMTP_USERNAME` | `MailOptions:Smtp:UserName` | No sign-in to the SMTP server |
 | `MAIL_FROM` | `MailOptions:From` | `no-reply@example.com` from `appsettings.json` |

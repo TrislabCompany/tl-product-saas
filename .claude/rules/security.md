@@ -3,12 +3,29 @@ paths:
   - "src/BuildingBlocks/Web/**"
   - "src/BuildingBlocks/Quota/**"
   - "src/Host/App.Api/**"
+  - "src/Samples/**"
+  - "src/Modules/**"
+  - "clients/**/src/auth/**"
 ---
 
 # Web security & request governance
 
 CORS, security headers, rate limiting, idempotency, quota enforcement. `src/BuildingBlocks/Web/` + `Quota/`.
-For auth/JWT/permissions see `modules/identity.md`; for the global exception handler see `api-conventions.md`.
+The sections after the first describe the framework's building blocks, which this product uses as packages (`AGENTS.md`, rules index). Sign-in, tokens and permissions are the framework's Identity module: its rules are in `tl-framework` (`.claude/rules/modules/identity.md`); for the global exception handler see `api-conventions.md`.
+
+## The security model in this starter (D-46)
+
+What this product keeps. Parts marked "step 38b" are decided and not built yet.
+
+- **Two apps, two kinds of user.** The dashboard (`clients/dashboard`) is for a tenant's users and its admins, who manage the tenant's users (by invitation), roles, groups, sessions and audit. The admin console (`clients/admin`) is for **product admins**, the members of the root tenant (called "operators" before D-46): they manage tenants and the root tenant's own users, and only read inside a customer tenant (D-44; `frontend/admin.md`). From step 38b they may also lock or unlock an account and invite a user in a tenant's name, through root endpoints, audited.
+- **Permissions are code.** A module declares them in its `.Contracts/Authorization/<Name>Permissions.cs` and registers them; every endpoint here has `.RequirePermission(...)` or `.AllowAnonymous()` with the reason, and a test (`src/Tests/Architecture.Tests/AuthorizationMetadataTests.cs` keeps the gates from failing open). A tenant combines permissions into its own roles and groups; it never defines a permission.
+- **The server decides.** The front ends read the user's permissions from `GET /api/v1/identity/permissions` and hide what the user can't do (`frontend/*.md`); the API checks every call against the database, never against token claims.
+- **The token stays small** (step 38b): only the user id, tenant, session, security stamp and, while impersonating, the actor. Today it also carries the e-mail, name, phone and roles; don't read them from the token in new code: use `/identity/me` (step 38b) or the profile endpoint.
+- **No token in the browser** (step 38b): each app gets a backend-for-frontend (BFF) that keeps the tokens, refreshes and revokes them, sets the app (`X-Trislab-App` today is sent by the client, so the boundary between the apps is a promise until then), and forwards `/api`; the browser holds only an httpOnly cookie. Until then the tokens are in `localStorage` (`frontend/shared.md`), and only `src/auth/` touches them.
+- **Sign-in** is e-mail and password today; SSO with Trislab's Entra ID through the BFF comes in step 38b.
+- **Machines use service accounts** (step 38b): the dashboard's API keys page (a placeholder today) creates a key a tenant admin gives roles to; the key is shown once, stored hashed, expires and can be revoked.
+- **OpenAPI and Scalar** are on in Development and off in Production (`appsettings.Production.json`); from step 38b they also need a permission wherever they are on.
+- **Known holes, fixed in step 38b:** sign-out doesn't revoke the session on the server; the admin console copies the permission list by hand (`frontend/admin.md`); its `health` and `notifications` routes have no guard; `GET /` answers an anonymous "hello world".
 
 ## CORS (`Web/Cors/`) — the SignalR gotcha
 
@@ -19,7 +36,7 @@ Policy `TrislabCorsPolicy`. When `CorsOptions.AllowAll=true` it uses **`SetIsOri
 `IFrontendOriginResolver` builds the origin of user-facing links sent in e-mails (password reset, e-mail confirmation). Backed by **`FrontendOptions`**, deliberately separate from `CorsOptions`: CORS governs which browsers may *call* the API, this governs which origins may appear *inside an outbound link*. Never merge the two lists — coupling them breaks same-origin/reverse-proxy topologies and overloads a security boundary.
 
 - **`ResolveForCurrentRequest()`** — self-service flows only (forgot-password, self-register), where the caller *is* the recipient. Validates the request `Origin` against `FrontendOptions:AllowedOrigins` and returns the **canonical configured entry**, never the client's string. Present-but-unlisted against a non-empty list → `CustomException(HttpStatusCode.BadRequest)`: these endpoints are anonymous, so a forged header must never reach an e-mail. No `Origin` header, or an empty/all-unparseable list, falls through to the default.
-- **`ResolveDefault()`** — operator-driven flows (admin register, resend-confirmation) and background jobs, where the caller is **not** the recipient. Chain: `FrontendOptions:DefaultOrigin` → throw. Never the caller's `Origin`, or an operator would send a tenant user a link into the admin console; and never the request's `Host` either, which is the same string under a different name. There is deliberately no fallback to `OriginOptions:OriginUrl`: these links address SPA routes (`/confirm-email`, `/reset-password`), so the API's own origin would 404 them.
+- **`ResolveDefault()`** — product-admin-driven flows (admin register, resend-confirmation) and background jobs, where the caller is **not** the recipient. Chain: `FrontendOptions:DefaultOrigin` → throw. Never the caller's `Origin`, or a product admin would send a tenant user a link into the admin console; and never the request's `Host` either, which is the same string under a different name. There is deliberately no fallback to `OriginOptions:OriginUrl`: these links address SPA routes (`/confirm-email`, `/reset-password`), so the API's own origin would 404 them.
 
 Picking the wrong method is a silent bug — both compile and both return a plausible origin. Match the method to **who receives the link**, not to who sent the request.
 

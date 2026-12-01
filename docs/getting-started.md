@@ -45,7 +45,7 @@ The AppHost (`src/Host/App.AppHost/AppHost.cs`) starts the same backing services
 | `storage` | rustfs, the S3-compatible storage of a dev stamp | `9000` |
 | `app-db-migrator` | Applies the migrations, the seed data and the demo data, then exits. The API starts only once it has finished | None |
 | `app-api` | The API | <https://localhost:7030>, with the API reference at `/scalar` |
-| `app-admin` | The operator console, with the Vite dev server | <http://localhost:5173> |
+| `app-admin` | The product admin console, with the Vite dev server | <http://localhost:5173> |
 | `app-dashboard` | The tenant app, with the Vite dev server | <http://localhost:5174> |
 
 The AppHost sets the platform's setting names (`DATABASE_URL`, `REDIS_URL`, `S3_*`, …) with local values, as a stamp does, so the API reads its configuration the one way it does everywhere ([configuration.md](configuration.md)). The Vite dev servers pass `/api` to the API and `/storage` to the storage, as nginx does in the images.
@@ -67,7 +67,7 @@ The services are named like the apps in `platform.yaml` and the stamp's containe
 | `storage` | rustfs, the same image as a dev stamp | None: reach it through a front end's `/storage` |
 | `migrator` | Creates the bucket `storage`, applies the migrations, the seed data and the demo data, then exits. `api` starts only once it has finished | None |
 | `api` | The API, at `http://api:8080` inside Compose | None: reach it through a front end's `/api` |
-| `admin` | nginx with the operator console, proxying `/api` to `api` and `/storage` to `storage` | <http://localhost:8091> (`ADMIN_PORT`) |
+| `admin` | nginx with the product admin console, proxying `/api` to `api` and `/storage` to `storage` | <http://localhost:8091> (`ADMIN_PORT`) |
 | `dashboard` | nginx with the tenant app, the same proxies | <http://localhost:8090> (`WEB_PORT`) |
 | `aspire-dashboard` | Logs, traces and metrics, with the profile `aspire` | `18889` (`ASPIRE_PORT`) |
 
@@ -92,7 +92,7 @@ Both runs seed the demo data (`SEED_DEMO=true`):
 | `admin@acme.com`, `admin@globex.com` and the other demo users | `acme`, `globex` | `Password123!` | dashboard, also through its demo sign-in |
 | `superadmin@root.com` | `root` | `Password123!` | admin |
 
-Sign in with the e-mail and password only. Users are global: the server opens the account's tenant, and an account in several tenants with no default picks one after the password (and switches from the profile menu). An operator always opens `root`, in the admin app only.
+Sign in with the e-mail and password only. Users are global: the server opens the account's tenant, and an account in several tenants with no default picks one after the password (and switches from the profile menu). A product admin always opens `root`, in the admin app only.
 
 New users are invited, never created with a password: an administrator sends an invitation from the users page, and its owner accepts the e-mailed link (`/accept-invitation` in the dashboard), choosing their own password.
 

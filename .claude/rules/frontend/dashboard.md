@@ -23,14 +23,14 @@ A query that mounts outside its own nav-gated page (topbar badges, overview card
 
 ## Routing & realtime/SSE
 
-- Every route element is wrapped in `withSuspense(node)` (per-route skeleton fallback). No per-route permission guards.
+- Every route element is wrapped in `withSuspense(node)` (per-route skeleton fallback). A page behind a permission is wrapped in `guarded(navGate("/path"), <Page />)` (`routes.tsx`), which uses the gate of its menu item in `components/layout/nav-data.ts`, so the menu and the route never disagree.
 - `RealtimeProvider` **and** `SseProvider` are mounted inside `AppShell` (authenticated routes only), under a `CommandPaletteProvider` (cmdk).
 - SignalR provider pre-wires ~11 chat/notification events.
 - **SSE** (`src/sse/`, dashboard-only): two-step token — `POST /api/v1/sse/token`, then `GET /api/v1/sse/stream?token=<guid>` consumed via fetch streaming (`parseSseStream` async generator; EventSource can't send auth headers). **Two split contexts:** `useSseStatus()` (stable, for status dots) vs `useSseEvents()` (mutates per event) to avoid cascading re-renders; `useSse()` is the composite.
 
 ## Impersonation
 
-`token-store.ts` has `beginImpersonation` / `endImpersonationWithFreshTokens` / `restoreStashedActor` that stash the operator's tokens under `tl.dashboard.impersonation.*`. `AuthProvider` exposes `beginImpersonation({ requestId })`/`stopImpersonation` and derives `ImpersonationInfo` from `act_sub` / `act_tenant` / `act_name` claims. Admin triggers the handoff one-way via its `dashboardUrl`.
+`token-store.ts` has `beginImpersonation` / `endImpersonationWithFreshTokens` / `restoreStashedActor` that stash the product admin's tokens under `tl.dashboard.impersonation.*`. `AuthProvider` exposes `beginImpersonation({ requestId })`/`stopImpersonation` and derives `ImpersonationInfo` from `act_sub` / `act_tenant` / `act_name` claims. Admin triggers the handoff one-way via its `dashboardUrl`.
 
 Impersonation only reads and needs the user's approval (D-44): the framework refuses every write of an impersonation token except ending it (403 `Identity.ImpersonationReadOnly`), and the banner says so. A user's page requests access with a reason and, once the user approved, starts it (`pages/identity/user-detail.tsx`). `AccessRequestsNotice` (`components/layout/`, under the top bar) shows every request to impersonate the signed-in user (`GET /identity/impersonation/requests/mine`, `Impersonation.Respond`, a Basic grant): approve, deny, or take an approval back, which also ends the impersonation it started. It is hidden while impersonating.
 
@@ -46,6 +46,6 @@ The Trislab theme of `framework-ui` (dark slate, the orange accent, Inter), with
 ## Add-a-page deltas (on top of shared steps)
 
 - Hand-roll forms (no RHF/zod).
-- Wrap the route element in `withSuspense(<X/>)`; no permission guard.
+- Wrap the route element in `withSuspense(<X/>)`; if the page needs a permission, give its menu item the gate in `nav-data.ts` and wrap the route in `guarded(navGate("/path"), <X/>)`.
 - If it consumes pushes: `useRealtimeEvent("EventName", handler)` (register the name in `realtime-context.tsx`) or `useSseEvents()` for SSE.
 - Use `react-virtual` for long lists; keep neutrals chroma 0.

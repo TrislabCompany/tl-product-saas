@@ -9,9 +9,9 @@ The API is one .NET 11 process made of modules. Each module is a bounded context
 Every tenant's data is in the same database, kept apart by a tenant column that EF Core filters on in every query. The host runs in one of two tenancy modes, set by `TenancyOptions:Mode` ([configuration.md](configuration.md#2a-tenancy-mode)):
 
 - **Multi-tenant** (the default, a SaaS product): many tenants from a tenant catalog. A request names its tenant in the `tenant` header, and a user signs in within one tenant.
-- **Single-tenant** (a webapp): one fixed tenant, set in configuration. There is no tenant catalog, sign-up, plan, quota or operator console, and a request names no tenant: the server always resolves the fixed tenant, and a token still carries its tenant claim. The data is still stamped with the tenant, so a module's code is the same in both modes.
+- **Single-tenant** (a webapp): one fixed tenant, set in configuration. There is no tenant catalog, sign-up, plan, quota or product admin console, and a request names no tenant: the server always resolves the fixed tenant, and a token still carries its tenant claim. The data is still stamped with the tenant, so a module's code is the same in both modes.
 
-The `Tenancy` building block (`Trislab.Framework.Tenancy`) resolves the tenant and owns the event, outbox and job tenant scopes in both modes: `AddTrislabTenancy()` in `Program.cs` before the platform and the modules, and `UseTrislabTenancy()` before `UseTrislabPlatform`. The Multitenancy module adds only what a multi-tenant product needs on top: the tenant catalog behind the resolver, sign-up, the lifecycle and the operator endpoints. Every module declares the modes it supports (`IModule.SupportedTenancyModes`), and start-up refuses a module registered in a mode it doesn't support ([modules.md](modules.md#5-tenancy-modes)).
+The `Tenancy` building block (`Trislab.Framework.Tenancy`) resolves the tenant and owns the event, outbox and job tenant scopes in both modes: `AddTrislabTenancy()` in `Program.cs` before the platform and the modules, and `UseTrislabTenancy()` before `UseTrislabPlatform`. The Multitenancy module adds only what a multi-tenant product needs on top: the tenant catalog behind the resolver, sign-up, the lifecycle and the product admin endpoints. Every module declares the modes it supports (`IModule.SupportedTenancyModes`), and start-up refuses a module registered in a mode it doesn't support ([modules.md](modules.md#5-tenancy-modes)).
 
 ## 2. Images and apps
 
@@ -20,11 +20,11 @@ The repository builds four images, listed in `platform.yaml`. Each Environment r
 | Image | Built from | Runs as | What it does |
 | --- | --- | --- | --- |
 | `dashboard` | `clients/dashboard/Dockerfile`, context `clients/dashboard` | The app `dashboard`, with the stamp's default hostname | nginx serving the tenant app on port 8080, and passing `/api` to the API and `/storage` to the storage |
-| `admin` | `clients/admin/Dockerfile`, context `clients/admin` | The app `admin`, with a hostname of its own | nginx serving the operator console, with the same proxies |
+| `admin` | `clients/admin/Dockerfile`, context `clients/admin` | The app `admin`, with a hostname of its own | nginx serving the product admin console, with the same proxies |
 | `api` | `src/Host/App.Api/Dockerfile` | The app `api`, with internal ingress and no hostname | The API on port 8080 |
 | `migrator` | `src/Host/App.DbMigrator/Dockerfile` | The init container of `api` | Migrates and seeds the database, then exits |
 
-Every image runs as a non-root user, and every base image is pinned by digest. The three apps listen on port 8080 and answer `/healthz` and `/readyz`, which the platform probes. The API is ready only while its database checks pass, and the cache's too when it has one. The details-only checks (storage) are left out of `/readyz`: files fail while storage is down, but the rest of the app works. `/api/health/details` lists every check, for Admins and operators.
+Every image runs as a non-root user, and every base image is pinned by digest. The three apps listen on port 8080 and answer `/healthz` and `/readyz`, which the platform probes. The API is ready only while its database checks pass, and the cache's too when it has one. The details-only checks (storage) are left out of `/readyz`: files fail while storage is down, but the rest of the app works. `/api/health/details` lists every check, for Admins and product admins.
 
 ## 3. Backing services
 

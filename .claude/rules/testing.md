@@ -34,10 +34,19 @@ xUnit v3 (`xunit.v3.mtp-off`, runs on VSTest) · Shouldly (`result.ShouldBe(...)
 | `Integration.Middleware.Tests` | Real middleware wiring | **yes** |
 
 ```bash
-dotnet test src/App.slnx                 # all (integration needs Docker)
+node scripts/affected-tests.mjs          # what this branch affects: once, before the push
+dotnet test src/App.slnx                 # all (integration needs Docker): CI's job after the merge, not yours
 dotnet test src/Tests/{Module}.Tests             # one project
 dotnet test --collect "XPlat Code Coverage" --settings coverage.runsettings
 ```
+
+## How agents run tests (token and time cost)
+
+- Run `node scripts/affected-tests.mjs` once, before the push. Never run the whole suite locally (`--all`, `dotnet test src/App.slnx`, `scripts/test-clients.sh` for both apps): CI runs everything after the merge to `main`.
+- While working, run only the project or the spec you changed (`dotnet test src/Tests/{Module}.Tests`, `npx playwright test tests/{area}/{name}.spec.ts`).
+- After a failure, fix it and re-run only what failed (`--filter`, one spec), not the affected set again.
+- Never run two test commands at the same time: they share Docker containers and ports, and fail for no reason of their own.
+- Report a summary (passed, failed, the failing names and their first error), never the whole output.
 
 If Docker is down, integration tests fail fast with `DockerUnavailableException` — that is environmental, not a code regression. Run the unit projects to validate logic.
 

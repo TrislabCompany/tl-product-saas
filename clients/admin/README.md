@@ -1,6 +1,6 @@
 # Trislab — Admin
 
-Operator console for the Trislab framework. Built with React 19, Vite 8, TypeScript 6, TanStack Query, React Router and Tailwind 4 + shadcn/ui.
+Product admin console for the Trislab framework. Built with React 19, Vite 8, TypeScript 6, TanStack Query, React Router and Tailwind 4 + shadcn/ui.
 
 This is a **standalone Vite app** — not part of a pnpm workspace — so it can be mounted into .NET Aspire as a plain `ExecutableResource` without monorepo friction.
 
@@ -65,7 +65,7 @@ To add one, add it to `docker/config.json.template` and `public/config.json`, an
 
 ## Structure
 
-```
+```text
 src/
 ├── api/                # Typed API client functions (per backend feature)
 ├── auth/               # Token store, JWT decode, auth context, protected route

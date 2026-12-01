@@ -53,6 +53,24 @@ playbook is the review procedure, not a second copy of the rules.
 
 - Every behaviour change has a test that fails without it; a bug fix has the reproducing test.
 
+### Reuse and boundaries (`architecture.md`)
+
+- New code that duplicates a framework module, building block or `framework-ui` component → reuse it.
+- A need another product has too is marked as a candidate; a third is reported to the user with what moving it would affect, not moved.
+- Features never import each other's internals; only `src/auth/` touches a token.
+- People or organizations: a `PartyId` and a profile, not a new person table, once the party module exists.
+
+### Security (`security.md`)
+
+- Every new endpoint has `.RequirePermission(...)` or `.AllowAnonymous()` with the reason, and a test; new permissions live in the module's `.Contracts`.
+- New front-end code reads no claim but the user id and tenant from the token; it gates by `/identity/permissions`.
+- Changes to roles, permissions, groups, memberships or keys are audited.
+
+### Configuration and observability (`configuration.md`, `logging.md`)
+
+- A new setting: options validated at start, a safe default once, `docs/configuration.md` and `.env.example` updated, no secret committed.
+- A new module has its meter and activity source; nothing personal in logs or counters; a change a customer may ask about is audited.
+
 ### Frontend (`frontend/*` rules)
 
 - Generated types (aliased from `src/api/generated/schema.d.ts`; the contract regenerated after an API change) + `apiFetch`; mutation data passed via `mutate(arg)`; query keys hierarchical; admin gates routes with `RouteGuard` + mirrors the permission; dashboard uses `withSuspense`, and `guarded(navGate(…))` for a page behind a permission.
@@ -83,5 +101,5 @@ dotnet build src/App.slnx 2>&1 | grep -E "warning|error"               # 0 expec
 
 ### Verification
 dotnet build src/App.slnx   → expect 0 warnings
-dotnet test src/App.slnx    (integration tests need Docker)
+node scripts/affected-tests.mjs    → once; never the whole suite (testing.md)
 ```
