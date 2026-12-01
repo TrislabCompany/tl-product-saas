@@ -18,10 +18,11 @@ FROM nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c
 # folders docker-entrypoint.sh writes /config.json and the upstreams into,
 # owned by the nginx user.
 # Upgrades musl and zlib to the Alpine fixes of CVE-2026-107891 and
-# CVE-2026-85091 until the base image is rebuilt with them; drop this line
+# CVE-2026-85091, and OpenSSL (libcrypto3, libssl3) to 3.5.9-r2, the fix of
+# CVE-2026-124709, until the base image is rebuilt with them; drop this line
 # once Trivy passes without it.
 USER root
-RUN apk upgrade --no-cache musl musl-utils zlib
+RUN apk upgrade --no-cache musl musl-utils zlib libcrypto3 libssl3
 RUN apk del --no-network curl nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt     && install -d -o nginx -g nginx /usr/share/nginx/config /etc/nginx/upstream
 USER nginx
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

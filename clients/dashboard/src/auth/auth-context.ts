@@ -16,7 +16,7 @@ export type ImpersonationInfo = {
   actorUserId: string;
   /** The original operator's tenant, taken from the act_tenant claim. */
   actorTenant?: string;
-  /** Display name for the original operator if the token carries act_name. */
+  /** The original operator's display name, from /identity/me. */
   actorName?: string;
 };
 
@@ -49,7 +49,7 @@ export type AuthContextValue = {
   /** Moves the session to another tenant of the signed-in account. */
   switchTenant: (input: { tenant: string; setDefault: boolean }) => Promise<void>;
   logout: () => void;
-  /** Re-fetch the permission set for the signed-in user (e.g. after a role change). */
+  /** Re-fetch who the user is (/identity/me) and their permissions (e.g. after a role change, UserInfoChanged). */
   refreshPermissions: () => Promise<void>;
   /** Begin impersonating another user. Resolves once the new token is installed. */
   /** Starts an approved impersonation request of the caller's (read-only, once). */

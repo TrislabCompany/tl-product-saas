@@ -332,6 +332,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/identity/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the signed-in user
+         * @description Who the caller is in the token's tenant: name, e-mail, image, language, roles and, while impersonating, who is acting. The access token carries only ids. Requires authentication only.
+         */
+        get: operations["GetMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/profile/tenants": {
         parameters: {
             query?: never;
@@ -3713,6 +3733,23 @@ export interface components {
             /** Format: uuid */
             messageId: string;
         };
+        MeDto: {
+            id: string;
+            tenantId: string;
+            email: string;
+            firstName: null | string;
+            lastName: null | string;
+            displayName: string;
+            imageUrl: null | string;
+            locale: null | string;
+            roles: string[];
+            impersonation: null | components["schemas"]["MeImpersonationDto"];
+        };
+        MeImpersonationDto: {
+            actorUserId: string;
+            actorTenantId: string;
+            actorDisplayName: string;
+        };
         MessageAttachmentDto: {
             /** Format: uuid */
             id: string;
@@ -4142,7 +4179,7 @@ export interface components {
             permissions: null | string[];
         };
         /** @enum {unknown} */
-        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored";
+        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved";
         SelectTenantCommand: {
             selectionToken: string;
             tenant: string;
@@ -5518,6 +5555,33 @@ export interface operations {
             };
             /** @description Precondition Failed */
             412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

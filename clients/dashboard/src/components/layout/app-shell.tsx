@@ -11,6 +11,7 @@ import {
 } from "@/components/layout/mobile-nav";
 import { SseProvider } from "@/sse/sse-provider";
 import { RealtimeProvider } from "@/realtime/realtime-provider";
+import { UserInfoSync } from "@/realtime/user-info-sync";
 import { ChatGlobalNotifier } from "@/components/notifications/chat-global-notifier"; // [module:Chat]
 import { CommandPaletteRoot } from "@/components/command-palette/command-palette";
 import { InactivityGuard } from "@/components/auth/inactivity-guard";
@@ -21,6 +22,7 @@ export function AppShell() {
   return (
     <SseProvider>
       <RealtimeProvider>
+      <UserInfoSync />
       <MobileNavProvider>
         {/* Skip-to-content link — first focusable element. Visually
             hidden until focused, then it lifts up as a brand chip so

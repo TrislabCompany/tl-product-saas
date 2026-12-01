@@ -138,6 +138,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         "ChatTypingStarted",
         "PresenceChanged",
         "NotificationCreated",
+        "UserInfoChanged",
       ]) {
         wire(event);
       }

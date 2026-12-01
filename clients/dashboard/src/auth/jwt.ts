@@ -1,27 +1,14 @@
+/**
+ * The access token's claims: only ids (D-46). Who the user is comes from /api/v1/identity/me.
+ * While impersonating, `sub`/`tenant` describe the impersonated user and `act_*` the operator.
+ */
 export type JwtClaims = {
   sub?: string;
-  email?: string;
-  name?: string;
-  /**
-   * `unique_name` is what JwtSecurityTokenHandler emits when the source
-   * is `ClaimTypes.Name` and no explicit `name` claim is also added.
-   * Read as a fallback so tokens issued without a registered `name`
-   * claim still resolve a username.
-   */
-  unique_name?: string;
   tenant?: string;
-  permissions?: string[] | string;
+  sess?: string;
   exp?: number;
-  /**
-   * Actor claims set by the StartImpersonation flow. When present, the
-   * current access token represents an impersonation session — the
-   * `sub`/`tenant` claims describe the impersonated user, and these
-   * `act_*` claims preserve the original operator's identity so the
-   * EndImpersonation endpoint can swap back without re-authenticating.
-   */
   act_sub?: string;
   act_tenant?: string;
-  act_name?: string;
 };
 
 export function decodeJwt(token: string | null | undefined): JwtClaims | null {

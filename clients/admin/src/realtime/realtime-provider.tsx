@@ -80,7 +80,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       };
       // Pre-register every event admin cares about so late subscribers don't
       // miss the first payload.
-      for (const event of ["NotificationCreated"]) {
+      for (const event of ["NotificationCreated", "UserInfoChanged"]) {
         wire(event);
       }
     };

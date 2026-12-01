@@ -7,8 +7,8 @@ import type { Page } from "@playwright/test";
  * We populate the same localStorage keys the runtime tokenStore writes
  * (see clients/dashboard/src/auth/token-store.ts). The token value is
  * a JWT-shaped string that decodes to the supplied user — useAuth's
- * decoder reads sub/email/given_name/family_name/tenant out of the
- * payload. Permissions are NOT read from the JWT: at runtime the app
+ * decoder reads only sub/tenant/act_* (the ids, D-46); the name and e-mail come
+ * from GET /identity/me (mockMe). Permissions are NOT read from the JWT: the app
  * fetches them from GET /api/v1/identity/permissions (installShellMocks
  * stubs that route to SHELL_PERMISSIONS; permission-gated specs re-mock it
  * with the grants they need — see tests/system/trash.spec.ts).
@@ -20,9 +20,8 @@ export type SeededUser = {
   lastName: string;
   tenant: string;
   /**
-   * Inert — written into the fake JWT payload but ignored by the app.
-   * To grant permissions in a spec, mock GET /identity/permissions
-   * instead.
+   * Inert — the app reads permissions from GET /identity/permissions only.
+   * To grant permissions in a spec, mock that endpoint.
    */
   permissions?: string[];
 };
@@ -48,20 +47,16 @@ export function fakeJwt(payload: Record<string, unknown>): string {
 }
 
 export async function seedAuthedSession(page: Page, user: SeededUser) {
-  // Build the JWT-shaped payload. Claim names match what useAuth's decoder
-  // looks for in the runtime path (permissions excepted — inert, see SeededUser).
+  // Only ids, like the server's token (D-46); the name comes from GET /identity/me.
   const payload = {
     sub: user.sub,
-    email: user.email,
-    given_name: user.firstName,
-    family_name: user.lastName,
-    name: `${user.firstName} ${user.lastName}`.trim(),
     tenant: user.tenant,
-    permissions: user.permissions ?? [],
+    sess: "s-test",
     exp: Math.floor(Date.now() / 1000) + 3600,
     iat: Math.floor(Date.now() / 1000),
   };
   const accessToken = fakeJwt(payload);
+  await mockMe(page, user);
 
   await page.addInitScript(
     ({ access, refresh, tenant, accessKey, refreshKey, tenantKey }) => {
@@ -77,6 +72,31 @@ export async function seedAuthedSession(page: Page, user: SeededUser) {
       refreshKey: REFRESH_KEY,
       tenantKey: TENANT_KEY,
     },
+  );
+}
+
+/**
+ * The access token carries only ids (D-46); the app reads the name and e-mail from GET /identity/me. Answer it with
+ * the seeded user (and, while impersonating, the operator), so every spec that seeds a session sees its name.
+ */
+export async function mockMe(page: Page, user: SeededUser, actor?: { userId: string; tenant: string; name: string }) {
+  await page.route("**/api/v1/identity/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: user.sub,
+        tenantId: user.tenant,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        displayName: `${user.firstName} ${user.lastName}`.trim() || user.email,
+        imageUrl: null,
+        locale: null,
+        roles: [],
+        impersonation: actor ? { actorUserId: actor.userId, actorTenantId: actor.tenant, actorDisplayName: actor.name } : null,
+      }),
+    }),
   );
 }
 
@@ -101,18 +121,15 @@ export async function seedImpersonationSession(
 ) {
   const accessToken = fakeJwt({
     sub: user.sub,
-    email: user.email,
-    name: `${user.firstName} ${user.lastName}`.trim(),
     tenant: user.tenant,
-    // Actor claims — the original operator's identity. Their presence is what
-    // marks this token as an impersonation session.
+    // Actor claims — the original operator's ids. Their presence is what marks this token as an impersonation
+    // session; the operator's name comes from GET /identity/me.
     act_sub: actor.userId,
     act_tenant: actor.tenant,
-    act_name: actor.name,
-    permissions: user.permissions ?? [],
     exp: Math.floor(Date.now() / 1000) + 3600,
     iat: Math.floor(Date.now() / 1000),
   });
+  await mockMe(page, user, actor);
 
   await page.addInitScript(
     ({ access, tenant, accessKey, refreshKey, tenantKey }) => {

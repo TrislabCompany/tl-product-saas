@@ -1,9 +1,8 @@
+/** The access token's claims: only ids (D-46). Who the user is comes from /api/v1/identity/me. */
 export type JwtClaims = {
   sub?: string;
-  email?: string;
-  name?: string;
   tenant?: string;
-  permissions?: string[] | string;
+  sess?: string;
   exp?: number;
   [key: string]: unknown;
 };

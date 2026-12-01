@@ -7,6 +7,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2 } from "lucide-
 import { queryClient } from "@/lib/query-client";
 import { AuthProvider } from "@/auth/auth-provider";
 import { RealtimeProvider } from "@/realtime/realtime-provider";
+import { UserInfoSync } from "@/realtime/user-info-sync";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { useTheme } from "@/components/theme/theme-context";
 import { router } from "@/routes";
@@ -18,6 +19,7 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <RealtimeProvider>
+            <UserInfoSync />
             {/* Top-level boundary so the public lazy routes (login, password
                 reset, confirm-email) have a Suspense ancestor on cold chunk
                 fetch — the protected routes also have AppShell's own. */}
