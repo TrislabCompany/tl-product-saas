@@ -21,6 +21,8 @@ export const IdentityPermissions = Object.freeze({
     ManageRoles: "Permissions.Users.ManageRoles",
     Impersonate: "Permissions.Users.Impersonate",
     RestoreAdmin: "Permissions.Users.RestoreAdmin",
+    Lock: "Permissions.Users.Lock",
+    InviteToTenant: "Permissions.Users.InviteToTenant",
   },
   UserRoles: {
     View: "Permissions.UserRoles.View",
@@ -41,6 +43,10 @@ export const IdentityPermissions = Object.freeze({
     Revoke: "Permissions.Sessions.Revoke",
     ViewAll: "Permissions.Sessions.ViewAll",
     RevokeAll: "Permissions.Sessions.RevokeAll",
+  },
+  ServiceAccounts: {
+    View: "Permissions.ServiceAccounts.View",
+    Manage: "Permissions.ServiceAccounts.Manage",
   },
   Impersonation: {
     View: "Permissions.Impersonation.View",
@@ -127,6 +133,8 @@ export const PERMISSION_CATALOG: readonly PermissionGroup[] = [
       { name: IdentityPermissions.Users.ManageRoles, description: "Assign roles to users" },
       { name: IdentityPermissions.Users.Impersonate, description: "Impersonate another user" },
       { name: IdentityPermissions.Users.RestoreAdmin, description: "Restore a tenant's admin access", root: true },
+      { name: IdentityPermissions.Users.Lock, description: "Lock or unlock accounts", root: true },
+      { name: IdentityPermissions.Users.InviteToTenant, description: "Invite users in a tenant's name", root: true },
     ],
   },
   {
@@ -153,6 +161,15 @@ export const PERMISSION_CATALOG: readonly PermissionGroup[] = [
       { name: IdentityPermissions.Sessions.Revoke, description: "Revoke my sessions", basic: true },
       { name: IdentityPermissions.Sessions.ViewAll, description: "View all tenant sessions" },
       { name: IdentityPermissions.Sessions.RevokeAll, description: "Revoke any session" },
+    ],
+  },
+  {
+    key: "serviceAccounts",
+    category: "Service accounts",
+    blurb: "Machine identities with roles, and their API keys.",
+    entries: [
+      { name: IdentityPermissions.ServiceAccounts.View, description: "View service accounts" },
+      { name: IdentityPermissions.ServiceAccounts.Manage, description: "Manage service accounts and their API keys" },
     ],
   },
   {

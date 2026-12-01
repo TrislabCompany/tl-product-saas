@@ -240,6 +240,46 @@
         ]
       }
     },
+    "/api/v1/identity/token/key": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Exchange an API key for an access token",
+        "description": "A service account's sign-in: the key buys a 15-minute access token in its tenant, with the account's roles. There is no refresh token; exchange the key again.",
+        "operationId": "ExchangeApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeApiKeyCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/identity/roles": {
       "get": {
         "tags": [
@@ -567,6 +607,187 @@
           },
           "403": {
             "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/service-accounts": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "List the tenant's service accounts and their keys",
+        "description": "Every service account of the tenant with its roles and keys. A key's secret is never shown again; its prefix names it.",
+        "operationId": "GetServiceAccounts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceAccountDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Create a service account",
+        "description": "A machine identity in the tenant with these roles. Giving roles also needs the permission to manage user roles. Change its roles later with POST /users/{id}/roles.",
+        "operationId": "CreateServiceAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceAccountCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccountDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/service-accounts/{id}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Delete a service account",
+        "description": "Deactivates the service account and revokes all its keys at once.",
+        "operationId": "DeleteServiceAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/service-accounts/{id}/keys": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Create an API key",
+        "description": "Returns the key's secret once: only its hash is kept. Every key expires (1 to 365 days).",
+        "operationId": "CreateApiKey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKeyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/service-accounts/{id}/keys/{keyId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Revoke an API key",
+        "description": "The key is refused from now on. An access token it already bought lives until it expires (15 minutes at most).",
+        "operationId": "RevokeApiKey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         },
         "security": [
@@ -2979,7 +3200,7 @@
           "Identity"
         ],
         "summary": "Give a tenant an Admin again",
-        "description": "Platform operators only, after checking with the customer. An active member with the address becomes Admin, or the address is invited as Admin. Nothing else changes; the tenant's active Admins get an e-mail, and the tenant's audit trail records it.",
+        "description": "The product admin only, after checking with the customer. An active member with the address becomes Admin, or the address is invited as Admin. Nothing else changes; the tenant's active Admins get an e-mail, and the tenant's audit trail records it.",
         "operationId": "RestoreAdminAccess",
         "parameters": [
           {
@@ -3026,6 +3247,163 @@
           },
           "409": {
             "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/tenants/{tenantId}/invitations": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Invite a user in a tenant's name",
+        "description": "The product admin only. The tenant's own invitation to a member without roles; its Admins give the roles. The tenant's audit trail records who sent it and why.",
+        "operationId": "InviteToTenant",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteToTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/accounts/{id}/lock": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lock an account",
+        "description": "The product admin only. Ends every session of the account in every tenant, takes the permissions from its access tokens and refuses its sign-ins and tokens until it is unlocked. A password reset doesn't unlock it. Audited in every tenant of the account, with the reason.",
+        "operationId": "LockAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountLockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/accounts/{id}/unlock": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Unlock an account",
+        "description": "The product admin only. The account can sign in again with its password; its old sessions stay ended. Audited in every tenant of the account, with the reason.",
+        "operationId": "UnlockAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountLockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
           }
         },
         "security": [
@@ -9728,6 +10106,17 @@
           }
         }
       },
+      "AccountLockRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "AddImageBody": {
         "required": [
           "fileAssetId",
@@ -9940,6 +10329,68 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ApiKeyDto": {
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "createdOnUtc",
+          "expiresAtUtc",
+          "lastUsedAtUtc",
+          "revokedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "createdOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revokedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiKeyTokenResponse": {
+        "required": [
+          "accessToken",
+          "accessTokenExpiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -10760,6 +11211,26 @@
           }
         }
       },
+      "CreateApiKeyRequest": {
+        "required": [
+          "name",
+          "expiresInDays"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "expiresInDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "CreateBrandCommand": {
         "required": [
           "name"
@@ -10826,6 +11297,21 @@
           },
           "isPrivate": {
             "type": "boolean"
+          }
+        }
+      },
+      "CreatedApiKeyDto": {
+        "required": [
+          "key",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ApiKeyDto"
+          },
+          "secret": {
+            "type": "string"
           }
         }
       },
@@ -10966,6 +11452,27 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "CreateServiceAccountCommand": {
+        "required": [
+          "name",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "roles": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -11137,6 +11644,17 @@
           "Infra",
           "Unknown"
         ]
+      },
+      "ExchangeApiKeyCommand": {
+        "required": [
+          "apiKey"
+        ],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string"
+          }
+        }
       },
       "FileAssetDto": {
         "required": [
@@ -11754,6 +12272,33 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "InviteToTenantRequest": {
+        "required": [
+          "email",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -13751,7 +14296,15 @@
           "GroupUpdated",
           "GroupDeleted",
           "GroupMembersAdded",
-          "GroupMemberRemoved"
+          "GroupMemberRemoved",
+          "ServiceAccountCreated",
+          "ServiceAccountDeleted",
+          "ApiKeyCreated",
+          "ApiKeyRevoked",
+          "ApiKeyRejected",
+          "AccountLocked",
+          "AccountUnlocked",
+          "InvitedByProductAdmin"
         ]
       },
       "SelectTenantCommand": {
@@ -13837,6 +14390,44 @@
             ],
             "items": {
               "$ref": "#/components/schemas/SendMessageAttachmentInput"
+            }
+          }
+        }
+      },
+      "ServiceAccountDto": {
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "createdOnUtc",
+          "roles",
+          "keys"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKeyDto"
             }
           }
         }
@@ -15214,6 +15805,9 @@
             "type": "boolean"
           },
           "emailConfirmed": {
+            "type": "boolean"
+          },
+          "isLocked": {
             "type": "boolean"
           },
           "phoneNumber": {
