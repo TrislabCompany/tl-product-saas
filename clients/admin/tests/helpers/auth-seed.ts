@@ -25,18 +25,16 @@ export function fakeJwt(payload: Record<string, unknown>): string {
 }
 
 export async function seedAuthedSession(page: Page, user: SeededUser) {
+  // Only ids, like the server's token (D-46).
   const payload = {
     sub: user.sub,
-    email: user.email,
-    given_name: user.firstName,
-    family_name: user.lastName,
-    name: `${user.firstName} ${user.lastName}`.trim(),
     tenant: user.tenant,
-    permissions: user.permissions ?? [],
+    sess: "s-test",
     exp: Math.floor(Date.now() / 1000) + 3600,
     iat: Math.floor(Date.now() / 1000),
   };
   const accessToken = fakeJwt(payload);
+  await mockMe(page, user);
 
   await page.addInitScript(
     ({ access, refresh, tenant, perms, accessKey, refreshKey, tenantKey, permsKey }) => {
@@ -59,6 +57,31 @@ export async function seedAuthedSession(page: Page, user: SeededUser) {
       tenantKey: TENANT_KEY,
       permsKey: PERMS_KEY,
     },
+  );
+}
+
+/**
+ * The access token carries only ids (D-46); the app reads the name and e-mail from GET /identity/me. Answer it with
+ * the seeded user (and, while impersonating, the operator), so every spec that seeds a session sees its name.
+ */
+export async function mockMe(page: Page, user: SeededUser, actor?: { userId: string; tenant: string; name: string }) {
+  await page.route("**/api/v1/identity/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: user.sub,
+        tenantId: user.tenant,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        displayName: `${user.firstName} ${user.lastName}`.trim() || user.email,
+        imageUrl: null,
+        locale: null,
+        roles: [],
+        impersonation: actor ? { actorUserId: actor.userId, actorTenantId: actor.tenant, actorDisplayName: actor.name } : null,
+      }),
+    }),
   );
 }
 

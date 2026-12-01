@@ -42,6 +42,13 @@ const IDENTITY = "/api/v1/identity";
  * so client-side route guards must call it after login (and after a refresh
  * if grants may have changed).
  */
+export type MeDto = Schemas["MeDto"];
+
+/** Who the signed-in user is in the token's tenant; the access token carries only ids (D-46). */
+export async function getMe(): Promise<MeDto> {
+  return apiFetch<MeDto>(`${IDENTITY}/me`);
+}
+
 export async function getMyPermissions(): Promise<string[]> {
   return (await apiFetch<string[] | null>(`${IDENTITY}/permissions`)) ?? [];
 }

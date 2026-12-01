@@ -4,24 +4,16 @@ import { tokenStore } from "@/auth/token-store";
 import { decodeJwt, isTokenExpired, type JwtClaims } from "@/auth/jwt";
 import { issueToken, selectTenant, switchTenant as switchTenantRequest, type SignInResponse } from "@/auth/api";
 import { refreshAccessToken } from "@/lib/api-client";
-import { endImpersonation, getMyPermissions, startImpersonation } from "@/api/identity";
+import { endImpersonation, getMe, getMyPermissions, startImpersonation, type MeDto } from "@/api/identity";
 import { AuthContext, type AuthContextValue, type AuthUser, type ImpersonationInfo, type LoginResult } from "@/auth/auth-context";
 
-// Permissions are NOT in the JWT (it carries only role names). They're fetched
-// from /api/v1/identity/permissions and cached in the token store; this builds
-// the user from the token's identity claims + that separately-hydrated list.
+// The access token carries only ids (D-46): the user, the tenant, the session and, while impersonating, the actor.
+// The name and e-mail come from /api/v1/identity/me and the permissions from /api/v1/identity/permissions, both
+// fetched after sign-in and again on the realtime event UserInfoChanged.
 function claimsToUser(claims: JwtClaims | null, permissions: string[]): AuthUser | null {
   if (!claims?.sub) return null;
-  // `name` is the standard short claim; `unique_name` is what
-  // JwtSecurityTokenHandler emits for ClaimTypes.Name. Treat empty
-  // strings as missing so the topbar falls through to email/Unknown
-  // instead of rendering blank.
-  const name = pickFirstNonEmpty(claims.name, claims.unique_name);
-  const email = pickFirstNonEmpty(claims.email);
   return {
     id: claims.sub,
-    email,
-    name,
     tenant: claims.tenant,
     permissions,
   };
@@ -32,11 +24,15 @@ function claimsToImpersonation(claims: JwtClaims | null): ImpersonationInfo | nu
   return {
     actorUserId: claims.act_sub,
     actorTenant: claims.act_tenant,
-    actorName: claims.act_name,
   };
 }
 
-function pickFirstNonEmpty(...candidates: Array<string | undefined>): string | undefined {
+// The name shown for the user: the full name, or nothing, so the topbar falls back to the e-mail.
+function fullName(me: MeDto): string | undefined {
+  return pickFirstNonEmpty([me.firstName, me.lastName].filter(Boolean).join(" "));
+}
+
+function pickFirstNonEmpty(...candidates: Array<string | null | undefined>): string | undefined {
   for (const c of candidates) {
     if (typeof c === "string" && c.trim().length > 0) return c;
   }
@@ -65,6 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return tokenStore.getPermissions().length > 0;
   });
   const lastHydratedSubject = useRef<string | null>(null);
+  // Who the user is (/identity/me), for the subject it was fetched for.
+  const [me, setMe] = useState<MeDto | null>(null);
   const [impersonation, setImpersonation] = useState<ImpersonationInfo | null>(() => {
     const { claims, usable } = readStoredSession();
     return usable ? claimsToImpersonation(claims) : null;
@@ -119,8 +117,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void (async () => {
       try {
-        const perms = await getMyPermissions();
+        const [perms, info] = await Promise.all([getMyPermissions(), getMe().catch(() => null)]);
         if (cancelled) return;
+        setMe(info);
         // setPermissions emits → the subscribe listener rebuilds `user` with the list.
         tokenStore.setPermissions(perms);
         setPermissionsHydrated(true);
@@ -288,20 +287,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshPermissions = useCallback(async () => {
     try {
-      const perms = await getMyPermissions();
+      const [perms, info] = await Promise.all([getMyPermissions(), getMe()]);
+      setMe(info);
       tokenStore.setPermissions(perms);
     } catch {
       /* swallow — see hydration effect */
     }
   }, []);
 
+  // The user and the actor with what /identity/me says, once it answered for this subject.
+  const shownUser = useMemo<AuthUser | null>(() => {
+    if (!user || me?.id !== user.id) return user;
+    return { ...user, email: pickFirstNonEmpty(me.email), name: fullName(me) };
+  }, [user, me]);
+  const shownImpersonation = useMemo<ImpersonationInfo | null>(() => {
+    if (!impersonation || !me?.impersonation) return impersonation;
+    return { ...impersonation, actorName: pickFirstNonEmpty(me.impersonation.actorDisplayName) };
+  }, [impersonation, me]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
-      user,
+      user: shownUser,
       isAuthenticated: user !== null,
       isInitializing,
       permissionsHydrated,
-      impersonation,
+      impersonation: shownImpersonation,
       login,
       chooseTenant,
       switchTenant,
@@ -310,7 +320,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       stopImpersonation,
       refreshPermissions,
     }),
-    [user, isInitializing, permissionsHydrated, impersonation, login, chooseTenant, switchTenant, logout, beginImpersonation, stopImpersonation, refreshPermissions],
+    [user, shownUser, isInitializing, permissionsHydrated, shownImpersonation, login, chooseTenant, switchTenant, logout, beginImpersonation, stopImpersonation, refreshPermissions],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

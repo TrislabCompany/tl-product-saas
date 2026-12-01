@@ -1060,6 +1060,36 @@
         ]
       }
     },
+    "/api/v1/identity/me": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Get the signed-in user",
+        "description": "Who the caller is in the token's tenant: name, e-mail, image, language, roles and, while impersonating, who is acting. The access token carries only ids. Requires authentication only.",
+        "operationId": "GetMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/identity/profile/tenants": {
       "get": {
         "tags": [
@@ -12000,6 +12030,94 @@
           }
         }
       },
+      "MeDto": {
+        "required": [
+          "id",
+          "tenantId",
+          "email",
+          "firstName",
+          "lastName",
+          "displayName",
+          "imageUrl",
+          "locale",
+          "roles",
+          "impersonation"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "locale": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "impersonation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeImpersonationDto"
+              }
+            ]
+          }
+        }
+      },
+      "MeImpersonationDto": {
+        "required": [
+          "actorUserId",
+          "actorTenantId",
+          "actorDisplayName"
+        ],
+        "type": "object",
+        "properties": {
+          "actorUserId": {
+            "type": "string"
+          },
+          "actorTenantId": {
+            "type": "string"
+          },
+          "actorDisplayName": {
+            "type": "string"
+          }
+        }
+      },
       "MessageAttachmentDto": {
         "required": [
           "id",
@@ -13624,7 +13742,16 @@
           "ImpersonationRequested",
           "ImpersonationApproved",
           "ImpersonationDenied",
-          "AdminAccessRestored"
+          "AdminAccessRestored",
+          "RoleCreated",
+          "RoleUpdated",
+          "RoleDeleted",
+          "RolePermissionsChanged",
+          "GroupCreated",
+          "GroupUpdated",
+          "GroupDeleted",
+          "GroupMembersAdded",
+          "GroupMemberRemoved"
         ]
       },
       "SelectTenantCommand": {

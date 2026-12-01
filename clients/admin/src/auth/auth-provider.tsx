@@ -4,18 +4,22 @@ import { tokenStore } from "@/auth/token-store";
 import { decodeJwt, isTokenExpired, type JwtClaims } from "@/auth/jwt";
 import { issueToken, OperatorOnlyError } from "@/auth/api";
 import { refreshAccessToken } from "@/lib/api-client";
-import { getMyPermissions } from "@/api/users";
+import { getMe, getMyPermissions, type MeDto } from "@/api/users";
 import { AuthContext, type AuthContextValue, type AuthUser } from "@/auth/auth-context";
 
+// The access token carries only ids (D-46). The name and e-mail come from /api/v1/identity/me, fetched with the
+// permissions after sign-in.
 function claimsToUser(claims: JwtClaims | null, permissions: string[]): AuthUser | null {
   if (!claims?.sub) return null;
   return {
     id: claims.sub,
-    email: claims.email,
-    name: claims.name,
     tenant: claims.tenant,
     permissions,
   };
+}
+
+function nonEmpty(value: string | null | undefined): string | undefined {
+  return typeof value === "string" && value.trim().length > 0 ? value : undefined;
 }
 
 // Read the stored session, treating an EXPIRED access token as "not usable
@@ -46,6 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!tokenStore.getAccessToken()) return true;
     return tokenStore.getPermissions().length > 0;
   });
+  // Who the user is (/identity/me), for the subject it was fetched for.
+  const [me, setMe] = useState<MeDto | null>(null);
   // Signed out → nothing to hydrate, so guards may render immediately.
   // Derived rather than set from the hydration effect.
   const permissionsHydrated = user === null || permissionsFetched;
@@ -71,6 +77,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Boot-only: isInitializing only ever flips false, never back on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Who the user is comes from /identity/me (the token carries only ids, D-46). Fetched whenever the signed-in
+  // subject changes, also on a warm start that skips the permissions fetch below.
+  const userId = user?.id;
+  const meId = me?.id;
+  useEffect(() => {
+    if (!userId || meId === userId) return;
+    let cancelled = false;
+    getMe()
+      .then((info) => {
+        if (!cancelled) setMe(info);
+      })
+      .catch(() => {
+        /* the header falls back to the e-mail or "unknown" until the next fetch */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, meId]);
 
   // Hydrate (or re-hydrate) the permissions list from the server whenever the
   // signed-in subject changes — covers cold-start, login, and account swap.
@@ -164,16 +189,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshPermissions = useCallback(async () => {
     try {
-      const perms = await getMyPermissions();
+      const [perms, info] = await Promise.all([getMyPermissions(), getMe()]);
+      setMe(info);
       tokenStore.setPermissions(perms);
     } catch {
       /* swallow — see hydration effect */
     }
   }, []);
 
+  // The user with what /identity/me says, once it answered for this subject.
+  const shownUser = useMemo<AuthUser | null>(() => {
+    if (!user || me?.id !== user.id) return user;
+    const name = nonEmpty([me.firstName, me.lastName].filter(Boolean).join(" "));
+    return { ...user, email: nonEmpty(me.email), name };
+  }, [user, me]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
-      user,
+      user: shownUser,
       isAuthenticated: user !== null,
       isInitializing,
       permissionsHydrated,
@@ -181,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshPermissions,
     }),
-    [user, isInitializing, permissionsHydrated, login, logout, refreshPermissions],
+    [user, shownUser, isInitializing, permissionsHydrated, login, logout, refreshPermissions],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

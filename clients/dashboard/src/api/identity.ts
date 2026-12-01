@@ -114,6 +114,13 @@ export async function setProfileImage(imageUrl: string | null): Promise<void> {
  * permissions are resolved server-side per role here. The auth context calls
  * this after login and on subject changes so gated UI reflects the live grants.
  */
+export type MeDto = Schemas["MeDto"];
+
+/** Who the signed-in user is in the token's tenant; the access token carries only ids (D-46). */
+export async function getMe(): Promise<MeDto> {
+  return apiFetch<MeDto>(`/api/v1/identity/me`);
+}
+
 export async function getMyPermissions(): Promise<string[]> {
   return (await apiFetch<string[] | null>(`/api/v1/identity/permissions`)) ?? [];
 }
