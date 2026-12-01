@@ -45,6 +45,7 @@ dotnet test --collect "XPlat Code Coverage" --settings coverage.runsettings
 - Run `node scripts/affected-tests.mjs` once, before the push. Never run the whole suite locally (`--all`, `dotnet test src/App.slnx`, `scripts/test-clients.sh` for both apps): CI runs everything after the merge to `main`.
 - While working, run only the project or the spec you changed (`dotnet test src/Tests/{Module}.Tests`, `npx playwright test tests/{area}/{name}.spec.ts`).
 - After a failure, fix it and re-run only what failed (`--filter`, one spec), not the affected set again.
+- A passing run is final. Never run the same tests again without an edit in between (not to confirm, not in the background), and never a wider run after the affected tests passed: push, and let CI run the rest. The test-cost report of step 38a counted about 300 such re-runs, five to six hours of waiting.
 - Never run two test commands at the same time: they share Docker containers and ports, and fail for no reason of their own.
 - Report a summary (passed, failed, the failing names and their first error), never the whole output.
 

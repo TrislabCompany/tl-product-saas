@@ -98,7 +98,7 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 11. **Docs travel with the change**: a change to a setting, a module, an endpoint the front ends use or the way the product runs isn't done until `README.md` and `docs/` match it.
 12. **Tags `[module:<Name>]`** in code mark what `init-product` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
 13. **Reuse first, share at three (D-45).** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
-14. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never the whole suite locally, never two runs at once (`testing.md`).
+14. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never a re-run without an edit, never the whole suite locally, never two runs at once (`testing.md`).
 
 ## Rules index
 
@@ -183,4 +183,5 @@ This repository's own skills. An update never reads, changes or deletes them. A 
 - **The repository is public.** No secrets, customer names, prices or internal URLs in code, docs, PRs or commits. The demo password in the seed is public by design and only for `SEED_DEMO`.
 - **Tools are pinned:** the SDK in `global.json`, `dotnet-ef` in `.config/dotnet-tools.json`, packages in `src/Directory.Packages.props`. The build runs with `TreatWarningsAsErrors`: a warning fails it.
 - **Repetitive work is done by scripts.** When the same kind of work comes back and a script would make it faster, add one to `scripts/`, list it in `scripts/README.md`, and name it in the skill or doc that uses it. No script for one-off work.
+- **Read narrowly: output costs tokens.** Every line a command prints stays in the context and is read again on every later turn; in the test-cost report of step 38a, whole-file reads and full git output were over 70% of that cost, tests under 3%. Find first, then read only the lines you need: `grep -n` (or the Grep tool), then `sed -n 'a,bp'` (or Read with an offset and a limit). Never print a whole file longer than about 150 lines, nor a generated one (lock files, migration snapshots, OpenAPI documents, build output). Git: `git diff --stat` before a diff, then one file's diff; `git log --oneline -n 20`; `git show <ref>:<path> | sed -n 'a,bp'`. GitHub: `gh … --json <fields>`; a failed CI job with `gh run view <id> --log-failed | tail -n 80`, never the whole log. Cut long command output with `tail`, `head` or `grep`.
 - Write "section N", never "§".
