@@ -30,6 +30,27 @@ Modules.Identity.Contracts/  ← public: ICommand/IQuery types, DTOs, events, se
 
 Cross-module communication: through Contracts service interfaces or integration events only.
 
+## Reuse first, share at three (D-45)
+
+Before you write a new entity, module, endpoint group or page, look in the framework: `tl-framework` `docs/modules.md`, the `Trislab.Modules.*` packages, `@trislabcompany/framework-ui`. Reuse what is there; never copy framework code here (golden rule 1).
+
+- **One product needs it:** build it here, in this product's own module or feature.
+- **A second product needs the same:** keep building it here, and mark it as a candidate with a comment that names the other product; say so in the PR.
+- **A third product needs it:** stop. Report to the user what can be shared, what stays in each product as a profile, and what moving it to `tl-framework` affects: the products and their migrations, the `.Contracts` and package API, breaking changes and the version, demo data, translations and `init-product` choices. Nothing moves without a yes; the move goes through tl-product-ideas (`propose-shared-capability`).
+
+## The client side of a module (D-45)
+
+A framework module's pages become a package `@trislabcompany/module-<name>` (the first, `module-identity`, comes with step 38b; Chat and Tickets follow in step 39). Until then the pages live in `clients/`, and the same rules hold for them and for a product's own features:
+
+- A module or feature exposes only its index: pages, sections, an API client typed like its `.Contracts`, its translation namespace, its routes and sections as values. Nothing imports its internals.
+- It calls `/api` relative to its own origin and never reads, stores or sends a token itself (the BFF takes the token out of the browser in step 38b; until then only `src/auth/` touches it).
+- It hides what the user's permissions don't allow (`frontend/shared.md`); the server still checks.
+- The app composes features in its routes; a feature never imports another feature.
+
+## Shared cores: a party with profiles (D-45)
+
+People and organizations several modules need live in one party module (in `tl-framework`; not built yet). A module keeps only a `PartyId` and reads the party through `Parties.Contracts`; what it adds (an employee, a member, a client) is a 1:1 profile table keyed by `PartyId` in its own module, never extra columns in the party and never inheritance. An issued document keeps its own copy of the party. Until the party module exists, a product's own person table is a candidate under the rule of three above.
+
 ## Feature folder layout (VSA)
 
 Each feature is a vertical slice in `Features/v{version}/{Area}/{Feature}/`:
@@ -104,6 +125,8 @@ In `src/BuildingBlocks/Web/Extensions.cs` (`UseTrislabPlatform`):
 No global mutable static collections enumerated under concurrency. `Audit` (Auditing module) swaps an immutable `IAuditEnricher[]` atomically; `ModuleLoader` guards with a lock. Follow that pattern if you must hold process-global state.
 
 ## Configuration & options
+
+How to add a setting or a secret, step by step: `configuration.md`.
 
 - `appsettings.json` (+ `.Development`/`.Production`) live in `src/Host/App.Api/`. DbMigrator links the same files.
 - Bind config with the Options pattern: `AddOptions<T>().BindConfiguration(nameof(T))`, section name == type name (e.g. `JwtOptions`, `DatabaseOptions`, `CachingOptions`, `CorsOptions`, `QuotaOptions`, `RateLimitingOptions`; **storage section is `Storage`**, not `StorageOptions`). Add `.ValidateDataAnnotations().ValidateOnStart()` for fail-fast.

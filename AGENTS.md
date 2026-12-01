@@ -37,7 +37,7 @@ This file is the map. Detailed conventions live in `.claude/rules/`. Each rule h
 A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with two **React + Vite** front ends, built on the framework's packages. The host references `Trislab.Framework.*` and `Trislab.Modules.*` at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props`; nothing of the framework is copied here ([docs/packages.md](docs/packages.md)).
 
 - **Backend:** .NET 11, EF Core 11, PostgreSQL, Redis, JWT and ASP.NET Identity, Finbuckle multitenancy, Hangfire, OpenAPI/Scalar, Serilog and OpenTelemetry, .NET Aspire.
-- **Front ends:** `clients/admin` (operator-facing) and `clients/dashboard` (tenant-facing): React 19, Vite 8, TypeScript 6, TanStack Query v5, React Router 7, Radix + Tailwind v4, i18n from `@trislabcompany/framework-ui`.
+- **Front ends:** `clients/admin` (for product admins) and `clients/dashboard` (tenant-facing): React 19, Vite 8, TypeScript 6, TanStack Query v5, React Router 7, Radix + Tailwind v4, i18n from `@trislabcompany/framework-ui`.
 
 ## Repo map
 
@@ -62,8 +62,8 @@ export PACKAGES_TOKEN=...
 
 dotnet run --project src/Host/App.AppHost   # the whole stack; one-time: npm install in both clients
 dotnet build src/App.slnx
-node scripts/affected-tests.mjs             # the tests this branch affects, before every push (--all for everything)
-dotnet test src/App.slnx                    # the integration tests REQUIRE Docker
+node scripts/affected-tests.mjs             # the tests this branch affects: once, before the push (--all is CI's job)
+dotnet test src/App.slnx                    # all tests (integration REQUIRES Docker): CI's job after the merge, not yours
 bash scripts/smoke-test.sh                  # the app starts, migrates and seeds in multi-tenant mode (Docker)
 bash scripts/test-clients.sh                # lint and the Playwright tests of both React apps (API mocked)
 
@@ -97,6 +97,8 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 10. **Colours only in a `theme.css`.** The front ends use the theme's variables; a product restyles itself in `clients/<app>/src/styles/theme.css`, and `scripts/test-clients.sh` fails on a raw colour ([docs/theme.md](docs/theme.md)).
 11. **Docs travel with the change**: a change to a setting, a module, an endpoint the front ends use or the way the product runs isn't done until `README.md` and `docs/` match it.
 12. **Tags `[module:<Name>]`** in code mark what `init-product` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
+13. **Reuse first, share at three (D-45).** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
+14. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never the whole suite locally, never two runs at once (`testing.md`).
 
 ## Rules index
 
@@ -107,13 +109,15 @@ Read the relevant file before you work (`.claude/rules/`, each scoped with `path
 | Working on… | Read |
 |---|---|
 | C# style, naming, async, errors, comments | `coding-csharp.md` |
-| Module structure, boundaries, registration, DI, middleware order, config | `architecture.md` |
+| Module structure, boundaries (server and browser), reuse and the rule of three, the party with profiles, registration, DI, middleware order | `architecture.md` |
+| Settings and secrets: options, validation, names, defaults, `/config.json` | `configuration.md` |
+| The security model: the two apps, permissions, the token, the BFF, service accounts, the product admin | `security.md` |
 | Endpoints, CQRS, validation, exceptions, permissions, versioning, contract compatibility | `api-conventions.md` |
 | EF Core, entities, migrations, tenant isolation, query filters | `database.md` |
 | Cross-module events, Outbox/Inbox, idempotent handlers | `eventing.md` |
 | Caching, background jobs, outbound HTTP, files and storage, security, realtime | `caching.md`, `jobs.md`, `resilience.md`, `storage.md`, `security.md`, `realtime.md` |
-| Logging, localization | `logging.md`, `localization.md` |
-| Unit and integration tests | `testing.md`, `integration-testing.md` |
+| Logging, the log contract, metrics and traces, audit or log; localization | `logging.md`, `localization.md` |
+| Unit and integration tests, how agents run tests | `testing.md`, `integration-testing.md` |
 | A sample's quirks | `modules/catalog.md`, `modules/tickets.md`, `modules/chat.md` |
 
 ### Frontend
@@ -121,7 +125,7 @@ Read the relevant file before you work (`.claude/rules/`, each scoped with `path
 | Working on… | Read |
 |---|---|
 | TypeScript style, components, errors, naming | `coding-typescript.md` |
-| Any React work; the operator app; the tenant app | `frontend/shared.md`, `frontend/admin.md`, `frontend/dashboard.md` |
+| Any React work; the product admin app; the tenant app | `frontend/shared.md`, `frontend/admin.md`, `frontend/dashboard.md` |
 
 The rules were written inside the framework and mention its `src/BuildingBlocks` and `src/Modules`: here those are the `Trislab.Framework.*` and `Trislab.Modules.*` packages, which you read and never change.
 

@@ -17,7 +17,7 @@ The **framework modules** come from the packages `Trislab.Modules.<Name>` and `T
 | SubscriptionsUsage | Plans, subscriptions, usage, and monthly invoices, marked paid by hand: there is no payment provider | When the product bills its tenants |
 | Notifications | Each user's in-app inbox, pushed live over SignalR. Any module adds to it by publishing `UserNotificationRequestedIntegrationEvent` | Optional |
 | Webhooks | A tenant's outgoing webhooks, signed and retried | Optional |
-| Translations | Texts the root operator changes without a release, by language, namespace and key, for the API's messages and both front ends (`admin.<ns>`, `dashboard.<ns>`). The same for every tenant; cached by the API and, with an ETag, by the browser | Recommended |
+| Translations | Texts the root product admin changes without a release, by language, namespace and key, for the API's messages and both front ends (`admin.<ns>`, `dashboard.<ns>`). The same for every tenant; cached by the API and, with an ETag, by the browser | Recommended |
 | Catalog | Sample: products, categories and brands, with images, search and a trash. Needs Files | A pattern to copy |
 | Tickets | Sample: support tickets with comments | A pattern to copy |
 | Chat | Sample: direct messages, channels, threads, reactions, mentions. Needs Files and Notifications | A pattern to copy |

@@ -12,7 +12,7 @@ metadata:
 The frontend slice. Read `.claude/rules/frontend/shared.md` plus the app file (`frontend/admin.md` /
 `frontend/dashboard.md`) — the two apps **deliberately diverge**:
 
-| | **admin** (operator) | **dashboard** (tenant) |
+| | **admin** (product admin) | **dashboard** (tenant) |
 |---|---|---|
 | Query params | PascalCase (`PageNumber`, `Search`) | camelCase (`pageNumber`, `search`) |
 | `PagedResponse<T>` | import from `@/lib/api-types` | re-declare inline in the api module |

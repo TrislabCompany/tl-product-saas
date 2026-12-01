@@ -74,7 +74,7 @@ Login `POST /api/v1/identity/token/issue` with header `X-Trislab-App: "admin"|"d
 
 ### Design language (both apps differ on purpose)
 
-| | admin (operator) | dashboard (tenant) |
+| | admin (product admin) | dashboard (tenant) |
 |---|---|---|
 | Neutrals | cool-cast, hue 240, small non-zero chroma | **chroma 0** (untinted — the warm tint was removed) |
 | Accent | single fixed chartreuse "signal" (`--accent-signal`) | rose brand + **swappable** `.accent-{rose,indigo,violet,sky,emerald,amber}` |
@@ -95,7 +95,7 @@ Every string a user reads goes through `t()`; English and Slovenian ship today. 
 - **In a component**: `const { t } = useTranslation("ns")`. Another namespace through the list form, `useTranslation(["activity", "audits"])` with `t("audits:…")`, or through a second translator when a helper requires one bound to it (`const { t: tCommon } = useTranslation("common")` for `describeUploadError`). Never prefix a key with the namespace the translator is already bound to.
 - **Keys are typed.** `src/i18next.d.ts` types every key against the en-US catalogs, so add the key to the JSON first: a key the namespace lacks fails `tsc -b`. A helper that receives the translator takes `TFunction<"ns">`; a key stored in data (nav items, tabs, enum labels) is `ParseKeys<"ns">`, and an enum label goes through a map typed against the enum (`satisfies Record<Status, ParseKeys<"ns">>`) rather than a template key, so a new member without a label stops compiling. Billing and impersonation statuses have their maps in `src/lib/status-keys.ts`, read through `statusKey()`, which returns `undefined` for a status added after the build so the caller can show the raw value; `tests/i18n/status-keys.spec.ts` checks every member of the backend enum (from `src/api/generated/enums.ts`) against those maps and both catalogs. A template key still compiles when the call passes `defaultValue`, but its key is not checked; a few remain.
 - **The lint blocks untranslated JSX text** (`i18next/no-literal-string`, `jsx-text-only`, in `src/pages` and `src/components`). Text inside `<code>`/`<kbd>`, glyph-only runs, the product name and the build tag are allowed by pattern in `eslint.config.js`; anything else is moved to a catalog, never silenced with `eslint-disable`. It does not see attribute values (`aria-label`, `placeholder`, `title`), strings outside JSX (`toast.success("…")`, zod messages), or JSX outside those two folders, so those stay a review item.
-- **Overrides:** over each namespace, `src/i18n.ts` applies the texts the root operator changed without a release (the framework's Translations module, `GET /api/v1/translations/overrides?lng=&ns=`), as `admin.<ns>` and `dashboard.<ns>`. The API keeps them in its cache; the browser keeps them and revalidates them with their ETag, so an unchanged set costs a 304. A failed read shows the catalog's own texts. Never drop either cache.
+- **Overrides:** over each namespace, `src/i18n.ts` applies the texts the root product admin changed without a release (the framework's Translations module, `GET /api/v1/translations/overrides?lng=&ns=`), as `admin.<ns>` and `dashboard.<ns>`. The API keeps them in its cache; the browser keeps them and revalidates them with their ETag, so an unchanged set costs a 304. A failed read shows the catalog's own texts. Never drop either cache.
 - **Tests:** `tests/i18n/parity.spec.ts` fails on an en-US key sl-SI lacks, a sl-SI key en-US lacks, or different `{{variables}}` between the two. `FrontEndCatalogParityTests` in `Architecture.Tests` checks the first in `ci / ci`. `npm run check:i18n` (`framework-ui-check-i18n`, run by `scripts/test-clients.sh`) also fails on a file over 300 keys and on the eager namespaces over 24 KiB; a new eager namespace is added to its `--eager` list.
 
 ## Testing (Playwright, route-mocked)
@@ -116,3 +116,10 @@ Every string a user reads goes through `t()`; English and Slovenian ship today. 
 4. Test: `tests/{area}/{name}.spec.ts` with seed + shell mocks + page mocks.
 
 Then apply the app-specific steps in `admin.md` / `dashboard.md` (forms, permission gating, suspense, etc.).
+
+## The client contract (D-45)
+
+- A feature (`src/pages/<area>`, its `src/api/<area>.ts`, its components) is imported only through what the app mounts: its routes and the components it exports for other places. A feature never imports another feature's internals; shared pieces go to `components/` or `@trislabcompany/framework-ui`.
+- A framework module's pages move into a package `@trislabcompany/module-<name>` (the first, `module-identity`, in step 38b): import only its index, never a deep path.
+- Only `src/auth/` reads or stores a token; everything else calls `apiFetch` with a relative `/api` path. In step 38b the BFF takes the tokens out of the browser.
+- Gate by permission (`admin.md`, `dashboard.md`); the server still checks every call.

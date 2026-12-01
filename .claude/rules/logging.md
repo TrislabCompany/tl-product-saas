@@ -43,6 +43,20 @@ Build runs with `TreatWarningsAsErrors` — interpolated log calls won't even co
 
 Secrets, tokens, keys, connection strings, passwords; request and response bodies; e-mail addresses, names, phone numbers, IP addresses. Log the id instead (`{UserId}`, not `{Email}`). `HttpRequestContextEnricher` still adds `UserEmail`; don't add more like it, and don't query by it. When in doubt, leave it out: a missing field costs a query, a leaked one is a data-protection incident.
 
+## The log contract in deployed environments (D-48)
+
+Every deployed environment writes JSON lines to the console, which the platform collects, with the environment and stamp, the tenant, the user id and the trace id. Today this product's `appsettings.Production.json` writes plain text and has an OpenTelemetry sink with an empty endpoint, and the framework's enricher adds the user's e-mail; step 38d fixes all three. Don't build on them.
+
+## Metrics and traces per module (D-48)
+
+Every module, the samples and a product's own included, has a `Meter` and an `ActivitySource` named after it (`Trislab.Modules.<Name>`, or the product's own prefix), and counts what it does, without personal data. From step 38d the module loader registers them; until then add the name to `OpenTelemetryOptions` config. The config lists a `Trislab.Modules.Multitenancy` meter that doesn't exist; step 38d removes the hand-written list.
+
+## Audit or log (D-48)
+
+- **Audit:** who changed what, for the customer, readable in the dashboard's audit page and kept as the product's retention says. Every security event is audited; so is every change a tenant admin needs to account for.
+- **Log:** what the system did, for running it. A log line is never the only record of a change a customer may ask about.
+- Front-end errors reach the logs through the BFF (step 38b), rate limited.
+
 ## Serilog
 
 `AddTrislabLogging()` reads the `Serilog` config section (Console sink by default), attaches `HttpRequestContextEnricher` (adds `RequestMethod`/`RequestPath`/`UserAgent` + `UserId`/`Tenant`/`UserEmail` when authenticated), overrides Microsoft/EF/Hangfire/Finbuckle to higher levels, and excludes the `ExceptionHandlerMiddleware` source (the global handler logs exceptions itself — don't double-log).

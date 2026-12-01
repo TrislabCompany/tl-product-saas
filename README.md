@@ -2,7 +2,7 @@
 
 The starter of every Trislab SaaS product, and the multi-tenant test app of the framework.
 
-It is a thin multi-tenant host on the packages of [`tl-framework`](https://github.com/TrislabCompany/tl-framework): a .NET 11 API, a migrator, an Aspire AppHost and two React apps (`clients/admin` for the operator, `clients/dashboard` for the tenant), in English and Slovenian. It holds no framework code: the building blocks, the modules and the React UI are packages at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props` (now `0.4.0`).
+It is a thin multi-tenant host on the packages of [`tl-framework`](https://github.com/TrislabCompany/tl-framework): a .NET 11 API, a migrator, an Aspire AppHost and two React apps (`clients/admin` for the product admin, `clients/dashboard` for the tenant), in English and Slovenian. It holds no framework code: the building blocks, the modules and the React UI are packages at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props` (now `0.4.0`).
 
 ## What is in it
 
