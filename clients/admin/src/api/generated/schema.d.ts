@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in and issue JWT access and refresh tokens
-         * @description Submit e-mail and password. No tenant is needed: the server opens the tenant the optional 'tenant' header names when the user is a member there, else the user's default tenant, else their only tenant. A user with several tenants and no default gets tenantSelectionRequired, the tenant list and a selectionToken to send with the choice to POST /token/select. An operator (a member of root) always signs in to root. The 'X-Trislab-App' header (admin|dashboard) enforces the app boundary: root accounts sign in only to admin, tenant accounts only to dashboard.
+         * @description Submit e-mail and password. No tenant is needed: the server opens the tenant the optional 'tenant' header names when the user is a member there, else the user's default tenant, else their only tenant. A user with several tenants and no default gets tenantSelectionRequired, the tenant list and a selectionToken to send with the choice to POST /token/select. The product admin (a member of root) always signs in to root. In multitenant mode the 'X-Trislab-App' header (admin|dashboard) is required, and the front end's BFF sets it: root accounts sign in only to admin, tenant accounts only to dashboard.
          */
         post: operations["IssueJwtTokens"];
         delete?: never;
@@ -98,6 +98,26 @@ export interface paths {
          * @description A service account's sign-in: the key buys a 15-minute access token in its tenant, with the account's roles. There is no refresh token; exchange the key again.
          */
         post: operations["ExchangeApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/token/sso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with single sign-on
+         * @description Send the provider's name and its ID token, from the OpenID Connect code flow the front end's BFF ran. The token must be signed by the provider, meant for our client id, at most a few minutes old and unused. The account is the one linked to the provider's subject, or at the first sign-in the one with the token's verified e-mail address. SSO never creates an account. The answer, the tenant and the 'X-Trislab-App' header work as for POST /token/issue.
+         */
+        post: operations["ExchangeSsoToken"];
         delete?: never;
         options?: never;
         head?: never;
@@ -275,6 +295,30 @@ export interface paths {
          * @description The key is refused from now on. An access token it already bought lives until it expires (15 minutes at most).
          */
         delete: operations["RevokeApiKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/sign-in-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the tenant's sign-in policy
+         * @description The provider the tenant's members must sign in with, if any, and the providers the product offers.
+         */
+        get: operations["GetSignInPolicy"];
+        /**
+         * Require a single sign-on provider, or allow passwords again
+         * @description Only a session signed in by the provider can require it (409 otherwise). Every other session of the tenant ends at its next refresh, and a password no longer opens the tenant (403 Identity.SsoRequired).
+         */
+        put: operations["SetSignInPolicy"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3708,6 +3752,12 @@ export interface components {
         ExchangeApiKeyCommand: {
             apiKey: string;
         };
+        ExchangeSsoTokenCommand: {
+            provider: string;
+            idToken: string;
+            twoFactorCode?: null | string;
+            invitation?: null | string;
+        };
         FileAssetDto: {
             /** Format: uuid */
             id: string;
@@ -4263,6 +4313,14 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        ProblemDetails: {
+            type: null | string;
+            title: null | string;
+            /** Format: int32 */
+            status: null | number;
+            detail: null | string;
+            instance: null | string;
+        };
         ProductDto: {
             /** Format: uuid */
             id: string;
@@ -4387,7 +4445,7 @@ export interface components {
             permissions: null | string[];
         };
         /** @enum {unknown} */
-        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved" | "ServiceAccountCreated" | "ServiceAccountDeleted" | "ApiKeyCreated" | "ApiKeyRevoked" | "ApiKeyRejected" | "AccountLocked" | "AccountUnlocked" | "InvitedByProductAdmin";
+        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved" | "ServiceAccountCreated" | "ServiceAccountDeleted" | "ApiKeyCreated" | "ApiKeyRevoked" | "ApiKeyRejected" | "AccountLocked" | "AccountUnlocked" | "InvitedByProductAdmin" | "SignInLinked" | "SignInPolicyChanged";
         SelectTenantCommand: {
             selectionToken: string;
             tenant: string;
@@ -4426,11 +4484,18 @@ export interface components {
         SetProfileImageCommand: {
             imageUrl: null | string;
         };
+        SetSignInPolicyCommand: {
+            requiredSsoProvider: null | string;
+        };
         SetTranslationOverrideCommand: {
             culture: string;
             namespace: string;
             key: string;
             value: string;
+        };
+        SignInPolicyDto: {
+            requiredSsoProvider: null | string;
+            providers: string[];
         };
         SignInResponse: {
             accessToken: null | string;
@@ -5112,6 +5177,54 @@ export interface operations {
             };
         };
     };
+    ExchangeSsoToken: {
+        parameters: {
+            query?: never;
+            header?: {
+                tenant?: string;
+                "X-Trislab-App"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeSsoTokenCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListRoles: {
         parameters: {
             query?: {
@@ -5505,6 +5618,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetSignInPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInPolicyDto"];
+                };
+            };
+        };
+    };
+    SetSignInPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSignInPolicyCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInPolicyDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

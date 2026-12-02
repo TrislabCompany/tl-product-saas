@@ -48,6 +48,10 @@ export const IdentityPermissions = Object.freeze({
     View: "Permissions.ServiceAccounts.View",
     Manage: "Permissions.ServiceAccounts.Manage",
   },
+  SignInPolicy: {
+    View: "Permissions.SignInPolicy.View",
+    Manage: "Permissions.SignInPolicy.Manage",
+  },
   Impersonation: {
     View: "Permissions.Impersonation.View",
     Revoke: "Permissions.Impersonation.Revoke",
@@ -170,6 +174,15 @@ export const PERMISSION_CATALOG: readonly PermissionGroup[] = [
     entries: [
       { name: IdentityPermissions.ServiceAccounts.View, description: "View service accounts" },
       { name: IdentityPermissions.ServiceAccounts.Manage, description: "Manage service accounts and their API keys" },
+    ],
+  },
+  {
+    key: "signInPolicy",
+    category: "Sign-in policy",
+    blurb: "Whether the tenant's members must sign in with single sign-on.",
+    entries: [
+      { name: IdentityPermissions.SignInPolicy.View, description: "View the sign-in policy" },
+      { name: IdentityPermissions.SignInPolicy.Manage, description: "Require or lift single sign-on" },
     ],
   },
   {

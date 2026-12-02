@@ -16,7 +16,7 @@
           "Identity"
         ],
         "summary": "Sign in and issue JWT access and refresh tokens",
-        "description": "Submit e-mail and password. No tenant is needed: the server opens the tenant the optional 'tenant' header names when the user is a member there, else the user's default tenant, else their only tenant. A user with several tenants and no default gets tenantSelectionRequired, the tenant list and a selectionToken to send with the choice to POST /token/select. An operator (a member of root) always signs in to root. The 'X-Trislab-App' header (admin|dashboard) enforces the app boundary: root accounts sign in only to admin, tenant accounts only to dashboard.",
+        "description": "Submit e-mail and password. No tenant is needed: the server opens the tenant the optional 'tenant' header names when the user is a member there, else the user's default tenant, else their only tenant. A user with several tenants and no default gets tenantSelectionRequired, the tenant list and a selectionToken to send with the choice to POST /token/select. The product admin (a member of root) always signs in to root. In multitenant mode the 'X-Trislab-App' header (admin|dashboard) is required, and the front end's BFF sets it: root accounts sign in only to admin, tenant accounts only to dashboard.",
         "operationId": "IssueJwtTokens",
         "parameters": [
           {
@@ -271,6 +271,68 @@
           },
           "401": {
             "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/token/sso": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Sign in with single sign-on",
+        "description": "Send the provider's name and its ID token, from the OpenID Connect code flow the front end's BFF ran. The token must be signed by the provider, meant for our client id, at most a few minutes old and unused. The account is the one linked to the provider's subject, or at the first sign-in the one with the token's verified e-mail address. SSO never creates an account. The answer, the tenant and the 'X-Trislab-App' header work as for POST /token/issue.",
+        "operationId": "ExchangeSsoToken",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Trislab-App",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeSsoTokenCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
           }
         },
         "security": [
@@ -788,6 +850,88 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/sign-in-policy": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Read the tenant's sign-in policy",
+        "description": "The provider the tenant's members must sign in with, if any, and the providers the product offers.",
+        "operationId": "GetSignInPolicy",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInPolicyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Require a single sign-on provider, or allow passwords again",
+        "description": "Only a session signed in by the provider can require it (409 otherwise). Every other session of the tenant ends at its next refresh, and a password no longer opens the tenant (403 Identity.SsoRequired).",
+        "operationId": "SetSignInPolicy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSignInPolicyCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInPolicyDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11656,6 +11800,33 @@
           }
         }
       },
+      "ExchangeSsoTokenCommand": {
+        "required": [
+          "provider",
+          "idToken"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "idToken": {
+            "type": "string"
+          },
+          "twoFactorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "invitation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "FileAssetDto": {
         "required": [
           "id",
@@ -13787,6 +13958,44 @@
           }
         }
       },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ProductDto": {
         "required": [
           "id",
@@ -14304,7 +14513,9 @@
           "ApiKeyRejected",
           "AccountLocked",
           "AccountUnlocked",
-          "InvitedByProductAdmin"
+          "InvitedByProductAdmin",
+          "SignInLinked",
+          "SignInPolicyChanged"
         ]
       },
       "SelectTenantCommand": {
@@ -14465,6 +14676,20 @@
           }
         }
       },
+      "SetSignInPolicyCommand": {
+        "required": [
+          "requiredSsoProvider"
+        ],
+        "type": "object",
+        "properties": {
+          "requiredSsoProvider": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SetTranslationOverrideCommand": {
         "required": [
           "culture",
@@ -14485,6 +14710,27 @@
           },
           "value": {
             "type": "string"
+          }
+        }
+      },
+      "SignInPolicyDto": {
+        "required": [
+          "requiredSsoProvider",
+          "providers"
+        ],
+        "type": "object",
+        "properties": {
+          "requiredSsoProvider": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
