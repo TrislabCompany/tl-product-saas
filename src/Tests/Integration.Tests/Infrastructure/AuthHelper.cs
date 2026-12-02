@@ -36,6 +36,9 @@ public sealed class AuthHelper
         using var client = _factory.CreateClient();
         var request = new HttpRequestMessage(HttpMethod.Post, $"{TestConstants.IdentityBasePath}/token/issue");
         request.Headers.Add("tenant", tenant);
+        // A multi-tenant API needs the app on sign-in (tl-framework#68): the admin console's for root, the
+        // dashboard's otherwise, as each front end sends it.
+        request.Headers.Add("X-Trislab-App", tenant == TestConstants.RootTenantId ? "admin" : "dashboard");
         request.Content = JsonContent.Create(new { email, password });
 
         var response = await client.SendAsync(request, ct).ConfigureAwait(false);

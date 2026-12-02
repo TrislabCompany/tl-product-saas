@@ -73,7 +73,7 @@ curl -fsS "$base/api/health/info" | grep -q '"name":"App.Api"' || fail "/api/hea
 
 token_of() { # tenant email password
   local body
-  body=$(curl -sS -X POST "$base/api/v1/identity/token/issue" -H 'Content-Type: application/json' -H "tenant: $1"     -d "{\"email\":\"$2\",\"password\":\"$3\"}") || true
+  body=$(curl -sS -X POST "$base/api/v1/identity/token/issue" -H 'Content-Type: application/json' -H "tenant: $1" -H 'X-Trislab-App: dashboard' -d "{\"email\":\"$2\",\"password\":\"$3\"}") || true
   printf '%s' "$body" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p'
 }
 
