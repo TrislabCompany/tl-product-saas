@@ -66,7 +66,7 @@ To add one, set it on the app, add it to `public/config.json`, and read it in `s
 
 ## Architecture
 
-```
+```text
 src/
 ├── api/                  # Typed API clients (billing, usage, subscription)
 ├── auth/                 # Sign-in through the BFF; session-store.ts holds who is signed in, in memory
