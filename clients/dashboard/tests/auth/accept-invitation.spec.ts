@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
-import { fakeJwt, seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
+import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installShellMocks } from "../helpers/shell-mocks";
 
 // The page an invitation e-mail links to: /accept-invitation?token=…&new=1|0. Users are global:
@@ -80,8 +80,6 @@ test.describe("accept-invitation — an existing account", () => {
     await installShellMocks(page);
     await mockJsonResponse(page, ACCEPT, { tenant: "globex", tenantName: "Globex" });
     await mockJsonResponse(page, "**/api/v1/identity/token/switch", {
-      accessToken: fakeJwt({ sub: TEST_USER.sub, tenant: "globex", exp: Math.floor(Date.now() / 1000) + 3600 }),
-      refreshToken: "refresh-2",
       tenant: "globex",
       tenantSelectionRequired: false,
     });
@@ -92,13 +90,14 @@ test.describe("accept-invitation — an existing account", () => {
     await page.getByRole("button", { name: /accept invitation/i }).click();
     const sent = await accept;
     expect(sent.postDataJSON()).toEqual({ token: "tok" });
-    expect(sent.headers()["authorization"]).toMatch(/^Bearer /);
+    // The session is the BFF's cookie: the page sends no token, and the BFF's CSRF header.
+    expect(sent.headers()["authorization"]).toBeUndefined();
+    expect(sent.headers()["x-csrf"]).toBe("1");
 
     const switched = page.waitForRequest((r) => r.url().includes("/token/switch"));
     await page.getByRole("button", { name: /open globex/i }).click();
     expect((await switched).postDataJSON()).toEqual({ tenant: "globex", setDefault: false });
     await expect(page).toHaveURL(/\/$/);
-    expect(await page.evaluate(() => localStorage.getItem("tl.dashboard.tenant"))).toBe("globex");
   });
 
   test("a new-account link for an address that is confirmed by now asks to sign in", async ({ page }) => {

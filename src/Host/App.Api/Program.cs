@@ -144,6 +144,7 @@ if (Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
 }
 
 var app = builder.Build();
+PlatformConfiguration.LogWarnings(app.Configuration, app.Logger);
 
 app.UseTrislabTenancy();
 app.UseTrislabPlatform(p =>

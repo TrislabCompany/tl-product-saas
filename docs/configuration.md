@@ -10,6 +10,7 @@ The platform sets environment variables on each app. Locally, the AppHost sets t
 | --- | --- | --- | --- |
 | `PLATFORM_ENVIRONMENT` | all | The stamp: the Environment's name, such as `dev` | `local` |
 | `PLATFORM_STAMP` | all | The stamp: its name, such as `shr-con-dev` | Not set |
+| `PLATFORM_PUBLIC_URLS` | all | The platform: each app's public origins as compact JSON, the primary first, such as `{"dashboard":["https://app.example.com"],"admin":["https://admin.example.com"]}` | Not set |
 | `DATABASE_URL` | `api`, `migrator` | The stamp's `postgres`, as a URL such as `postgresql://user:password@host:5432/db?sslmode=require` | The Postgres container, database `trislab_saas`, or a shared Postgres ([local-ports.md](local-ports.md)) |
 | `REDIS_URL` | `api`, `migrator` | The stamp's `cache`, as `redis://` or `rediss://user:password@host:port` | The AppHost's Valkey; not set with Compose |
 | `MESSAGING_URL` | `api`, `migrator` | The stamp's `messaging`, as `amqp://user:password@host:5672` | Not set |
@@ -23,7 +24,11 @@ The platform sets environment variables on each app. Locally, the AppHost sets t
 | `TURNSTILE_SECRET_KEY` | `api` | The secret `turnstile-secret-key`, for a product with `turnstile: true` ([bot-protection.md](bot-protection.md)) | Cloudflare's test secret that passes every token, in `appsettings.Development.json` |
 | `SEED_DEMO` | `migrator`, and as `PUBLIC_DEMO_MODE` on `dashboard` | `apps[].env` in `stamp.yaml` | `true` |
 | `PUBLIC_*` | `admin`, `dashboard` | `apps[].env` of the front end in `stamp.yaml` | `PUBLIC_DASHBOARD_URL` on `admin` |
-| `API_UPSTREAM`, `STORAGE_UPSTREAM` | `admin`, `dashboard` | Never in a stamp | `http://api:8080` and `http://storage:9000` in `docker-compose.yml` |
+| `API_UPSTREAM`, `STORAGE_UPSTREAM` | `admin`, `dashboard` | Never in a stamp | `http://api:8080` and `http://storage:9000` in `docker-compose.yml`; the AppHost's own |
+| `REDIS_URL` | `dashboard` | The stamp's `cache`, once it has one: the BFF's sessions and their key ring, shared by every replica | The AppHost's Valkey |
+| `Bff__Sso__entra__Authority`, `Bff__Sso__entra__ClientId` | `dashboard` | `apps[].env`: the Entra ID tenant's issuer, `https://login.microsoftonline.com/<tenant id>/v2.0`, and the app registration's client id ([section 4b](#4b-single-sign-on)) | Not set: no single sign-on |
+| `Bff__Sso__entra__ClientSecret` | `dashboard` | A secret the product adds: the app registration's client secret | Not set |
+| `SsoOptions__Providers__entra__Authority`, `SsoOptions__Providers__entra__ClientId` | `api` | `apps[].env`: the same issuer and client id, which the API trusts | Not set |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `api`, `migrator` | Not set: the stamp collects the logs from the console | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)); the AppHost sets its own |
 | `COMPOSE_PROFILES`, `WEB_PORT`, `ADMIN_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and port block 1 ([local-ports.md](local-ports.md)) |
 
@@ -49,6 +54,7 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 | `TURNSTILE_SECRET_KEY` | `TurnstileOptions:SecretKey` | An endpoint that requires Turnstile refuses every request (503) |
 | `SEED_DEMO` | `Seed:Demo` | No demo data |
 | `PLATFORM_ENVIRONMENT` | `Platform:Environment`, in `GET /api/health/info` | `local` |
+| `PLATFORM_PUBLIC_URLS` | `FrontendOptions:DefaultOrigin`, the dashboard's first origin, where invitations and password resets link to; `FrontendOptions:AllowedOrigins`, every https origin of `dashboard` and `admin`. A `FrontendOptions` value set otherwise wins; a value that isn't such JSON is ignored with a warning in the log | No default origin: an invitation or a password reset answers 500 in a stamp |
 
 **A Redis shared with another app or Environment.** Everything the API writes to Redis (cache entries, the Data Protection key ring, idempotency locks, quota counters, the SignalR channel) is unprefixed by default. When two apps, or two Environments of one product, use the same Redis, set `CachingOptions__KeyPrefix` in `apps[].env` of both the `api` and the `migrator`, with a different value for each app and Environment, such as `my-product:prod`. A `defaultDatabase` index is not enough, because Redis pub/sub ignores it. To turn the prefix on where data already exists, copy the key ring first (`COPY DataProtection-Keys <prefix>:DataProtection-Keys`); without it, sign-in cookies, reset links and the stored webhook signing secrets can't be read. Expect a cold cache after the change.
 
@@ -60,7 +66,7 @@ This host is multi-tenant, in code: `Program.cs` of the API and of the migrator 
 
 ## 3. `/config.json`
 
-The browser can't read environment variables, so when a front end starts, `docker/docker-entrypoint.sh` writes `/config.json` from `docker/config.json.template`. Each `${PLATFORM_*}` and `${PUBLIC_*}` in the template becomes that setting's value, or `""` when it is unset; the script refuses a template that names any other setting. In `clients/dashboard`:
+The browser can't read environment variables, so each front end's image answers `/config.json`. In the dashboard, the web app answers it from its settings: every `PLATFORM_*` setting and every setting whose name starts with `PUBLIC_`, and nothing else, plus `PUBLIC_SSO_PROVIDERS`, the names of the single sign-on providers its BFF offers (`src/Host/App.Web/StaticSite.cs`). In the admin console, `docker/docker-entrypoint.sh` still writes it from `docker/config.json.template`, where each `${PLATFORM_*}` and `${PUBLIC_*}` becomes that setting's value, or `""` when it is unset. In `clients/dashboard`:
 
 ```json
 {"PLATFORM_ENVIRONMENT":"dev","PLATFORM_STAMP":"shr-con-dev","PUBLIC_DEFAULT_TENANT":"","PUBLIC_DEFAULT_LANGUAGE":"","PUBLIC_DEMO_MODE":"true","PUBLIC_INACTIVITY_IDLE_MS":"","PUBLIC_INACTIVITY_WARNING_MS":""}
@@ -72,21 +78,31 @@ The API's address isn't in `/config.json`. The apps always call the API at the r
 
 ## 4. The `/api` and `/storage` upstreams
 
-nginx passes `/api` to the API and `/storage` to the storage. `docker-entrypoint.sh` writes both addresses into the nginx configuration when the container starts:
+The dashboard's web app passes `/api` to the API, through its BFF, and `/storage` to the storage; it reads both addresses in one place, `src/Host/App.Web/WebPlatformSettings.cs`. The admin console's nginx does the same, from the addresses `docker-entrypoint.sh` writes when the container starts:
 
 | When | `/api` | `/storage` |
 | --- | --- | --- |
 | `API_UPSTREAM` and `STORAGE_UPSTREAM` are set, as `docker-compose.yml` sets them | `http://api:8080` | `http://storage:9000` |
 | Otherwise, in a stamp | `http://ca-${PLATFORM_STAMP}-api` | `http://ca-${PLATFORM_STAMP}-storage:9000` |
-| Neither is set | The container stops with an error that names them | The same |
+| Neither is set | The admin console's container stops with an error that names them; the dashboard's web app doesn't start without `/api`'s, and has no `/storage` without the other | The same |
 
 | Rule | `/api` | `/storage` |
 | --- | --- | --- |
 | Path | Passed on unchanged: the API serves its routes under `/api` | Passed on unchanged: the bucket is named `storage`, so `/storage/<key>` is the object's path-style address |
 | `Host` header | The upstream's name | The page's hostname, unchanged, because it is part of a presigned URL's signature |
-| Body | nginx's default size limit; answers streamed, for server-sent events and SignalR | No size limit of nginx's own; streamed both ways |
+| Body | The default size limit; answers streamed, for server-sent events and SignalR (WebSockets too) | No size limit; streamed both ways |
 
-nginx resolves the names once, when it starts. In the Vite dev server, `vite.config.ts` proxies both paths the same way, to `API_UPSTREAM` and `STORAGE_UPSTREAM`, or `http://localhost:5030` and `http://localhost:9000`.
+nginx resolves the names once, when it starts. In the Vite dev server, the dashboard passes `/api`, `/bff`, `/storage` and `/config.json` to its web app (`WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:5092`, `dotnet run --project src/Host/App.Web --launch-profile dashboard`); the admin console's `vite.config.ts` proxies `/api` and `/storage` to `API_UPSTREAM` and `STORAGE_UPSTREAM`, or `http://localhost:5030` and `http://localhost:9000`.
+
+## 4b. Single sign-on
+
+Users sign in to the dashboard with their e-mail and password, or with a single sign-on provider: Trislab's Entra ID in the starter. The provider is configuration only; each one is a name, here `entra`, set on both apps:
+
+1. In the Entra admin center, register an app (single tenant) with the redirect URI `https://<the dashboard's hostname>/bff/sso/entra/callback`, and create a client secret.
+2. On `dashboard`, set `Bff__Sso__entra__Authority` (`https://login.microsoftonline.com/<tenant id>/v2.0`), `Bff__Sso__entra__ClientId` and the secret `Bff__Sso__entra__ClientSecret`. The sign-in page then shows "Sign in with Microsoft", and the web app's CSP lets a posted form go to the provider.
+3. On `api`, set `SsoOptions__Providers__entra__Authority` and `SsoOptions__Providers__entra__ClientId` to the same values: the API checks the ID token the BFF sends it.
+
+A first sign-in links the provider's account to the user with its verified e-mail address; SSO never creates an account. An account with an authenticator app still gives its code. A failed sign-in comes back to `/login?ssoError=…`. The framework's rules have the detail (tl-framework `.claude/rules/security.md`).
 
 ## 5. Add a setting or a secret
 
@@ -104,7 +120,7 @@ nginx resolves the names once, when it starts. In the Vite dev server, `vite.con
 
 **A backing service**, such as a cache: the stamp adds it under `data` ([deployment.md](deployment.md#6-choosing-a-backing-service)), and the app gets its setting, such as `REDIS_URL`, which `PlatformConfiguration.cs` already maps.
 
-**A value for the browser:** name it `PUBLIC_…`, add it to `apps[].env` of the front end in `stamp.yaml`, to `docker/config.json.template` and `public/config.json`, and to `.env.example`; then read it in `src/env.ts`. No change to the image's build is needed.
+**A value for the browser:** name it `PUBLIC_…`, add it to `apps[].env` of the front end in `stamp.yaml`, to `public/config.json` (and, for the admin console, to `docker/config.json.template`), and to `.env.example`; then read it in `src/env.ts`. No change to the image's build is needed: the dashboard's web app passes on every `PUBLIC_*` setting.
 
 ## 6. Mail through Azure Communication Services
 

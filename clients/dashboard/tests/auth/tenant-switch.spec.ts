@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { mockJsonResponse } from "../helpers/api-mocks";
-import { fakeJwt, seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
+import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installShellMocks } from "../helpers/shell-mocks";
 
 // Users are global: an account in several tenants switches between them from the profile menu
-// (POST /token/switch), which re-issues the session for the other tenant.
+// (POST /token/switch), which re-issues the session for the other tenant. The BFF keeps the new tokens; the app
+// reads who the user is in the new tenant again.
 
 const TENANTS = [
   { id: "acme", name: "Acme Corp", isDefault: true },
@@ -36,8 +37,6 @@ test("while the tenants are unknown, no organisation section shows", async ({ pa
 test("lists the account's tenants with the current one checked, and switches", async ({ page }) => {
   await mockJsonResponse(page, "**/api/v1/identity/profile/tenants", TENANTS);
   await mockJsonResponse(page, "**/api/v1/identity/token/switch", {
-    accessToken: fakeJwt({ sub: TEST_USER.sub, tenant: "globex", exp: Math.floor(Date.now() / 1000) + 3600 }),
-    refreshToken: "refresh-2",
     tenant: "globex",
     tenantSelectionRequired: false,
   });
@@ -49,8 +48,11 @@ test("lists the account's tenants with the current one checked, and switches", a
   await expect(page.getByRole("menuitem", { name: "Acme Corp" })).toBeVisible();
 
   const switched = page.waitForRequest((r) => r.url().includes("/api/v1/identity/token/switch") && r.method() === "POST");
+  const reread = page.waitForRequest((r) => r.url().endsWith("/api/v1/identity/me"));
   await page.getByRole("menuitem", { name: "Globex" }).click();
-  expect((await switched).postDataJSON()).toEqual({ tenant: "globex", setDefault: false });
-
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("tl.dashboard.tenant"))).toBe("globex");
+  const request = await switched;
+  expect(request.postDataJSON()).toEqual({ tenant: "globex", setDefault: false });
+  expect(request.headers()["x-csrf"]).toBe("1");
+  expect(request.headers()["authorization"]).toBeUndefined();
+  await reread;
 });

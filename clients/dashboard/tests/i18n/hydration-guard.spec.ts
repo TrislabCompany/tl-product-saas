@@ -44,10 +44,6 @@ test.beforeEach(async ({ page }) => {
     }
     await route.fallback();
   });
-
-  await page.route("**/api/v1/identity/token/refresh", async (route) => {
-    await route.fulfill({ status: 500 });
-  });
 });
 
 test.describe("language hydration guard", () => {

@@ -1,7 +1,7 @@
-# The api and migrator images build from the repository root. Keeps the build
-# context small and free of secrets: no tests, no front ends, no build output,
-# no local files. admin and dashboard build from their own folders, each with
-# its own .dockerignore.
+# The api, migrator and dashboard images build from the repository root. Keeps
+# the build context small and free of secrets: no tests, no build output, no
+# local files, and of the front ends only the dashboard's sources. admin builds
+# from its own folder, with its own .dockerignore.
 .git
 .github
 .vscode
@@ -11,6 +11,12 @@
 .devcontainer
 docs
 clients
+!clients/dashboard
+clients/dashboard/dist
+clients/dashboard/tests
+clients/dashboard/test-results
+clients/dashboard/playwright-report
+clients/dashboard/public/config.json
 src/Tests
 src/Host/App.AppHost
 **/bin

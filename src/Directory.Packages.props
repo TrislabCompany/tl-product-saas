@@ -10,10 +10,11 @@
   <PropertyGroup>
     <!-- The one framework version every Trislab.* package uses (lockstep, docs/packages.md of tl-framework).
          Renovate raises it in one pull request per framework release. -->
-    <TrislabFrameworkVersion>0.12.0</TrislabFrameworkVersion>
+    <TrislabFrameworkVersion>0.13.0</TrislabFrameworkVersion>
   </PropertyGroup>
   <ItemGroup Label="Trislab framework">
     <PackageVersion Include="Trislab.Framework.Core" Version="$(TrislabFrameworkVersion)" />
+    <PackageVersion Include="Trislab.Framework.Bff" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Framework.Caching" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Framework.Eventing" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Framework.Eventing.Abstractions" Version="$(TrislabFrameworkVersion)" />

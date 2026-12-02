@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { readSsoError, ssoLoginUrl } from "@trislabcompany/framework-ui";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Sparkles, TimerOff } from "lucide-react";
@@ -22,6 +23,12 @@ type LocationState = { from?: { pathname: string } };
 type Credentials = { email: string; password: string; tenant?: string };
 type TenantChoice = { email: string; selectionToken: string; tenants: TenantMembership[] };
 
+/** The provider's name on its button; a provider without one shows its configured name. */
+const PROVIDER_NAMES: Record<string, "login.ssoProviderEntra" | "login.ssoProviderGoogle"> = {
+  entra: "login.ssoProviderEntra",
+  google: "login.ssoProviderGoogle",
+};
+
 // ────────────────────────────────────────────────────────────────────────
 // Login — dentalOS "welcome back" card on rose+saffron atmospheric orbs
 // (chrome supplied by AuthShell, shared with the rest of the auth flow).
@@ -30,11 +37,14 @@ type TenantChoice = { email: string; selectionToken: string; tenants: TenantMemb
 // default gets a choice step. The demo picker ("Step into any role") signs in
 // instantly and is gated on the runtime demoMode flag — on in staging,
 // off in production.
+// Single sign-on goes through the web app's BFF (/bff/sso/{provider}/login): it
+// comes back here with an authenticator code or a tenant to choose when the
+// account needs one (pendingSso), or with ?ssoError= when it failed.
 // ────────────────────────────────────────────────────────────────────────
 
 export function LoginPage() {
   const { t } = useTranslation("auth");
-  const { isAuthenticated, login, chooseTenant } = useAuth();
+  const { isAuthenticated, login, chooseTenant, pendingSso, completeSsoTwoFactor } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as LocationState | null)?.from?.pathname ?? "/";
@@ -58,6 +68,13 @@ export function LoginPage() {
   const [codeError, setCodeError] = useState<string | null>(null);
   // The tenant choice of an account in several tenants (sign-in answered tenantSelectionRequired).
   const [choice, setChoice] = useState<TenantChoice | null>(null);
+  // A failed single sign-on comes back with ?ssoError=; its code isn't shown, only that it failed.
+  const [ssoFailed] = useState(() => readSsoError(location.search) !== undefined);
+  // A single sign-on waiting for the account's code (cleared once the code is taken, or on back).
+  const [ssoCodeDismissed, setSsoCodeDismissed] = useState(false);
+  const ssoCodePending = pendingSso?.twoFactorRequired === true && !ssoCodeDismissed;
+  const ssoChoice: TenantChoice | null =
+    !choice && pendingSso?.tenantChoice ? { email: "", ...pendingSso.tenantChoice } : null;
 
   if (isAuthenticated) {
     return <Navigate to={from} replace />;
@@ -121,12 +138,33 @@ export function LoginPage() {
     }
   };
 
+  const verifySsoCode = async (twoFactorCode: string) => {
+    setCodeError(null);
+    setSubmitting(true);
+    try {
+      const result = await completeSsoTwoFactor(twoFactorCode);
+      setCode("");
+      setSsoCodeDismissed(true);
+      if (result.status === "selectTenant") {
+        setChoice({ email: "", selectionToken: result.selectionToken, tenants: result.tenants });
+        return;
+      }
+      navigate(from, { replace: true });
+    } catch (err) {
+      setCode("");
+      setCodeError(isTwoFactorInvalidError(err) ? t("twoFactor.invalidCode") : errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const submitChoice = async (picked: { tenant: string; setDefault: boolean }) => {
-    if (!choice) return;
+    const current = choice ?? ssoChoice;
+    if (!current) return;
     setError(null);
     setSubmitting(true);
     try {
-      await chooseTenant({ selectionToken: choice.selectionToken, ...picked });
+      await chooseTenant({ selectionToken: current.selectionToken, ...picked });
       setChoice(null);
       navigate(from, { replace: true });
     } catch (err) {
@@ -164,14 +202,24 @@ export function LoginPage() {
   return (
     <>
       <AuthShell>
-        {choice ? (
+        {choice || ssoChoice ? (
           <TenantChoiceStep
-            email={choice.email}
-            tenants={choice.tenants}
+            email={(choice ?? ssoChoice)?.email ?? ""}
+            tenants={(choice ?? ssoChoice)?.tenants ?? []}
             onSubmit={(picked) => void submitChoice(picked)}
             onBack={onBackFromChoice}
             submitting={submitting}
             error={error}
+          />
+        ) : ssoCodePending ? (
+          <TwoFactorStep
+            email=""
+            code={code}
+            onCodeChange={setCode}
+            onSubmit={() => void verifySsoCode(code)}
+            onBack={() => setSsoCodeDismissed(true)}
+            submitting={submitting}
+            error={codeError}
           />
         ) : pending ? (
           <TwoFactorStep
@@ -193,6 +241,16 @@ export function LoginPage() {
                 {t("login.subtitle")}
               </p>
             </div>
+
+            {ssoFailed && (
+              <div
+                role="alert"
+                className="mb-5 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/6 px-3 py-2.5 text-[12.5px] leading-snug text-[var(--color-destructive)] tl-enter"
+              >
+                <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                <span>{t("login.ssoFailed")}</span>
+              </div>
+            )}
 
             {notice && (
               <div
@@ -304,6 +362,22 @@ export function LoginPage() {
                 </Button>
               </div>
             </form>
+
+            {env.ssoProviders.length > 0 && (
+              <div className="mt-5 space-y-2">
+                {env.ssoProviders.map((provider) => (
+                  <a
+                    key={provider}
+                    href={ssoLoginUrl(provider, { returnUrl: from })}
+                    className="flex h-11 w-full items-center justify-center rounded-lg border border-[var(--color-border)] text-[13.5px] font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--color-muted)]"
+                  >
+                    {t("login.ssoSignIn", {
+                      provider: PROVIDER_NAMES[provider] ? t(PROVIDER_NAMES[provider]) : provider,
+                    })}
+                  </a>
+                ))}
+              </div>
+            )}
 
             {/* Demo accounts — runtime-gated (staging on, prod off). */}
             {env.demoMode && (

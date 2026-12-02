@@ -90,7 +90,7 @@ export function UserDetailPage() {
   const { userId = "" } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user: actor, beginImpersonation, permissionsHydrated } = useAuth();
+  const { user: actor, permissionsHydrated } = useAuth();
   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
   const [impersonationReason, setImpersonationReason] = useState("");
   const [pending, setPending] = useState<Map<string, boolean>>(new Map());
@@ -271,20 +271,6 @@ export function UserDetailPage() {
     },
   });
 
-  const impersonate = useMutation({
-    mutationFn: ({ requestId }: { requestId: string }) => beginImpersonation({ requestId }),
-    onSuccess: () => {
-      toast.success(t("impersonate.started"), {
-        description: t("impersonate.startedDesc"),
-      });
-      navigate("/", { replace: true });
-    },
-    onError: (err) => {
-      toast.error(t("impersonate.failed"), { description: describe(err) });
-      void queryClient.invalidateQueries({ queryKey: ["impersonation-requests", "sent"] });
-    },
-  });
-
   if (userQuery.isLoading) {
     return (
       <div className="space-y-6">
@@ -358,15 +344,18 @@ export function UserDetailPage() {
           <>
             {canImpersonate && user.id !== actor?.id && (
               openRequest?.status === "Approved" ? (
+                // The API answers a start with a token and no refresh token, which the BFF of framework v0.13.0
+                // can't keep in its session, so it would reach this page: starting waits for the framework to hold
+                // an impersonation in the BFF's session (D-46, no token in the browser).
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => impersonate.mutate({ requestId: openRequest.id })}
-                  disabled={impersonate.isPending || !user.isActive}
+                  disabled
+                  title={t("actions.impersonateUnavailableTitle")}
                   className="gap-1.5"
                 >
                   <UserCog className="h-3.5 w-3.5" />
-                  {impersonate.isPending ? t("impersonate.starting") : t("actions.impersonateStart")}
+                  {t("actions.impersonateStart")}
                 </Button>
               ) : openRequest?.status === "Pending" ? (
                 <Button variant="outline" size="sm" disabled className="gap-1.5">

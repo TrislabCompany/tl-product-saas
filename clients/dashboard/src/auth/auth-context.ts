@@ -21,6 +21,15 @@ export type ImpersonationInfo = {
 };
 
 /** What a sign-in ended in: a session, or a tenant to choose first (an account in several tenants, no default). */
+/**
+ * A single sign-on that came back and waits for the user (`/bff/session`): the account's authenticator code, or the
+ * choice of a tenant for an account in several with no default.
+ */
+export type PendingSso = {
+  twoFactorRequired: boolean;
+  tenantChoice: { selectionToken: string; tenants: TenantMembership[] } | null;
+};
+
 export type LoginResult =
   | { status: "signedIn" }
   | { status: "selectTenant"; selectionToken: string; tenants: TenantMembership[] };
@@ -46,14 +55,17 @@ export type AuthContextValue = {
   login: (input: { email: string; password: string; tenant?: string; twoFactorCode?: string }) => Promise<LoginResult>;
   /** Finishes a sign-in that answered `selectTenant`. */
   chooseTenant: (input: { selectionToken: string; tenant: string; setDefault: boolean }) => Promise<void>;
+  /** A single sign-on waiting for a code or a tenant, else null. */
+  pendingSso: PendingSso | null;
+  /** Sends the authenticator code of a pending single sign-on. */
+  completeSsoTwoFactor: (code: string) => Promise<LoginResult>;
   /** Moves the session to another tenant of the signed-in account. */
   switchTenant: (input: { tenant: string; setDefault: boolean }) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   /** Re-fetch who the user is (/identity/me) and their permissions (e.g. after a role change, UserInfoChanged). */
   refreshPermissions: () => Promise<void>;
   /** Begin impersonating another user. Resolves once the new token is installed. */
   /** Starts an approved impersonation request of the caller's (read-only, once). */
-  beginImpersonation: (input: { requestId: string }) => Promise<void>;
   /**
    * Stop impersonating. Restores the operator's dashboard session for an
    * intra-app impersonation, or signs out (→ /login) when there is no dashboard

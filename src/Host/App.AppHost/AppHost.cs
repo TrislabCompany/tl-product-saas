@@ -106,14 +106,28 @@ builder.AddJavaScriptApp($"{appPrefix}-admin", "../../../clients/admin", "dev")
     .WithEnvironment("API_UPSTREAM", api.GetEndpoint("https"))
     .WithEnvironment("STORAGE_UPSTREAM", storageEndpoint);
 
+// The dashboard's web app, its backend-for-frontend (BFF, D-46), as in the image: it keeps the session, forwards /api
+// to the API with the session's token, and /storage to the storage. Vite's dev server passes /api, /bff, /storage and
+// /config.json to it, so the browser holds only the BFF's cookie here too.
+var dashboardWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-dashboard-web", launchProfileName: "dashboard")
+    .WithReference(api)
+    .WaitFor(api)
+    .WaitFor(redis)
+    .WithEnvironment("PLATFORM_ENVIRONMENT", "local")
+    .WithEnvironment("API_UPSTREAM", api.GetEndpoint("https"))
+    .WithEnvironment("STORAGE_UPSTREAM", storageEndpoint)
+    .WithEnvironment("REDIS_URL", redisConnectionString)
+    .WithEnvironment("CachingOptions__KeyPrefix", "dashboard")
+    .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
+    .WithEnvironment("PUBLIC_DEMO_MODE", "true");
+
 // Tenant-facing dashboard (React + Vite, with SSE live feed)
 builder.AddJavaScriptApp($"{appPrefix}-dashboard", "../../../clients/dashboard", "dev")
     .WithNpm()
-    .WithReference(api)
-    .WaitFor(api)
+    .WithReference(dashboardWeb)
+    .WaitFor(dashboardWeb)
     .WithHttpEndpoint(port: DashboardPort, targetPort: DashboardPort, isProxied: false)
     .WithExternalHttpEndpoints()
-    .WithEnvironment("API_UPSTREAM", api.GetEndpoint("https"))
-    .WithEnvironment("STORAGE_UPSTREAM", storageEndpoint);
+    .WithEnvironment("WEB_UPSTREAM", dashboardWeb.GetEndpoint("http"));
 
 await builder.Build().RunAsync();

@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\App.Api\App.Api.csproj" />
     <ProjectReference Include="..\App.DbMigrator\App.DbMigrator.csproj" />
+    <ProjectReference Include="..\App.Web\App.Web.csproj" />
   </ItemGroup>
 
 </Project>

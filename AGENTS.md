@@ -45,10 +45,11 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 |------|------|
 | `src/Host/App.Api` | The host. `Program.cs` registers tenancy (`AddTrislabTenancy(t => t.UseMultitenant())`, `UseTrislabTenancy()`) and every module. `Platform/PlatformConfiguration.cs` maps the platform's settings onto options. |
 | `src/Host/App.AppHost` | .NET Aspire orchestrator: Postgres, Valkey, rustfs storage, the migrator, the API and both React apps. |
+| `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF, D-46), so the browser holds no token. The dashboard's image runs it; the admin console's moves to it next. |
 | `src/Host/App.DbMigrator` | One-shot migrate/seed runner, the init container of `api`. `seed-demo` provisions the demo tenants `acme` and `globex`. The API never migrates at startup. |
 | `src/Samples/{Name}` | The samples Catalog, Tickets and Chat, each a runtime project, its `.Contracts` and its tests: patterns to copy. They are modules of this host like any other. |
 | `src/Tests/` | `Architecture.Tests` (NetArchTest) and `Integration.Tests` (Testcontainers, needs Docker). |
-| `clients/admin`, `clients/dashboard` | The two React apps, each with its Dockerfile and `docker/` (nginx, `/config.json`). |
+| `clients/admin`, `clients/dashboard` | The two React apps, each with its Dockerfile: the dashboard's builds the web app with the repository root as context; the admin console's is still nginx, with `docker/`. |
 | `scripts/` | `init-product.ps1`, `affected-tests.mjs`, `smoke-test.sh`, `test-clients.sh`, `check-template-manifest.ps1`, `update-from-template.mjs` ([scripts/README.md](scripts/README.md)). |
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)). Deleted by `init-product`. |
 | `docs/` | Getting started, architecture, configuration, deployment, modules, packages, template releases. |
@@ -77,9 +78,10 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 ## Platform contract (do not break)
 
 - Every image that serves traffic listens on **8080** and runs as a **non-root** user; base images are pinned by digest.
-- The API answers `/healthz` and `/readyz`; the front ends' nginx answers both too.
+- The API answers `/healthz` and `/readyz`; the front ends' web app (the admin console's nginx until it moves) answers both too.
 - The app reads the platform's settings (`DATABASE_URL`, `REDIS_URL`, `S3_*`, `JWT_SIGNING_KEY`, …) **only** in `src/Host/App.Api/Platform/PlatformConfiguration.cs`; everything else reads options ([docs/configuration.md](docs/configuration.md)).
-- The front ends call the API at the relative path `/api` and storage at `/storage`, through their nginx; `/config.json` holds only `PLATFORM_*` and `PUBLIC_*` keys.
+- The front ends call the API at the relative path `/api` and storage at `/storage`, through their web app (the dashboard's BFF; the admin console's nginx until it moves); `/config.json` holds only `PLATFORM_*` and `PUBLIC_*` keys.
+- No token in the dashboard's browser: its BFF keeps the session, and the page holds only the httpOnly cookie (`.claude/rules/security.md`).
 - Migrations are backward compatible: the previous API revision keeps serving on the migrated database.
 - The images restore the Trislab packages with the BuildKit secret `packages` (the token); never put a token in a layer or a file.
 

@@ -5,9 +5,11 @@ import path from "node:path";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  // The same upstreams nginx proxies to in the image (docker/docker-entrypoint.sh).
-  const apiUpstream = env.API_UPSTREAM ?? "http://localhost:5030";
-  const storageUpstream = env.STORAGE_UPSTREAM ?? "http://localhost:9000";
+  // The dashboard's web app (src/Host/App.Web, port 5092): its BFF keeps the session and forwards /api and /storage,
+  // and it writes /config.json. The AppHost sets WEB_UPSTREAM. Without it (the Playwright tests, which mock every call)
+  // the dev server serves public/config.json itself.
+  const webUpstream = env.WEB_UPSTREAM;
+  const web = webUpstream ?? "http://localhost:5092";
 
   return {
     plugins: [react(), tailwindcss()],
@@ -44,16 +46,13 @@ export default defineConfig(({ mode }) => {
       port: 5174,
       strictPort: true,
       proxy: {
-        // ws: true forwards the WebSocket upgrade used by SignalR's hub
-        // transport at /api/v1/realtime/hub. Without it the negotiate
-        // succeeds over HTTP but the WS upgrade falls into Vite's own
-        // dev server, so the chat status stalls on "CONNECTING" while
-        // SignalR retries forever.
-        "/api": { target: apiUpstream, changeOrigin: true, secure: false, ws: true },
-        "/openapi": { target: apiUpstream, changeOrigin: true, secure: false },
-        "/scalar": { target: apiUpstream, changeOrigin: true, secure: false },
-        // Host unchanged: it is part of the presigned URL's signature.
-        "/storage": { target: storageUpstream, changeOrigin: false },
+        // ws: true forwards the WebSocket upgrade of SignalR's hub at /api/v1/realtime/hub; without it the upgrade
+        // falls into Vite's own server and the chat status stalls on "CONNECTING". The Host stays the browser's: the
+        // BFF's cookie and a presigned /storage address are both for it.
+        "/api": { target: web, changeOrigin: false, ws: true },
+        "/bff": { target: web, changeOrigin: false },
+        "/storage": { target: web, changeOrigin: false },
+        ...(webUpstream ? { "/config.json": { target: web, changeOrigin: false } } : {}),
       },
     },
   };

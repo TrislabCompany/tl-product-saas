@@ -12,6 +12,7 @@
   "actions.impersonateDisabledTitle": "Cannot impersonate an inactive user",
   "actions.impersonatePending": "Waiting for approval",
   "actions.impersonateStart": "Start read-only",
+  "actions.impersonateUnavailableTitle": "Starting an impersonation is not available yet: it comes back once the web app keeps it in its session",
   "actions.sending": "Sending…",
   "actions.resendConfirmation": "Resend confirmation",
   "actions.deactivate": "Deactivate",

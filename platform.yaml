@@ -5,7 +5,7 @@ images:                                 # built once per push to main
   api:       { dockerfile: src/Host/App.Api/Dockerfile }
   migrator:  { dockerfile: src/Host/App.DbMigrator/Dockerfile }
   admin:     { dockerfile: clients/admin/Dockerfile, context: clients/admin }
-  dashboard: { dockerfile: clients/dashboard/Dockerfile, context: clients/dashboard }
+  dashboard: { dockerfile: clients/dashboard/Dockerfile }
 apps:
   dashboard:                            # matches apps[].name in stamp.yaml
     image: dashboard
@@ -13,7 +13,7 @@ apps:
     cpu: 0.25
     memory: 0.5Gi
     min_replicas: 0
-    max_replicas: 2
+    max_replicas: 1                     # its BFF keeps the sessions in memory until the stamp gives it REDIS_URL
   admin:
     image: admin
     profile: Consumption

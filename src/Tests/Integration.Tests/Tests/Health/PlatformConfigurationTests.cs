@@ -113,4 +113,67 @@ public sealed class PlatformConfigurationTests
         configuration["MailOptions:Smtp:Password"].ShouldBe("smtp");
         configuration["MailOptions:From"].ShouldBe("DoNotReply@mail.example.com");
     }
+
+    private const string PublicUrls =
+        "{\"dashboard\":[\"https://app.example.com\",\"https://www.app.example.com\"],\"admin\":[\"https://admin.example.com\"],\"api\":[]}";
+
+    [Fact]
+    public void PublicUrls_Set_The_Front_Ends_Origins_For_Links()
+    {
+        var configuration = Map(new() { ["PLATFORM_PUBLIC_URLS"] = PublicUrls });
+
+        configuration["FrontendOptions:DefaultOrigin"].ShouldBe("https://app.example.com");
+        configuration.GetSection("FrontendOptions:AllowedOrigins").Get<string[]>()
+            .ShouldBe(["https://app.example.com", "https://www.app.example.com", "https://admin.example.com"]);
+        configuration.GetSection(PlatformConfiguration.WarningsKey).GetChildren().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Explicit_FrontendOptions_Win_Over_PublicUrls()
+    {
+        var configuration = Map(new()
+        {
+            ["PLATFORM_PUBLIC_URLS"] = PublicUrls,
+            ["FrontendOptions:DefaultOrigin"] = "https://links.example.com",
+            ["FrontendOptions:AllowedOrigins:0"] = "https://links.example.com",
+        });
+
+        configuration["FrontendOptions:DefaultOrigin"].ShouldBe("https://links.example.com");
+        configuration.GetSection("FrontendOptions:AllowedOrigins").Get<string[]>().ShouldBe(["https://links.example.com"]);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"admin\":[\"https://admin.example.com\"]}")]
+    public void PublicUrls_Without_The_Dashboard_Leave_The_Default_Origin_Unset(string publicUrls)
+    {
+        var configuration = Map(new() { ["PLATFORM_PUBLIC_URLS"] = publicUrls });
+
+        configuration["FrontendOptions:DefaultOrigin"].ShouldBeNull();
+        configuration.GetSection(PlatformConfiguration.WarningsKey).GetChildren().ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("[\"https://app.example.com\"]")]
+    [InlineData("{\"dashboard\":\"https://app.example.com\"}")]
+    public void Malformed_PublicUrls_Are_Ignored_With_A_Warning(string publicUrls)
+    {
+        var configuration = Map(new() { ["PLATFORM_PUBLIC_URLS"] = publicUrls });
+
+        configuration["FrontendOptions:DefaultOrigin"].ShouldBeNull();
+        configuration.GetSection("FrontendOptions:AllowedOrigins").GetChildren().ShouldBeEmpty();
+        configuration.GetSection(PlatformConfiguration.WarningsKey).GetChildren().Single().Value!.ShouldContain("PLATFORM_PUBLIC_URLS");
+    }
+
+    [Fact]
+    public void PublicUrls_Keep_Only_Origins()
+    {
+        var configuration = Map(new()
+        {
+            ["PLATFORM_PUBLIC_URLS"] = "{\"dashboard\":[\"app.example.com\",\"http://app.example.com\",\"https://app.example.com/path\",\"https://app.example.com\"]}",
+        });
+
+        configuration["FrontendOptions:DefaultOrigin"].ShouldBe("https://app.example.com");
+    }
 }

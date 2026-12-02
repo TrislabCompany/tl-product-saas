@@ -92,7 +92,7 @@ services:
       - api
 
   dashboard:
-    build: { context: clients/dashboard, dockerfile: Dockerfile, secrets: [packages] }
+    build: { context: ., dockerfile: clients/dashboard/Dockerfile, secrets: [packages] }
     environment:
       API_UPSTREAM: http://api:8080
       STORAGE_UPSTREAM: http://storage:9000

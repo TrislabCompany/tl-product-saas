@@ -1,7 +1,10 @@
+// The app's one way to the API: through its web app, the BFF, on this origin (D-46). The BFF holds the tokens in its
+// session and the browser only its httpOnly cookie, which the browser sends by itself; no script reads, stores or
+// sends a token. Every call carries X-CSRF, which a cross-site form can't set, so the BFF refuses a forged unsafe one.
+import { CSRF_HEADER } from "@trislabcompany/framework-ui";
 import { env } from "@/env";
 import i18n from "@/i18n";
-import { tokenStore } from "@/auth/token-store";
-import { decodeJwt } from "@/auth/jwt";
+import { sessionStore } from "@/auth/session-store";
 
 export type ApiError = {
   status: number;
@@ -14,7 +17,6 @@ export type ApiError = {
   // whenever the thrown exception carried one. `detail` is localized prose, so
   // branch on this, never on the text.
   code?: string;
-  // Dev-only extension surfaced on 401 by ConfigureJwtBearerOptions.
   reason?: string;
   // Allow any other ProblemDetails extensions through.
   [key: string]: unknown;
@@ -23,11 +25,14 @@ export type ApiError = {
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly problem?: ApiError;
+  /** Whether the session was an impersonation when the call failed (isImpersonationRevokedError). */
+  readonly wasImpersonating: boolean;
 
-  constructor(status: number, message: string, problem?: ApiError) {
+  constructor(status: number, message: string, problem?: ApiError, wasImpersonating = false) {
     super(message);
     this.status = status;
     this.problem = problem;
+    this.wasImpersonating = wasImpersonating;
   }
 }
 
@@ -50,29 +55,18 @@ export function isTenantDeactivatedError(error: unknown): boolean {
 }
 
 /**
- * True when an error is a 401 fired against an *impersonation* session — i.e.
- * the operator's grant was revoked (via /impersonation/revoke) or the
- * short-lived impersonation token expired. Both surface as a 401 from the
- * server's OnTokenValidated hook (ConfigureJwtBearerOptions).
- *
- * Detection is intentionally message-agnostic: in Production the 401 body is
- * opaque (the "Impersonation grant revoked or ended" reason is dev-only), so we
- * key off the durable shape instead — a 401 while the *currently installed*
- * access token carries the `act_sub` (impersonation) claim. Impersonation
- * sessions never hold a refresh token (token-store drops the refresh slot on
- * beginImpersonation), so such a 401 always propagates here rather than being
- * silently refreshed-and-retried by apiFetch. A global query/mutation error
- * hook (query-client.ts) uses this to route to the /impersonation-ended
- * terminal page instead of leaving a dead error banner under a half-loaded
- * dashboard — mirrors isTenantDeactivatedError.
+ * True when an error is a 401 of an *impersonation* session: the user took the approval back, or the impersonation
+ * ended. The body says nothing in Production, so the shape decides: a 401 while the session was an impersonation.
+ * A global query/mutation error hook (query-client.ts) routes it to the /impersonation-ended page instead of leaving a
+ * dead error banner under a half-loaded dashboard, as isTenantDeactivatedError does.
  */
 export function isImpersonationRevokedError(error: unknown): boolean {
   if (!(error instanceof ApiRequestError) || error.status !== 401) return false;
-  const claims = decodeJwt(tokenStore.getAccessToken());
-  return claims?.act_sub != null;
+  return error.wasImpersonating;
 }
 
 type RequestInitEx = RequestInit & {
+  /** An anonymous call (sign-in, password reset): its 401 is the answer, not the end of a session. */
   skipAuth?: boolean;
   /**
    * Per-request timeout in milliseconds. Browser fetch has no default timeout
@@ -116,56 +110,6 @@ function withTimeout(
   };
 }
 
-let refreshPromise: Promise<void> | null = null;
-
-/// Single-flight: the token rotates on the server, so two refreshes racing means the
-/// loser presents a refresh token the server has already spent. Every caller — the
-/// 401 retry, the boot probe, the language switch — awaits the same in-flight call.
-export function refreshAccessToken(): Promise<void> {
-  refreshPromise ??= runRefresh().finally(() => {
-    refreshPromise = null;
-  });
-  return refreshPromise;
-}
-
-async function runRefresh() {
-  const refreshToken = tokenStore.getRefreshToken();
-  const accessToken = tokenStore.getAccessToken();
-  if (!refreshToken || !accessToken) {
-    throw new ApiRequestError(401, "No refresh token");
-  }
-
-  // Server's RefreshTokenCommand requires both `token` (the existing, possibly expired
-  // access token, used to cross-check the subject) and `refreshToken`. Sending only one
-  // of them fails FluentValidation and surfaces as 500. No tenant header: the session
-  // that holds the refresh token names the tenant.
-  const response = await fetch(`${env.apiBase}/api/v1/identity/token/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token: accessToken, refreshToken }),
-    // A stalled refresh would otherwise hang forever and block every queued
-    // 401-retry awaiting the shared refreshPromise.
-    signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
-  });
-
-  if (!response.ok) {
-    // Deliberately no tokenStore.clear() here: a refresh can be fired speculatively
-    // (the language switch re-mints the JWT for the new `locale` claim), and a
-    // background failure must not end a session the user is actively using. Ending
-    // the session belongs to the callers that know the request needed auth — the 401
-    // retry below and the boot probe in AuthProvider.
-    throw new ApiRequestError(response.status, "Refresh failed");
-  }
-
-  // Server's RefreshTokenCommandResponse returns `{ token, refreshToken, refreshTokenExpiryTime }` —
-  // note the rotated access token is on `token`, not `accessToken`.
-  const tokens = (await response.json()) as {
-    token: string;
-    refreshToken: string;
-  };
-  tokenStore.setTokens(tokens.token, tokens.refreshToken);
-}
-
 async function parseError(response: Response): Promise<ApiError | undefined> {
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("json")) {
@@ -189,30 +133,8 @@ export async function apiFetch<T = unknown>(
     mergedHeaders.set("Content-Type", "application/json");
   }
 
-  if (!skipAuth) {
-    const accessToken = tokenStore.getAccessToken();
-    if (accessToken) {
-      mergedHeaders.set("Authorization", `Bearer ${accessToken}`);
-    } else {
-      // We're not anonymous (skipAuth=false) but the token is gone — likely a
-      // manual localStorage clear that AuthContext missed. Clear remaining
-      // session state and surface a clean 401 so the UI flips to /login
-      // instead of repeatedly firing tokenless requests.
-      tokenStore.clear();
-      throw new ApiRequestError(401, "Not signed in", {
-        status: 401,
-        title: "Unauthorized",
-        detail: "Your session is no longer available. Please sign in again.",
-      });
-    }
-  }
-
-  // The signed-in session's tenant. Users are global, so an anonymous call (sign-in,
-  // password reset) sends none unless its caller sets one.
-  const tenant = tokenStore.getTenant();
-  if (tenant && !mergedHeaders.has("tenant")) {
-    mergedHeaders.set("tenant", tenant);
-  }
+  // Unsafe calls need it (the BFF refuses them without), and a safe one is no worse for it.
+  mergedHeaders.set(CSRF_HEADER, "1");
 
   // Tell the backend which culture to localize responses in. The active UI
   // locale drives it; the backend resolution chain still falls through to its
@@ -221,35 +143,21 @@ export async function apiFetch<T = unknown>(
     mergedHeaders.set("Accept-Language", i18n.resolvedLanguage || "en-US");
   }
 
-  const url = path.startsWith("http") ? path : `${env.apiBase}${path}`;
-  const initialTimer = withTimeout({ ...rest, headers: mergedHeaders }, timeoutMs, signal);
+  const url = `${env.apiBase}${path}`;
+  const wasImpersonating = sessionStore.get()?.impersonating ?? false;
+  const timer = withTimeout({ ...rest, headers: mergedHeaders, credentials: "same-origin" }, timeoutMs, signal);
   let response: Response;
   try {
-    response = await fetch(url, initialTimer.init);
+    response = await fetch(url, timer.init);
   } finally {
-    initialTimer.cleanup();
+    timer.cleanup();
   }
 
-  if (response.status === 401 && !skipAuth && tokenStore.getRefreshToken()) {
-    try {
-      await refreshAccessToken();
-    } catch (e) {
-      // This request needed auth and the refresh could not provide it: the session is
-      // over, so drop it and let routing fall through to /login.
-      tokenStore.clear();
-      throw e instanceof ApiRequestError
-        ? e
-        : new ApiRequestError(401, "Session expired");
-    }
-
-    const retryHeaders = new Headers(mergedHeaders);
-    retryHeaders.set("Authorization", `Bearer ${tokenStore.getAccessToken() ?? ""}`);
-    const retryTimer = withTimeout({ ...rest, headers: retryHeaders }, timeoutMs, signal);
-    try {
-      response = await fetch(url, retryTimer.init);
-    } finally {
-      retryTimer.cleanup();
-    }
+  // The BFF refreshes the tokens itself: a 401 on a signed-in call means the session is over (signed out elsewhere,
+  // revoked, expired). Forget it, so routing falls through to /login. An impersonation's 401 goes to its own page
+  // first (isImpersonationRevokedError), whose "Back to sign in" signs out.
+  if (response.status === 401 && !skipAuth && !wasImpersonating) {
+    sessionStore.clear();
   }
 
   onResponse?.(response);
@@ -260,6 +168,7 @@ export async function apiFetch<T = unknown>(
       response.status,
       problem?.title ?? problem?.detail ?? response.statusText,
       problem,
+      wasImpersonating,
     );
   }
 

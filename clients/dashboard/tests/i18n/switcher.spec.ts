@@ -12,14 +12,7 @@ import { installShellMocks } from "../helpers/shell-mocks";
 //  (a) localize the UI in place (the "Language" section label becomes "Jezik"),
 //  (b) PUT the chosen locale to /identity/profile with the name preserved
 //      (a locale-only save must not wipe FirstName/LastName), and
-//  (c) trigger a token refresh so the new `locale` JWT claim is minted.
-
-/** Minimal decodable JWT for the refreshed session (auth-context decodes it). */
-function fakeJwt(payload: Record<string, unknown>): string {
-  const b64url = (obj: unknown) =>
-    btoa(JSON.stringify(obj)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-  return [b64url({ alg: "HS256", typ: "JWT" }), b64url(payload), "sig"].join(".");
-}
+//  (c) renew nothing else: the token carries no language (D-46), and the BFF holds it.
 
 test.beforeEach(async ({ page }) => {
   await seedAuthedSession(page, TEST_USER);
@@ -27,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("language switcher", () => {
-  test("switching to Slovenščina localizes the UI, persists the locale and refreshes the token", async ({
+  test("switching to Slovenščina localizes the UI and persists the locale", async ({
     page,
   }) => {
     // Accumulated rather than held in a `let`: TS narrows a nullable local that is
@@ -35,6 +28,9 @@ test.describe("language switcher", () => {
     // makes every property read an error.
     const putBodies: Array<{ locale?: string; firstName?: string; lastName?: string }> = [];
     let refreshCalled = false;
+    page.on("request", (r) => {
+      if (r.url().includes("/token/refresh")) refreshCalled = true;
+    });
 
     // GET returns the current (en-US) profile with a name so we can assert it is
     // preserved; PUT captures the body. Registered AFTER installShellMocks so
@@ -67,25 +63,6 @@ test.describe("language switcher", () => {
       await route.fallback();
     });
 
-    // The onSuccess token refresh — capture the call and return a fresh session
-    // carrying the new locale claim so the auth context stays valid.
-    await page.route("**/api/v1/identity/token/refresh", async (route) => {
-      refreshCalled = true;
-      const token = fakeJwt({
-        sub: "u-test-1",
-        email: TEST_USER.email,
-        name: "Alice Nguyen",
-        tenant: "acme",
-        locale: "sl-SI",
-        exp: Math.floor(Date.now() / 1000) + 3600,
-        iat: Math.floor(Date.now() / 1000),
-      });
-      await route.fulfill({
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, refreshToken: "fresh-refresh-token" }),
-      });
-    });
 
     await page.goto("/");
 
@@ -104,8 +81,9 @@ test.describe("language switcher", () => {
     // (a) the section label localized in place (menu kept open on select).
     await expect(page.getByText("Jezik", { exact: true })).toBeVisible();
 
-    // (c) the token refresh fired to re-mint the locale claim.
-    await expect.poll(() => refreshCalled).toBe(true);
+    // (c) nothing renews a token: the BFF holds it, and it carries no language.
+    await page.waitForLoadState("networkidle");
+    expect(refreshCalled).toBe(false);
   });
 
   // Regression (data-loss): the PUT body must be built from a fresh server read
@@ -152,22 +130,6 @@ test.describe("language switcher", () => {
       await route.fallback();
     });
 
-    await page.route("**/api/v1/identity/token/refresh", async (route) => {
-      const token = fakeJwt({
-        sub: "u-test-1",
-        email: TEST_USER.email,
-        name: "Alice Nguyen",
-        tenant: "acme",
-        locale: "sl-SI",
-        exp: Math.floor(Date.now() / 1000) + 3600,
-        iat: Math.floor(Date.now() / 1000),
-      });
-      await route.fulfill({
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, refreshToken: "fresh-refresh-token" }),
-      });
-    });
 
     await page.goto("/");
 
@@ -227,9 +189,6 @@ test.describe("language switcher", () => {
           }),
         });
       });
-      await page.route("**/api/v1/identity/token/refresh", (route) =>
-        route.fulfill({ status: 500, body: "" }),
-      );
 
       await page.goto("/");
       await page.getByRole("button", { name: /open profile menu/i }).click();
@@ -283,9 +242,6 @@ test.describe("language switcher", () => {
         }),
       });
     });
-    await page.route("**/api/v1/identity/token/refresh", (route) =>
-      route.fulfill({ status: 500, body: "" }),
-    );
 
     await page.goto("/");
     await page.getByRole("button", { name: /open profile menu/i }).click();
@@ -342,9 +298,6 @@ test.describe("language switcher", () => {
         }),
       });
     });
-    await page.route("**/api/v1/identity/token/refresh", (route) =>
-      route.fulfill({ status: 500, body: "" }),
-    );
 
     await page.goto("/settings/profile");
     await expect(page.locator("#first-name")).toHaveValue("Alice");
@@ -372,8 +325,7 @@ test.describe("language switcher", () => {
 // switch would write the operator's language onto the target's profile, and
 // hydrating from it would yank the operator into the target's language.
 test.describe("language switcher during impersonation", () => {
-  // Overrides the file-level authed session: the impersonation seed installs an
-  // act_sub token and drops the refresh slot.
+  // Overrides the file-level authed session: the impersonation seed's GET /identity/me names the operator.
   test.beforeEach(async ({ page }) => {
     await seedImpersonationSession(page, IMPERSONATED_USER, OPERATOR_ACTOR);
   });
@@ -435,65 +387,6 @@ test.describe("language switcher during impersonation", () => {
     await page.waitForLoadState("networkidle");
     expect(putSeen).toBe(false);
     expect(refreshCalled).toBe(false);
-  });
-});
-
-// Regression (session loss): the re-mint is speculative, so its failure must stay
-// invisible to the session. Before the fix, refreshAccessToken() cleared the token
-// store on any non-ok response, tokenStore.subscribe pushed setUser(null), and
-// ProtectedRoute redirected to /login — the user lost their session for choosing a
-// language.
-test.describe("language switcher when the token re-mint fails", () => {
-  test("keeps the session and the new language", async ({ page }) => {
-    await page.route("**/api/v1/identity/profile", async (route) => {
-      if (route.request().method() === "PUT") {
-        await route.fulfill({ status: 200 });
-        return;
-      }
-      if (route.request().method() === "GET") {
-        await route.fulfill({
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: "u-test-1",
-            firstName: "Alice",
-            lastName: "Nguyen",
-            phoneNumber: "",
-            email: TEST_USER.email,
-            isActive: true,
-            emailConfirmed: true,
-            locale: "en-US",
-          }),
-        });
-        return;
-      }
-      await route.fallback();
-    });
-
-    // The refresh token is dead (revoked, rotated by another tab, DB reseeded).
-    let refreshCalled = false;
-    await page.route("**/api/v1/identity/token/refresh", async (route) => {
-      refreshCalled = true;
-      await route.fulfill({
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: 401, title: "Unauthorized" }),
-      });
-    });
-
-    await page.goto("/");
-    await page.getByRole("button", { name: /open profile menu/i }).click();
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
-
-    await expect.poll(() => refreshCalled).toBe(true);
-    // The redirect this guards against is a client-side route change with no
-    // network of its own, so it cannot be awaited directly; networkidle gives the
-    // failed refresh and everything it triggers time to settle first.
-    await page.waitForLoadState("networkidle");
-
-    expect(new URL(page.url()).pathname).not.toBe("/login");
-    await expect(page.getByText("Jezik", { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => window.localStorage.getItem("tl.dashboard.accessToken"))).not.toBeNull();
   });
 });
 
