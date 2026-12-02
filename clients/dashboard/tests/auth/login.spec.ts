@@ -1,16 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
+import { mockBffSession } from "../helpers/auth-seed";
 
 // The dashboard login page (rebuilt to the dentalOS card layout): Trislab logo
 // lockup + ".NET 11 Starter Kit" caption, email/password card (users are
 // global: the server opens the account's tenant, or asks for a choice), and a
 // demoMode-gated "Step into any role" picker that signs in instantly.
 
+/** A sign-in through the BFF: it keeps the tokens in its session and answers the rest. */
 const TOKEN_RESPONSE = {
-  accessToken: "header.payload.sig",
-  refreshToken: "refresh",
-  accessTokenExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
-  refreshTokenExpiresAt: new Date(Date.now() + 7_200_000).toISOString(),
   tenant: "acme",
   tenantSelectionRequired: false,
 };
@@ -25,8 +23,9 @@ const CHOICE_RESPONSE = {
   ],
 };
 
-/** Force the runtime config so demoMode is deterministic per test. */
+/** Force the runtime config so demoMode is deterministic per test, and start signed out. */
 async function setConfig(page: import("@playwright/test").Page, demoMode: boolean) {
+  await mockBffSession(page, false);
   await page.route("**/config.json", (route) =>
     route.fulfill({
       status: 200,
@@ -91,17 +90,20 @@ test.describe("login — manual sign in", () => {
     const reqPromise = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/token/issue") && r.method() === "POST",
     );
+    const reread = page.waitForRequest((r) => r.url().endsWith("/api/v1/identity/me"));
     await page.getByRole("button", { name: /^sign in$/i }).click();
     const req = await reqPromise;
 
     expect(req.headers().tenant).toBeUndefined();
-    expect(req.headers()["x-trislab-app"]).toBe("dashboard");
+    // The BFF names the app and adds the CSRF check's header; the page sends no app and no token.
+    expect(req.headers()["x-trislab-app"]).toBeUndefined();
+    expect(req.headers()["x-csrf"]).toBe("1");
     expect(JSON.parse(req.postData() ?? "{}")).toMatchObject({
       email: "alice@acme.com",
       password: "Password123!",
     });
-    // The session keeps the tenant the server opened.
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("tl.dashboard.tenant"))).toBe("acme");
+    // The BFF keeps the session; the app asks who signed in.
+    await reread;
   });
 
   test("surfaces a server error without leaving the page", async ({ page }) => {
@@ -140,6 +142,7 @@ test.describe("login — an account in several tenants", () => {
     const reqPromise = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/token/select") && r.method() === "POST",
     );
+    const reread = page.waitForRequest((r) => r.url().endsWith("/api/v1/identity/me"));
     await page.getByRole("button", { name: /^continue$/i }).click();
     const req = await reqPromise;
 
@@ -148,7 +151,7 @@ test.describe("login — an account in several tenants", () => {
       tenant: "globex",
       setDefault: true,
     });
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("tl.dashboard.tenant"))).toBe("globex");
+    await reread;
   });
 
   test("back returns to the password form", async ({ page }) => {

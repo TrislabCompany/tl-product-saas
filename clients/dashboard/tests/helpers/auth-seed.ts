@@ -1,17 +1,12 @@
 import type { Page } from "@playwright/test";
 
 /**
- * Seed an authenticated session on the page BEFORE React boots, so
- * tests targeting protected routes don't bounce to /login.
+ * Seed an authenticated session before React boots, so tests targeting protected routes don't bounce to /login.
  *
- * We populate the same localStorage keys the runtime tokenStore writes
- * (see clients/dashboard/src/auth/token-store.ts). The token value is
- * a JWT-shaped string that decodes to the supplied user — useAuth's
- * decoder reads only sub/tenant/act_* (the ids, D-46); the name and e-mail come
- * from GET /identity/me (mockMe). Permissions are NOT read from the JWT: the app
- * fetches them from GET /api/v1/identity/permissions (installShellMocks
- * stubs that route to SHELL_PERMISSIONS; permission-gated specs re-mock it
- * with the grants they need — see tests/system/trash.spec.ts).
+ * The browser holds no token (D-46): the web app's BFF keeps the session, and the app asks `GET /bff/session` whether
+ * there is one, then who the user is (`GET /identity/me`, mockMe) and what they may do (`GET /identity/permissions`:
+ * installShellMocks stubs it with SHELL_PERMISSIONS; permission-gated specs re-mock it with the grants they need, see
+ * tests/system/trash.spec.ts).
  */
 export type SeededUser = {
   sub: string;
@@ -26,58 +21,25 @@ export type SeededUser = {
   permissions?: string[];
 };
 
-/** The localStorage slots the runtime tokenStore writes (token-store.ts). */
-export const ACCESS_KEY = "tl.dashboard.accessToken";
-export const REFRESH_KEY = "tl.dashboard.refreshToken";
-export const TENANT_KEY = "tl.dashboard.tenant";
-
-/**
- * Encode a minimal JWT (header.payload.signature) where every segment is
- * base64url-encoded UTF-8 JSON, like the server emits (so non-ASCII claims
- * such as "Comitê de Ética" exercise the real decode path). Signature is a
- * junk string — the dashboard never validates it (only the server does).
- */
-export function fakeJwt(payload: Record<string, unknown>): string {
-  const b64url = (obj: unknown) =>
-    btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj))))
-      .replace(/=+$/, "")
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_");
-  return [b64url({ alg: "HS256", typ: "JWT" }), b64url(payload), "sig"].join(".");
-}
-
-export async function seedAuthedSession(page: Page, user: SeededUser) {
-  // Only ids, like the server's token (D-46); the name comes from GET /identity/me.
-  const payload = {
-    sub: user.sub,
-    tenant: user.tenant,
-    sess: "s-test",
-    exp: Math.floor(Date.now() / 1000) + 3600,
-    iat: Math.floor(Date.now() / 1000),
-  };
-  const accessToken = fakeJwt(payload);
-  await mockMe(page, user);
-
-  await page.addInitScript(
-    ({ access, refresh, tenant, accessKey, refreshKey, tenantKey }) => {
-      localStorage.setItem(accessKey, access);
-      localStorage.setItem(refreshKey, refresh);
-      localStorage.setItem(tenantKey, tenant);
-    },
-    {
-      access: accessToken,
-      refresh: "fake-refresh-token",
-      tenant: user.tenant,
-      accessKey: ACCESS_KEY,
-      refreshKey: REFRESH_KEY,
-      tenantKey: TENANT_KEY,
-    },
+/** Answers `GET /bff/session`: a session, or none. */
+export async function mockBffSession(page: Page, isSignedIn: boolean) {
+  await page.route("**/bff/session", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ isSignedIn, tenantSelection: null, twoFactorRequired: false }),
+    }),
   );
 }
 
+export async function seedAuthedSession(page: Page, user: SeededUser) {
+  await mockBffSession(page, true);
+  await mockMe(page, user);
+}
+
 /**
- * The access token carries only ids (D-46); the app reads the name and e-mail from GET /identity/me. Answer it with
- * the seeded user (and, while impersonating, the operator), so every spec that seeds a session sees its name.
+ * Who the user is comes from GET /identity/me (D-46). Answer it with the seeded user (and, while impersonating, the
+ * operator), so every spec that seeds a session sees its name.
  */
 export async function mockMe(page: Page, user: SeededUser, actor?: { userId: string; tenant: string; name: string }) {
   await page.route("**/api/v1/identity/me", (route) =>
@@ -100,7 +62,7 @@ export async function mockMe(page: Page, user: SeededUser, actor?: { userId: str
   );
 }
 
-/** The original operator behind an impersonation session (the `act_*` claims). */
+/** The original operator behind an impersonation session (`impersonation` of GET /identity/me). */
 export type ImpersonationActor = {
   userId: string;
   tenant: string;
@@ -108,44 +70,16 @@ export type ImpersonationActor = {
 };
 
 /**
- * Seed an IMPERSONATION session into localStorage before React boots: an access
- * token carrying the `act_sub` actor claim, the target's tenant, and —
- * critically — NO refresh token (token-store drops the refresh slot on
- * beginImpersonation). The missing refresh token is what makes a 401 propagate
- * to the global error hook rather than triggering a silent refresh-and-retry.
+ * Seed an IMPERSONATION session: the BFF's session is the impersonated user's, and `GET /identity/me` names the
+ * operator behind it, which is what marks the session as an impersonation.
  */
 export async function seedImpersonationSession(
   page: Page,
   user: SeededUser,
   actor: ImpersonationActor,
 ) {
-  const accessToken = fakeJwt({
-    sub: user.sub,
-    tenant: user.tenant,
-    // Actor claims — the original operator's ids. Their presence is what marks this token as an impersonation
-    // session; the operator's name comes from GET /identity/me.
-    act_sub: actor.userId,
-    act_tenant: actor.tenant,
-    exp: Math.floor(Date.now() / 1000) + 3600,
-    iat: Math.floor(Date.now() / 1000),
-  });
+  await mockBffSession(page, true);
   await mockMe(page, user, actor);
-
-  await page.addInitScript(
-    ({ access, tenant, accessKey, refreshKey, tenantKey }) => {
-      localStorage.setItem(accessKey, access);
-      // Defensive: ensure no refresh token lingers from a prior session.
-      localStorage.removeItem(refreshKey);
-      localStorage.setItem(tenantKey, tenant);
-    },
-    {
-      access: accessToken,
-      tenant: user.tenant,
-      accessKey: ACCESS_KEY,
-      refreshKey: REFRESH_KEY,
-      tenantKey: TENANT_KEY,
-    },
-  );
 }
 
 /**

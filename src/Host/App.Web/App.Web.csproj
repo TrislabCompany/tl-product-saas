@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<!-- The web app of both front ends: it serves one React app's build (copied into wwwroot by that app's image) and is
+	     its backend-for-frontend, the framework's building block Bff (D-46 of tl-product-ideas, docs/architecture.md).
+	     The admin console's and the dashboard's images run it with their own Bff:App. -->
+
+	<PropertyGroup>
+		<RootNamespace>App.Web</RootNamespace>
+		<AssemblyName>App.Web</AssemblyName>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Trislab.Framework.Bff" />
+		<PackageReference Include="Trislab.Framework.Caching" />
+	</ItemGroup>
+
+	<!-- The settings go into the image but never into the build of a project that references this one: the tests' build
+	     holds the API's appsettings.json. `dotnet run` and the tests read these from the project folder, their content root. -->
+	<ItemGroup>
+		<Content Update="appsettings*.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Integration.Tests" />
+	</ItemGroup>
+
+</Project>

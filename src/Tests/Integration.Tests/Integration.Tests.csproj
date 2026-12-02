@@ -38,6 +38,8 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\Host\App.Api\App.Api.csproj" />
+        <!-- The front ends' web app, under its own alias: its Program and the API's are both in the global namespace. -->
+        <ProjectReference Include="..\..\Host\App.Web\App.Web.csproj" Aliases="web" />
     </ItemGroup>
 
 </Project>

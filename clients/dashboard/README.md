@@ -47,12 +47,12 @@ The dev server proxies `/api`, `/openapi`, and `/scalar` to `API_UPSTREAM` (defa
 
 ## Configuration
 
-The dev server proxies `/api` to `API_UPSTREAM` and `/storage` to `STORAGE_UPSTREAM`, as nginx does in the image.
+The dev server passes `/api`, `/bff`, `/storage` and `/config.json` to the dashboard's web app
+(`src/Host/App.Web`, `WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:5092`), as in the image.
 
-At runtime the app reads `/config.json`, loaded by `src/env.ts` before React mounts. In the image,
-`docker/docker-entrypoint.sh` writes it at container start from `docker/config.json.template`, with
-the `PLATFORM_*` and `PUBLIC_*` settings only; in dev, Vite serves `public/config.json`. Never give a
-secret a `PUBLIC_` name. The settings:
+At runtime the app reads `/config.json`, loaded by `src/env.ts` before React mounts. The web app answers it
+with the `PLATFORM_*` and `PUBLIC_*` settings only, and `PUBLIC_SSO_PROVIDERS`; without `WEB_UPSTREAM`
+(the Playwright tests), Vite serves `public/config.json`. Never give a secret a `PUBLIC_` name. The settings:
 
 | Setting | Purpose |
 |---|---|
@@ -60,15 +60,16 @@ secret a `PUBLIC_` name. The settings:
 | `PUBLIC_DEFAULT_LANGUAGE` | The UI language when the user has chosen none and the browser asks for none we have: `en-US` (when unset) or `sl-SI` |
 | `PUBLIC_DEMO_MODE` | `true` shows the demo sign-in; set it where `SEED_DEMO` is true |
 | `PUBLIC_INACTIVITY_IDLE_MS`, `PUBLIC_INACTIVITY_WARNING_MS` | Idle sign-out timing |
+| `PUBLIC_SSO_PROVIDERS` | Written by the web app: the single sign-on providers its BFF offers, comma-separated |
 
-To add one, add it to `docker/config.json.template` and `public/config.json`, and read it in `src/env.ts`.
+To add one, set it on the app, add it to `public/config.json`, and read it in `src/env.ts`.
 
 ## Architecture
 
 ```
 src/
 ├── api/                  # Typed API clients (billing, usage, subscription)
-├── auth/                 # JWT-backed auth (own localStorage prefix: tl.dashboard.*)
+├── auth/                 # Sign-in through the BFF; session-store.ts holds who is signed in, in memory
 ├── components/
 │   ├── layout/           # Sidebar, Topbar, AppShell
 │   ├── sse/              # SseStatusBadge, LiveFeed
@@ -92,7 +93,6 @@ EventSource can't send an `Authorization` header, so the flow is:
 This app uses **fetch streaming** (not the native `EventSource` API) so it can:
 
 - Mint a fresh single-use token on every (re)connect without relying on the browser's auto-reconnect, which would replay the already-consumed token and get 401'd.
-- Apply the tenant header to the stream request.
 - Use an explicit exponential backoff (1s → 30s).
 
 The `SseProvider` in `src/sse/sse-context.tsx` is mounted inside `AppShell`, so the stream is active only when authenticated. A bounded ring buffer (200 events) is exposed via `useSse()` and consumed by `LiveFeed` and `SseStatusBadge`.
@@ -105,11 +105,15 @@ The `SseProvider` in `src/sse/sse-context.tsx` is mounted inside `AppShell`, so 
 
 ## Authentication flow
 
-Identical to the admin app: JWT in `localStorage`, `Authorization: Bearer` + `tenant` headers, single-flight refresh on 401 via `POST /api/v1/identity/token/refresh`. Keys are namespaced `tl.dashboard.*` so both apps can run side-by-side without clobbering each other's session.
+No token in the browser (D-46). The web app's BFF keeps the tokens in its session and gives the browser an
+httpOnly cookie; it refreshes the tokens, and revokes the session at sign-out (`POST /bff/logout`). The app
+asks `GET /bff/session` at start, then `GET /identity/me` and `GET /identity/permissions`. `apiFetch` sends
+the cookie and `X-CSRF` on every call; a `401` ends the session. A single sign-on starts at
+`/bff/sso/{provider}/login` and comes back for the authenticator code or the tenant when the account needs one.
 
 ## Production build
 
-The `Dockerfile` builds the image the platform deploys: `npm run build` emits `dist/`, served by
-unprivileged nginx on port 8080 with `docker/nginx.conf`, which proxies `/api` to the API and
-`/storage` to the storage service on the page's own origin. See `docs/architecture.md` at the
-repository root.
+The `Dockerfile` builds the image the platform deploys, from the repository root: `npm run build` emits
+`dist/`, served by the web app (`src/Host/App.Web`, the chiseled ASP.NET runtime, non-root, port 8080) with
+nginx's security headers. Its BFF passes `/api` to the API with the session's token, and it passes `/storage`
+to the storage service on the page's own origin. See `docs/architecture.md` at the repository root.

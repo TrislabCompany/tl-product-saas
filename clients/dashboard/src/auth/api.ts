@@ -8,25 +8,20 @@ export type TenantMembership = {
 };
 
 /**
- * What `POST /token/issue`, `/token/select` and `/token/switch` answer. Users are global: either the tokens of the
- * tenant the server opened (`tenant`), or, for an account in several tenants with no default, the list to choose
- * from and a short-lived `selectionToken` to send with the choice.
+ * What `POST /token/issue`, `/token/select` and `/token/switch` answer through the BFF. Users are global: either the
+ * tenant the server opened (`tenant`; the BFF keeps the tokens in its session and leaves them out), or, for an account
+ * in several tenants with no default, the list to choose from and a short-lived `selectionToken` to send with the
+ * choice.
  */
 export type SignInResponse = {
-  accessToken?: string | null;
-  refreshToken?: string | null;
-  accessTokenExpiresAt?: string | null;
-  refreshTokenExpiresAt?: string | null;
   tenant?: string | null;
   tenantSelectionRequired: boolean;
   selectionToken?: string | null;
   tenants?: TenantMembership[] | null;
 };
 
-// X-Trislab-App tells the API this credential request comes from the tenant dashboard. The server uses it to keep
-// operator (root) accounts out: a root account signing in with X-Trislab-App=dashboard gets 403, not a token.
-const APP_HEADER = { "X-Trislab-App": "dashboard" } as const;
-
+// The BFF names the app to the API (X-Trislab-App: dashboard, from its Bff:App), never the browser: the API keeps
+// product admin (root) accounts out of the dashboard with it.
 export function issueToken(input: {
   email: string;
   password: string;
@@ -42,7 +37,7 @@ export function issueToken(input: {
       password: input.password,
       ...(input.twoFactorCode ? { twoFactorCode: input.twoFactorCode } : {}),
     }),
-    headers: { ...APP_HEADER, ...(input.tenant ? { tenant: input.tenant } : {}) },
+    headers: input.tenant ? { tenant: input.tenant } : {},
     skipAuth: true,
   });
 }
@@ -52,7 +47,6 @@ export function selectTenant(input: { selectionToken: string; tenant: string; se
   return apiFetch<SignInResponse>("/api/v1/identity/token/select", {
     method: "POST",
     body: JSON.stringify(input),
-    headers: { ...APP_HEADER },
     skipAuth: true,
   });
 }
@@ -62,7 +56,6 @@ export function switchTenant(input: { tenant: string; setDefault: boolean }) {
   return apiFetch<SignInResponse>("/api/v1/identity/token/switch", {
     method: "POST",
     body: JSON.stringify(input),
-    headers: { ...APP_HEADER },
   });
 }
 

@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { env } from "@/env";
-import { tokenStore } from "@/auth/token-store";
+import { sessionStore } from "@/auth/session-store";
 import { issueSseToken } from "@/sse/sse-api";
 import { SseEventsContext, SseStatusContext, type SseEvent, type SseEventsValue, type SseStatus, type SseStatusValue } from "@/sse/sse-context";
 
@@ -97,15 +97,11 @@ export function SseProvider({ children }: { children: ReactNode }) {
     let backoff = INITIAL_BACKOFF_MS;
 
     const connect = async () => {
-      // Token lifecycle: the SSE access token is short-lived and single-use — the server
-      // only checks it at /sse/stream handshake time, NOT on every event. Once the stream
-      // is open, its life depends on the transport (network / server), not the token.
-      // When the server or network eventually closes the stream, control returns to this
-      // loop and we call issueSseToken() again below, obtaining a fresh one. The user JWT
-      // used by issueSseToken() refreshes itself on 401 via api-client. So token refresh
-      // during long sessions is implicit in the reconnect path — no dedicated timer needed.
+      // The stream's token is short-lived and single-use: the server checks it only when the stream opens, and the
+      // BFF adds the session to the request that asks for it (issueSseToken) as to every /api call. When the server or
+      // the network closes the stream, the loop asks for a fresh one.
       while (!stoppedRef.current) {
-        if (!tokenStore.getAccessToken()) {
+        if (!sessionStore.isSignedIn()) {
           setStatus("idle");
           return;
         }
@@ -117,15 +113,12 @@ export function SseProvider({ children }: { children: ReactNode }) {
           const controller = new AbortController();
           abortRef.current = controller;
 
-          const tenant = tokenStore.getTenant() ?? env.defaultTenant;
           const url = `${env.apiBase}/api/v1/sse/stream?token=${encodeURIComponent(token)}`;
 
           const response = await fetch(url, {
             method: "GET",
-            headers: {
-              Accept: "text/event-stream",
-              ...(tenant ? { tenant } : {}),
-            },
+            headers: { Accept: "text/event-stream" },
+            credentials: "same-origin",
             signal: controller.signal,
           });
 

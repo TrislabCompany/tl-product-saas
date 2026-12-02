@@ -43,7 +43,6 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { getMyProfileWithETag, updateMyProfile } from "@/api/identity";
 import { getMyTenants } from "@/auth/api";
-import { refreshAccessToken } from "@/lib/api-client";
 import { formatNumber } from "@/lib/list-helpers";
 import i18n, { changeLanguage, SUPPORTED } from "@/i18n";
 import { useAuth } from "@/auth/use-auth";
@@ -275,19 +274,8 @@ export function Topbar() {
       // The save rotated the concurrency stamp, so the cached tag is spent. Refetch it, or the
       // settings form would seed from the old tag and its first save would 412 against this one.
       // The hydration guard above keeps the refetch from reverting the language.
+      // The token carries no language (D-46): the API reads the saved one, so nothing else to renew.
       void queryClient.invalidateQueries({ queryKey: ["identity", "me"] });
-      // Re-mint the JWT so the fresh `locale` claim is issued. The UI already
-      // switched client-side; without this, backend-generated strings lag
-      // behind until the next natural token refresh. Best-effort: the refresh no
-      // longer ends the session when it fails, so the switch survives and the
-      // failure is reported instead of swallowed.
-      void refreshAccessToken().catch((error: unknown) => {
-        console.warn(
-          "[i18n] locale saved, but re-minting the token failed — backend strings stay " +
-            "in the previous language until the next successful refresh.",
-          error,
-        );
-      });
     },
     // The UI switched on click, so a failed PUT leaves the app in a language the server
     // does not know about, which reverts on the next fresh mount. Say so rather than let

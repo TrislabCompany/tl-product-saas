@@ -941,6 +941,147 @@
         ]
       }
     },
+    "/api/v1/identity/sso-links": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "List the current user's linked sign-ins",
+        "description": "The single sign-on providers linked to the current user's account, whether a tenant of theirs requires each, and the providers the product offers.",
+        "operationId": "GetMySsoLinks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoLinksDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Link a single sign-on provider to the current user's account",
+        "description": "Only the front end's BFF calls this, after the OpenID Connect code flow it ran for the signed-in user; it refuses the route from a browser. The ID token must be valid, fresh and unused (401), its subject not linked to another account (409 Identity.SsoLinkedToAnotherAccount), and the provider must have verified the account's own e-mail address (403 Identity.SsoLinkEmailMismatch). Lifts the block a removal left.",
+        "operationId": "LinkSso",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkSsoCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/sso-links/{provider}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Remove a linked sign-in from the current user's account",
+        "description": "Every session the provider signed in ends, in every tenant, and a sign-in with it no longer links the account by its e-mail address until the user links it again while signed in. A provider that a tenant of the user requires stays (409 Identity.SsoLinkRequiredByTenant). 404 when it isn't linked.",
+        "operationId": "RemoveSsoLink",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/identity/users/{id}/roles": {
       "post": {
         "tags": [
@@ -12734,6 +12875,21 @@
           }
         }
       },
+      "LinkSsoCommand": {
+        "required": [
+          "provider",
+          "idToken"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "idToken": {
+            "type": "string"
+          }
+        }
+      },
       "MarkChannelReadBody": {
         "required": [
           "messageId"
@@ -14515,7 +14671,8 @@
           "AccountUnlocked",
           "InvitedByProductAdmin",
           "SignInLinked",
-          "SignInPolicyChanged"
+          "SignInPolicyChanged",
+          "SignInUnlinked"
         ]
       },
       "SelectTenantCommand": {
@@ -14811,6 +14968,42 @@
           }
         },
         "description": "The answer of `POST /api/v1/sse/token`: the short-lived token that opens `GET /api/v1/sse/stream?token=`."
+      },
+      "SsoLinkDto": {
+        "required": [
+          "provider",
+          "requiredByTenant"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "requiredByTenant": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SsoLinksDto": {
+        "required": [
+          "links",
+          "providers"
+        ],
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SsoLinkDto"
+            }
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "StartImpersonationCommand": {
         "required": [

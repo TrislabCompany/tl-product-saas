@@ -35,8 +35,14 @@ export function TenantChoiceStep({ email, tenants, onSubmit, onBack, submitting,
           {t("tenantChoice.title")}
         </h1>
         <p className="text-[13px] text-[var(--color-muted-foreground)]">
-          {t("tenantChoice.subtitle")}{" "}
-          <span className="font-medium text-[var(--color-foreground)]">{email}</span>.
+          {t("tenantChoice.subtitle")}
+          {email && (
+            <>
+              {" "}
+              <span className="font-medium text-[var(--color-foreground)]">{email}</span>
+            </>
+          )}
+          .
         </p>
       </div>
 

@@ -7,9 +7,9 @@ paths:
 
 Tenant-facing application. Read `frontend/shared.md` first; this file is only the divergences.
 
-- **Port** 5174 · dev proxy target `https://localhost:7030` (HTTPS, with `ws: true` for the SignalR hub) · localStorage prefix `tl.dashboard.*` · login header `X-Trislab-App: dashboard`.
-- **Env** (`src/env.ts`): `{ apiBase, defaultTenant, demoMode }`.
-- Dev-proxy is HTTPS on purpose: routing the bearer token through an HTTP→HTTPS 307 redirect stripped the `Authorization` header.
+- **Port** 5174 · dev proxy target: the dashboard's web app (`WEB_UPSTREAM`, else `http://localhost:5092`) for `/api` (with `ws: true` for the SignalR hub), `/bff`, `/storage` and, when `WEB_UPSTREAM` is set, `/config.json` · localStorage prefix `tl.dashboard.*` (no token in it).
+- **No token in the browser (D-46):** the web app's BFF keeps the session and names the app (`X-Trislab-App: dashboard`). `src/auth/session-store.ts` holds who is signed in, in memory; `AuthProvider` reads `GET /bff/session`, then `/identity/me` and `/identity/permissions`. Sign-out is `signOut()` from framework-ui (`POST /bff/logout`). SSO: `ssoLoginUrl(provider)` for each of `env.ssoProviders`, and `pendingSso` for the code or the tenant after it.
+- **Env** (`src/env.ts`): `{ apiBase, defaultTenant, demoMode, ssoProviders, … }`.
 
 ## No RHF/zod — hand-rolled forms
 
@@ -17,7 +17,7 @@ The dashboard does **not** depend on react-hook-form or zod. Use controlled inpu
 
 ## Permissions — fetched, not in the JWT
 
-The JWT carries **only role names**. `auth-context.tsx` fetches the effective permission list from `GET /api/v1/identity/permissions` (`getMyPermissions()` in `src/api/identity.ts`), caches it in `tokenStore` under `tl.dashboard.permissions`, and exposes a `permissionsHydrated` flag so gated UI doesn't flash while the fetch is in flight (re-fetched on login/impersonation swaps; `refreshPermissions()` for role changes). Nav items are gated via `perm`/`anyPerm` in `src/components/layout/nav-data.ts`, and every route behind a permission takes the same gate: `guarded(navGate("/path"), <Page />)` in `src/routes.tsx` wraps it in `RouteGuard` (`src/auth/route-guard.tsx`), which shows a quiet status while `!permissionsHydrated` and the 403 view (`ForbiddenView`) without the permission. A page opens exactly when its menu item shows; `navGate` throws for a path without a menu item. `ProtectedRoute` stays auth-only. Playwright: a spec that opens a gated page mocks `GET /identity/permissions` with its grants (`tests/layout/route-guards.spec.ts`).
+The permissions are never in a token. `AuthProvider` fetches the effective list from `GET /api/v1/identity/permissions` (`getMyPermissions()` in `src/api/identity.ts`) together with `/identity/me`, before it shows the user as signed in, so `permissionsHydrated` is always true for a signed-in user (re-fetched on every sign-in, tenant choice or switch; `refreshPermissions()` for role changes). Nav items are gated via `perm`/`anyPerm` in `src/components/layout/nav-data.ts`, and every route behind a permission takes the same gate: `guarded(navGate("/path"), <Page />)` in `src/routes.tsx` wraps it in `RouteGuard` (`src/auth/route-guard.tsx`), which shows a quiet status while `!permissionsHydrated` and the 403 view (`ForbiddenView`) without the permission. A page opens exactly when its menu item shows; `navGate` throws for a path without a menu item. `ProtectedRoute` stays auth-only. Playwright: a spec that opens a gated page mocks `GET /identity/permissions` with its grants (`tests/layout/route-guards.spec.ts`).
 
 A query that mounts outside its own nav-gated page (topbar badges, overview cards) must set `enabled: permissionsHydrated && user.permissions.includes(<the endpoint's RequirePermission>)` and hide or replace its UI without it; otherwise every poll is a 403 the API logs as an error. `refetch()` ignores `enabled`, so gate manual refetches too. Playwright: `installShellMocks` grants `SHELL_PERMISSIONS` (the Basic-role grants these queries need); specs testing the missing-permission path re-mock `/identity/permissions`.
 
@@ -30,9 +30,9 @@ A query that mounts outside its own nav-gated page (topbar badges, overview card
 
 ## Impersonation
 
-`token-store.ts` has `beginImpersonation` / `endImpersonationWithFreshTokens` / `restoreStashedActor` that stash the product admin's tokens under `tl.dashboard.impersonation.*`. `AuthProvider` exposes `beginImpersonation({ requestId })`/`stopImpersonation` and derives `ImpersonationInfo` from `act_sub` / `act_tenant` / `act_name` claims. Admin triggers the handoff one-way via its `dashboardUrl`.
+`AuthProvider` derives `ImpersonationInfo` from `impersonation` of `GET /identity/me` and exposes `stopImpersonation` (`POST /impersonation/end`, a token route of the BFF). **Starting is off for now** (`.claude/rules/security.md`): the API's answer to a start carries a token the BFF can't keep yet, so the user page's "Start read-only" is disabled with the reason, and the dashboard no longer reads a token from the admin console's handoff.
 
-Impersonation only reads and needs the user's approval (D-44): the framework refuses every write of an impersonation token except ending it (403 `Identity.ImpersonationReadOnly`), and the banner says so. A user's page requests access with a reason and, once the user approved, starts it (`pages/identity/user-detail.tsx`). `AccessRequestsNotice` (`components/layout/`, under the top bar) shows every request to impersonate the signed-in user (`GET /identity/impersonation/requests/mine`, `Impersonation.Respond`, a Basic grant): approve, deny, or take an approval back, which also ends the impersonation it started. It is hidden while impersonating.
+Impersonation only reads and needs the user's approval (D-44): the framework refuses every write of an impersonation token except ending it (403 `Identity.ImpersonationReadOnly`), and the banner says so. A user's page requests access with a reason (`pages/identity/user-detail.tsx`); starting it waits for the framework, as above. `AccessRequestsNotice` (`components/layout/`, under the top bar) shows every request to impersonate the signed-in user (`GET /identity/impersonation/requests/mine`, `Impersonation.Respond`, a Basic grant): approve, deny, or take an approval back, which also ends the impersonation it started. It is hidden while impersonating.
 
 ## Performance
 

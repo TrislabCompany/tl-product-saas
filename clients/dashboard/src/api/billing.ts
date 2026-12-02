@@ -2,7 +2,6 @@ import type { ParseKeys } from "i18next";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
 import { INVOICE_STATUS_KEYS, statusKey } from "@/lib/status-keys";
 import { env } from "@/env";
-import { tokenStore } from "@/auth/token-store";
 import type { components } from "./generated/schema";
 
 type Schemas = components["schemas"];
@@ -96,21 +95,11 @@ export function getMyStatus() {
 /**
  * Stream an invoice PDF and trigger a browser download named
  * `{invoiceNumber}.pdf`. apiFetch only returns parsed JSON, so we fetch
- * the blob directly here while replicating the same auth + tenant headers
- * apiFetch sets (Authorization bearer + lowercase `tenant`).
+ * the blob directly here; the BFF adds the session to it as to every /api call.
  */
 export async function downloadInvoicePdf(id: string, invoiceNumber: string): Promise<void> {
-  const accessToken = tokenStore.getAccessToken();
-  if (!accessToken) {
-    throw new ApiRequestError(401, "Not signed in");
-  }
-
-  const headers = new Headers({ Authorization: `Bearer ${accessToken}` });
-  const tenant = tokenStore.getTenant() ?? env.defaultTenant;
-  if (tenant) headers.set("tenant", tenant);
-
   const response = await fetch(`${env.apiBase}/api/v1/billing/invoices/${id}/pdf`, {
-    headers,
+    credentials: "same-origin",
   });
 
   if (!response.ok) {

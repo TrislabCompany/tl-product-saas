@@ -17,6 +17,8 @@ type RuntimeConfig = {
   inactivityWarningMs: number;
   /** Per-deployment default UI language (BCP 47); the i18n fallback when nothing is persisted/detected. */
   defaultLanguage: string;
+  /** The single sign-on providers the web app's BFF offers (PUBLIC_SSO_PROVIDERS, which it writes itself). */
+  ssoProviders: string[];
 };
 
 // Dashboard defaults: 20 minutes idle, then a 60-second warning.
@@ -49,6 +51,7 @@ export async function loadRuntimeConfig(): Promise<void> {
     inactivityIdleMs: positiveOr(cfg.PUBLIC_INACTIVITY_IDLE_MS, DEFAULT_INACTIVITY_IDLE_MS),
     inactivityWarningMs: positiveOr(cfg.PUBLIC_INACTIVITY_WARNING_MS, DEFAULT_INACTIVITY_WARNING_MS),
     defaultLanguage: text(cfg.PUBLIC_DEFAULT_LANGUAGE) ?? "en-US",
+    ssoProviders: (text(cfg.PUBLIC_SSO_PROVIDERS) ?? "").split(",").map((p) => p.trim()).filter(Boolean),
   };
 }
 
@@ -69,4 +72,5 @@ export const env = {
   get inactivityIdleMs(): number { return get().inactivityIdleMs; },
   get inactivityWarningMs(): number { return get().inactivityWarningMs; },
   get defaultLanguage(): string { return get().defaultLanguage; },
+  get ssoProviders(): string[] { return get().ssoProviders; },
 };

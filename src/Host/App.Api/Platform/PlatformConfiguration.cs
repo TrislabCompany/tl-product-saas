@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace App.Api.Platform;
@@ -13,13 +15,22 @@ namespace App.Api.Platform;
 /// building block falls back to what needs no service. Add a mapping here for
 /// each setting or secret the product adds. The migrator compiles this file too.
 /// </summary>
-internal static class PlatformConfiguration
+internal static partial class PlatformConfiguration
 {
     /// <summary>The environment name when PLATFORM_ENVIRONMENT is unset.</summary>
     public const string LocalEnvironment = "local";
 
     /// <summary>The bucket the stamp's storage service creates, when S3_BUCKET is unset.</summary>
     public const string DefaultBucket = "storage";
+
+    /// <summary>The front ends' app names in platform.yaml: the dashboard's origin is where e-mailed links go.</summary>
+    public const string DashboardApp = "dashboard";
+
+    /// <inheritdoc cref="DashboardApp"/>
+    public const string AdminApp = "admin";
+
+    /// <summary>Where AddPlatformSettings leaves what it ignored, for <see cref="LogWarnings"/> once logging runs.</summary>
+    internal const string WarningsKey = "Platform:SettingWarnings";
 
     /// <summary>
     /// Adds the options mapped from the platform's settings. Call it before
@@ -67,8 +78,79 @@ internal static class PlatformConfiguration
         Map(settings, configuration, "MAIL_FROM", "MailOptions:From");
         Map(settings, configuration, "TURNSTILE_SECRET_KEY", "TurnstileOptions:SecretKey");
 
+        if (Value(configuration, "PLATFORM_PUBLIC_URLS") is { } publicUrls)
+        {
+            AddFrontendOrigins(settings, configuration, publicUrls);
+        }
+
         configuration.AddInMemoryCollection(settings);
     }
+
+    /// <summary>
+    /// The front ends' origins from PLATFORM_PUBLIC_URLS, compact JSON the platform gives every app: the external app
+    /// name to its origins (<c>https://host</c>), the primary first, such as
+    /// <c>{"dashboard":["https://app.example.com"],"admin":["https://admin.example.com"]}</c>. The dashboard's first
+    /// origin becomes FrontendOptions:DefaultOrigin, where invitations and password resets link to; both apps' origins
+    /// become FrontendOptions:AllowedOrigins, the pages a self-service request may come from (.claude/rules/security.md).
+    /// A FrontendOptions value set otherwise wins. A value that isn't such JSON is ignored with a warning, never a crash:
+    /// the links then fail as before, and the rest of the app runs.
+    /// </summary>
+    private static void AddFrontendOrigins(Dictionary<string, string?> settings, IConfiguration configuration, string publicUrls)
+    {
+        Dictionary<string, string[]>? apps;
+        try
+        {
+            apps = JsonSerializer.Deserialize<Dictionary<string, string[]>>(publicUrls);
+        }
+        catch (JsonException)
+        {
+            apps = null;
+        }
+
+        if (apps is null)
+        {
+            settings[$"{WarningsKey}:0"] = "PLATFORM_PUBLIC_URLS isn't a JSON object of app names and origins, so it is ignored.";
+            return;
+        }
+
+        var dashboard = Origins(apps, DashboardApp);
+        if (string.IsNullOrWhiteSpace(configuration["FrontendOptions:DefaultOrigin"]) && dashboard.Count > 0)
+        {
+            settings["FrontendOptions:DefaultOrigin"] = dashboard[0];
+        }
+
+        if (!configuration.GetSection("FrontendOptions:AllowedOrigins").GetChildren().Any())
+        {
+            var allowed = dashboard.Concat(Origins(apps, AdminApp)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            for (var i = 0; i < allowed.Count; i++)
+            {
+                settings[string.Create(CultureInfo.InvariantCulture, $"FrontendOptions:AllowedOrigins:{i}")] = allowed[i];
+            }
+        }
+    }
+
+    /// <summary>An app's https origins, a host and a port only, as tl-product-webapp reads them; anything else is no origin.</summary>
+    private static List<string> Origins(Dictionary<string, string[]> apps, string app) =>
+        apps.TryGetValue(app, out var origins) && origins is not null
+            ? origins
+                .Where(o => TryParseUrl(o, ["https"], out var uri) && uri.AbsolutePath == "/"
+                    && uri.Query.Length == 0 && uri.UserInfo.Length == 0)
+                .Select(o => new Uri(o).GetLeftPart(UriPartial.Authority))
+                .ToList()
+            : [];
+
+    /// <summary>Logs what <see cref="AddPlatformSettings"/> ignored; call it once the host is built.</summary>
+    public static void LogWarnings(IConfiguration configuration, ILogger logger)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        foreach (var warning in configuration.GetSection(WarningsKey).GetChildren())
+        {
+            LogIgnoredSetting(logger, warning.Value);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A platform setting is ignored: {Warning}")]
+    private static partial void LogIgnoredSetting(ILogger logger, string? warning);
 
     /// <summary>
     /// Turns a URL such as postgresql://user:password@host:5432/db?sslmode=require,

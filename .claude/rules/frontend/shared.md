@@ -23,10 +23,10 @@ class-variance-authority (shadcn-style) · `@microsoft/signalr`. Path alias `@` 
   - never a response type: every endpoint declares its own, and a starter endpoint returns `TypedResults` with a named type, never an anonymous one (the framework checks its own in `OpenApiDocumentTests`).
 - The generated types make every property of a record required, as the API writes each one with `null` included (a class DTO with settable properties, such as `UserDto`, has only its `required` ones required; the API still writes them all), and type numbers as `number`, as the API writes them (the document also allows a string, which the API reads).
 - Keep `const BASE = "/api/v1/..."` and thin async functions calling `apiFetch` in each `src/api/{feature}.ts`.
-- Auth header `Authorization: Bearer <access>` from `tokenStore.getAccessToken()` (unless `skipAuth:true`).
-- Tenant header (lowercase `tenant`) = `tokenStore.getTenant() ?? env.defaultTenant`, unless overridden per request.
+- **Dashboard:** no token: the call goes to its web app's BFF on the same origin with the cookie and `X-CSRF: 1`; the BFF adds the session's token, and the token's tenant wins, so no `tenant` header is sent unless a call sets one. A `401` on a signed-in call ends the session (`session-store.ts`), except an impersonation's, which goes to `/impersonation-ended`.
+- **Admin console** (until it moves to its web app): `Authorization: Bearer <access>` from `tokenStore.getAccessToken()` (unless `skipAuth:true`), and the tenant header (lowercase `tenant`) = `tokenStore.getTenant() ?? env.defaultTenant`, unless overridden per request.
 - Errors: non-OK parses RFC 9457 `application/problem+json` and throws `ApiRequestError(status, message, problem)`. 204/empty → `undefined`.
-- **Single-flight refresh:** on 401 with a refresh token, `POST /api/v1/identity/token/refresh` with `{token, refreshToken}`; a module-level `refreshPromise` dedupes concurrent refreshes; rotated token returns on `token` (not `accessToken`); the original request retries once.
+- **Single-flight refresh (admin console only; the dashboard's BFF refreshes):** on 401 with a refresh token, `POST /api/v1/identity/token/refresh` with `{token, refreshToken}`; a module-level `refreshPromise` dedupes concurrent refreshes; rotated token returns on `token` (not `accessToken`); the original request retries once.
 - Search endpoints: build `URLSearchParams` with **PascalCase** keys (`PageNumber`, `PageSize`, …) to match the API.
 
 ## Env (`src/env.ts`) — runtime, not build-time
@@ -62,8 +62,8 @@ mutation.mutate({ text, clientId: crypto.randomUUID() });
 
 ## Auth (`src/auth/`)
 
-`token-store.ts` (localStorage + pub/sub), `jwt.ts` (`decodeJwt`), `AuthProvider`/`useAuth()`, `ProtectedRoute`.
-Login `POST /api/v1/identity/token/issue` with header `X-Trislab-App: "admin"|"dashboard"`. **localStorage keys are namespaced per app** (`tl.admin.*` / `tl.dashboard.*`) so both run side-by-side. Permission *source* differs per app — see the app files.
+Dashboard: `session-store.ts` (who is signed in, in memory + pub/sub), `AuthProvider`/`useAuth()`, `ProtectedRoute`; the BFF holds the session. Admin console: `token-store.ts` (localStorage + pub/sub), `jwt.ts` (`decodeJwt`), until it moves.
+Login `POST /api/v1/identity/token/issue`: the dashboard's BFF names the app; the admin console still sends `X-Trislab-App: "admin"`. **localStorage keys are namespaced per app** (`tl.admin.*` / `tl.dashboard.*`) so both run side-by-side. Permission *source* differs per app — see the app files.
 
 ## Design system (Tailwind v4, shadcn-style)
 
@@ -84,7 +84,7 @@ So "neutrals must be chroma 0" is a **dashboard** rule. Admin neutrals are inten
 
 ## Realtime (SignalR)
 
-`src/realtime/realtime-context.tsx`: one `HubConnection` to `/api/v1/realtime/hub`. `@microsoft/signalr` is **dynamically imported** (lazy ~37KB) only when an authed session opens the hub. Auth via `accessTokenFactory`; a `tokenEpoch` (bumped by `tokenStore.subscribe`) forces reconnect on login/refresh/impersonation. Consume with `useRealtimeEvent("EventName", handler, deps)` (handler kept in a ref). Pre-register new event names in the provider's event list.
+`src/realtime/realtime-context.tsx`: one `HubConnection` to `/api/v1/realtime/hub`. `@microsoft/signalr` is **dynamically imported** (lazy ~37KB) only when an authed session opens the hub. The dashboard's hub goes through its BFF with the cookie (no `accessTokenFactory`); the admin console's uses `accessTokenFactory`. A `tokenEpoch` (bumped by the store's `subscribe`) forces a reconnect on every change of the session. Consume with `useRealtimeEvent("EventName", handler, deps)` (handler kept in a ref). Pre-register new event names in the provider's event list.
 
 ## Translations (i18next)
 
@@ -103,7 +103,7 @@ Every string a user reads goes through `t()`; English and Slovenian ship today. 
 - `playwright.config.ts`: `testDir: ./tests`, chromium, auto-boots `npm run dev`, no real backend.
 - **Cold start:** `globalSetup` (`tests/helpers/global-setup.ts`) loads `/login` once before any test, and `vite.config.ts` `optimizeDeps.entries` scans every `src/**/*.{ts,tsx}` up front. Vite bundles the dependencies once, not mid-test when a lazy route first asks for one. Keep both apps' copies the same.
 - Tests in `tests/{area}/{name}.spec.ts`; helpers in `tests/helpers/`.
-- **JWT seeding:** `seedAuthedSession(page, TEST_USER)` builds a fake JWT and `addInitScript`-writes `tl.{app}.*` to localStorage before React boots (server isn't called, so signature is junk).
+- **Session seeding:** dashboard: `seedAuthedSession(page, TEST_USER)` mocks `GET /bff/session` as signed in and `GET /identity/me` with the user (`mockBffSession(page, false)` for a signed-out start). Admin console: it builds a fake JWT and `addInitScript`-writes `tl.admin.*` to localStorage before React boots (server isn't called, so signature is junk).
 - **Route mocking:** `mockJsonResponse(page, urlGlob, body)` / `mockProblemDetails(...)`. `installShellMocks(page)` stubs every call `AppShell` fires and **aborts** SSE/SignalR. Playwright matches most-recently-registered first → broad shell mocks in `beforeEach`, page-specific mocks after (they win). `installShellMocks` first installs `mockUnmatchedApi`, a route on the browser context that answers any `/api/` call no test mocked with a 404 problem ("No test mock for METHOD path"). A page route always wins over it. A spec without the shell mocks (sign-in, password reset) can call `mockUnmatchedApi(page)` itself; the auth specs don't yet, so their unmocked calls reach the Vite proxy.
 - **Shortcuts attached in an effect** (the command palette's Ctrl+K) may miss the first press: press inside `expect(...).toPass()` (`openPalette` in `clients/dashboard/tests/i18n/command-palette.spec.ts`).
 - `beforeEach`: `seedAuthedSession(page, TEST_USER)` → `installShellMocks(page)`.

@@ -12,6 +12,7 @@
   "actions.impersonateDisabledTitle": "Identitete neaktivnega uporabnika ni mogoče prevzeti",
   "actions.impersonatePending": "Čaka na odobritev",
   "actions.impersonateStart": "Začni samo branje",
+  "actions.impersonateUnavailableTitle": "Začetek predstavljanja še ni na voljo: vrne se, ko ga bo spletna aplikacija hranila v svoji seji",
   "actions.sending": "Pošiljanje …",
   "actions.resendConfirmation": "Ponovno pošlji potrditev",
   "actions.deactivate": "Deaktiviraj",

@@ -189,21 +189,19 @@ test.describe("a user's page", () => {
     await expect(page.getByRole("button", { name: "Waiting for approval" })).toBeDisabled();
   });
 
-  test("an approved request starts with its id", async ({ page }) => {
-    const starts: Record<string, unknown>[] = [];
+  // The API answers a start with a token the BFF can't keep in its session yet, so the page would hold it: starting
+  // waits for the framework (D-46, no token in the browser).
+  test("an approved request can't be started yet, and says why", async ({ page }) => {
+    let started = false;
     await page.route("**/api/v1/identity/impersonation/start", async (route) => {
-      starts.push(JSON.parse(route.request().postData() ?? "{}"));
-      await route.fulfill({
-        status: 403,
-        contentType: "application/problem+json",
-        body: JSON.stringify({ title: "Forbidden", status: 403, detail: "The user denied this request." }),
-      });
+      started = true;
+      await route.fulfill({ status: 500 });
     });
     await openBob(page, [request({ id: "req-bob", targetUserId: BOB.id, status: "Approved" })]);
 
-    await page.getByRole("button", { name: "Start read-only" }).click();
-
-    await expect.poll(() => starts).toEqual([{ requestId: "req-bob", durationMinutes: null }]);
-    await expect(page.getByText("The user denied this request.")).toBeVisible();
+    const start = page.getByRole("button", { name: "Start read-only" });
+    await expect(start).toBeDisabled();
+    await expect(start).toHaveAttribute("title", /not available yet/i);
+    expect(started).toBe(false);
   });
 });

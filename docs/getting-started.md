@@ -46,9 +46,10 @@ The AppHost (`src/Host/App.AppHost/AppHost.cs`) starts the same backing services
 | `app-db-migrator` | Applies the migrations, the seed data and the demo data, then exits. The API starts only once it has finished | None |
 | `app-api` | The API | <https://localhost:7030>, with the API reference at `/scalar` |
 | `app-admin` | The product admin console, with the Vite dev server | <http://localhost:5173> |
-| `app-dashboard` | The tenant app, with the Vite dev server | <http://localhost:5174> |
+| `app-dashboard-web` | The dashboard's web app, its BFF: the session, `/api`, `/storage` and `/config.json` | <http://localhost:5092> |
+| `app-dashboard` | The tenant app, with the Vite dev server, which passes `/api`, `/bff`, `/storage` and `/config.json` to the web app | <http://localhost:5174> |
 
-The AppHost sets the platform's setting names (`DATABASE_URL`, `REDIS_URL`, `S3_*`, …) with local values, as a stamp does, so the API reads its configuration the one way it does everywhere ([configuration.md](configuration.md)). The Vite dev servers pass `/api` to the API and `/storage` to the storage, as nginx does in the images.
+The AppHost sets the platform's setting names (`DATABASE_URL`, `REDIS_URL`, `S3_*`, …) with local values, as a stamp does, so the API reads its configuration the one way it does everywhere ([configuration.md](configuration.md)). The dashboard's dev server passes its calls to its web app, as in the image, so the browser holds only the BFF's cookie here too; the admin console's passes `/api` to the API and `/storage` to the storage, as nginx does in its image. The API's reference is at <https://localhost:7030/scalar>.
 
 ## 4. Run everything with Docker Compose
 
@@ -68,7 +69,7 @@ The services are named like the apps in `platform.yaml` and the stamp's containe
 | `migrator` | Creates the bucket `storage`, applies the migrations, the seed data and the demo data, then exits. `api` starts only once it has finished | None |
 | `api` | The API, at `http://api:8080` inside Compose | None: reach it through a front end's `/api` |
 | `admin` | nginx with the product admin console, proxying `/api` to `api` and `/storage` to `storage` | <http://localhost:8091> (`ADMIN_PORT`) |
-| `dashboard` | nginx with the tenant app, the same proxies | <http://localhost:8090> (`WEB_PORT`) |
+| `dashboard` | The web app with the tenant app: its BFF passes `/api` to `api`, and it passes `/storage` to `storage` | <http://localhost:8090> (`WEB_PORT`) |
 | `aspire-dashboard` | Logs, traces and metrics, with the profile `aspire` | `18889` (`ASPIRE_PORT`) |
 
 To run several products side by side, or on a Postgres that already runs, each product has its own ports, database and compose project: [local-ports.md](local-ports.md).
