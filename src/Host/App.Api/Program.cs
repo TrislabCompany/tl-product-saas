@@ -171,8 +171,4 @@ app.MapGet("/api/health/info", (IConfiguration config) => TypedResults.Ok(new Ap
    .WithTags("Health")
    .AllowAnonymous();
 
-app.MapGet("/", () => TypedResults.Ok(new Greeting("hello world!")))
-   .WithTags("PlayGround")
-   .AllowAnonymous();
-
 await app.RunAsync();

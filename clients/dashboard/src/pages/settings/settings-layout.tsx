@@ -14,7 +14,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { EntityPageHeader } from "@/components/list";
 import { useAuth } from "@/auth/use-auth";
-import { BRANDING_GATE } from "@/components/layout/nav-data";
+import { API_KEYS_GATE, BRANDING_GATE } from "@/components/layout/nav-data";
 import { cn } from "@/lib/cn";
 
 type Tab = {
@@ -40,7 +40,7 @@ const TABS: Tab[] = [
   // endpoints enforce server-side.
   { to: "/settings/branding", labelKey: "tab.branding.label", hintKey: "tab.branding.hint", icon: Brush, perm: BRANDING_GATE.perm },
   { to: "/settings/notifications", labelKey: "tab.notifications.label", hintKey: "tab.notifications.hint", icon: Bell },
-  { to: "/settings/api-keys", labelKey: "tab.apiKeys.label", hintKey: "tab.apiKeys.hint", icon: KeyRound },
+  { to: "/settings/api-keys", labelKey: "tab.apiKeys.label", hintKey: "tab.apiKeys.hint", icon: KeyRound, perm: API_KEYS_GATE.perm },
 ];
 
 const pad2 = (n: number) => n.toString().padStart(2, "0");

@@ -32,15 +32,16 @@ public sealed class HealthCheckTests
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
+    // The API answers nothing anonymous at its root (D-46): the fallback policy asks for a sign-in, as on every route
+    // that doesn't allow anonymous callers, so a stranger learns nothing there; the platform probes /healthz and /readyz.
     [Fact]
-    public async Task RootEndpoint_Should_ReturnHelloWorld_When_AppIsRunning()
+    public async Task RootEndpoint_Should_Answer_Nothing_To_An_Anonymous_Caller()
     {
         using var client = _factory.CreateClient();
 
         var response = await client.GetAsync("/");
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var content = await response.Content.ReadAsStringAsync();
-        content.ShouldContain("hello world");
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await response.Content.ReadAsStringAsync()).ShouldNotContain("hello", Case.Insensitive);
     }
 }

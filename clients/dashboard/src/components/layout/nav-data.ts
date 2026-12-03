@@ -144,6 +144,9 @@ function isNavItemVisible(item: NavSpec, permissions: readonly string[]): boolea
 /** The Branding tab of Settings: the permission the tenant /theme endpoints enforce. */
 export const BRANDING_GATE: RouteGate = { perm: "Permissions.Tenants.UpdateTheme" };
 
+/** The API keys settings tab: the tenant's service accounts, which their own endpoints gate the same way. */
+export const API_KEYS_GATE: RouteGate = { perm: "Permissions.ServiceAccounts.View" };
+
 /**
  * The gate of the page at `to`: its menu item's. routes.tsx wraps each page in
  * RouteGuard with it, so a page opens exactly when its menu item shows.

@@ -10253,30 +10253,6 @@
         ]
       }
     },
-    "/": {
-      "get": {
-        "tags": [
-          "PlayGround"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Greeting"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ]
-      }
-    },
     "/api/health/live": {
       "get": {
         "tags": [
@@ -12150,17 +12126,6 @@
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "Greeting": {
-        "required": [
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
           }
         }
       },
@@ -16651,9 +16616,6 @@
     },
     {
       "name": "Notifications"
-    },
-    {
-      "name": "PlayGround"
     },
     {
       "name": "SSE"
