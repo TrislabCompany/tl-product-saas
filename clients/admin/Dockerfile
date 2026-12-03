@@ -1,34 +1,31 @@
-# The admin image. Stage 1 builds dist/ with npm. Stage 2 is unprivileged nginx
-# serving dist/ on port 8080 as a non-root user, and proxying /api to the api
-# app and /storage to the stamp's storage service. Both base images are pinned
-# by digest; Renovate bumps them from roadmap phase 12 on. The build context
-# is clients/admin (platform.yaml).
+# The admin image: the admin console's build, served by the web app (src/Host/App.Web), which is also its
+# backend-for-frontend (BFF, D-46). Stage 1 builds dist/ with npm. Stage 2 publishes the web app with the .NET SDK.
+# Stage 3 is the chiseled ASP.NET runtime: no shell, no package manager, a non-root user, on port 8080, with the build
+# in wwwroot, Bff__App=admin and its own prefix in the cache. The base images are pinned by digest; Renovate bumps them from roadmap phase 12
+# on. The build context is the repository root (platform.yaml). The framework's npm and NuGet packages come from
+# GitHub Packages, which asks for a token: the build gets it as the BuildKit secret `packages`
+# (docker build --secret id=packages,env=PACKAGES_TOKEN), and no layer keeps it.
 
-FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS front-end
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
-# @trislabcompany/framework-ui comes from GitHub Packages (.npmrc). The token is a BuildKit secret, never part of a layer.
+COPY clients/admin/package.json clients/admin/package-lock.json clients/admin/.npmrc ./
 RUN --mount=type=secret,id=packages PACKAGES_TOKEN="$(cat /run/secrets/packages)" npm ci
-COPY . .
+COPY clients/admin/ ./
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
-# Removes what the app never uses, so the image has less to scan and patch:
-# curl, and the dynamic modules nginx doesn't load here. Then creates the
-# folders docker-entrypoint.sh writes /config.json and the upstreams into,
-# owned by the nginx user.
-# Upgrades musl and zlib to the Alpine fixes of CVE-2026-107891 and
-# CVE-2026-85091, OpenSSL (libcrypto3, libssl3) to 3.5.9-r2, the fix of
-# CVE-2026-124709, and BusyBox (busybox, busybox-binsh, ssl_client) to
-# 1.37.0-r32, the fix of CVE-2026-140044, until the base image is rebuilt
-# with them; drop this line
-# once Trivy passes without it.
-USER root
-RUN apk upgrade --no-cache musl musl-utils zlib libcrypto3 libssl3 busybox busybox-binsh ssl_client
-RUN apk del --no-network curl nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt     && install -d -o nginx -g nginx /usr/share/nginx/config /etc/nginx/upstream
-USER nginx
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY docker/config.json.template /etc/nginx/config.json.template
-COPY --chmod=755 docker/docker-entrypoint.sh /docker-entrypoint.d/40-config.sh
-COPY --from=build /app/dist /usr/share/nginx/html
+FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:2794448a07118a6eaf00f29ab5d2bf44928517ce5ff86505a63a69230374f599 AS build
+WORKDIR /repo
+COPY global.json nuget.config ./
+COPY src/ src/
+RUN --mount=type=secret,id=packages PACKAGES_TOKEN="$(cat /run/secrets/packages)" dotnet restore src/Host/App.Web/App.Web.csproj
+RUN dotnet publish src/Host/App.Web/App.Web.csproj --configuration Release --no-restore --output /app
+
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled@sha256:045ba65412b8edcc2f70a779163bf4353d450f72535a0dddf6188d6d945bfaef
+WORKDIR /app
+COPY --from=build /app .
+COPY --from=front-end /app/dist wwwroot/
+ENV Bff__App=admin \
+    CachingOptions__KeyPrefix=admin
+USER $APP_UID
 EXPOSE 8080
+ENTRYPOINT ["dotnet", "App.Web.dll"]

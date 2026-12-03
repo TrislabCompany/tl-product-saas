@@ -3,7 +3,6 @@ import { apiFetch, ApiRequestError } from "@/lib/api-client";
 import type { PagedResponse } from "@/lib/api-types";
 import { INVOICE_STATUS_KEYS, statusKey } from "@/lib/status-keys";
 import { env } from "@/env";
-import { tokenStore } from "@/auth/token-store";
 import type { components } from "./generated/schema";
 
 type Schemas = components["schemas"];
@@ -152,25 +151,13 @@ export function getInvoice(invoiceId: string): Promise<InvoiceDto> {
 /**
  * Fetch the invoice PDF as a blob and trigger a browser download named
  * `{invoiceNumber}.pdf`. The endpoint streams `application/pdf`, so it can't
- * go through `apiFetch` (which only parses JSON). We replicate apiFetch's
- * auth + tenant headers by hand so cross-tenant viewing works identically to
- * how the detail page loads the invoice via `getInvoice`.
+ * go through `apiFetch` (which only parses JSON). The BFF adds the session
+ * to it as to every /api call, as for `getInvoice`.
  */
 export async function downloadInvoicePdf(invoiceId: string, invoiceNumber: string): Promise<void> {
-  const headers = new Headers({ Accept: "application/pdf" });
-
-  const accessToken = tokenStore.getAccessToken();
-  if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
-  }
-  const tenant = tokenStore.getTenant() ?? env.defaultTenant;
-  if (tenant) {
-    headers.set("tenant", tenant);
-  }
-
   const response = await fetch(
     `${env.apiBase}/api/v1/billing/invoices/${encodeURIComponent(invoiceId)}/pdf`,
-    { headers },
+    { headers: { Accept: "application/pdf" }, credentials: "same-origin" },
   );
 
   if (!response.ok) {

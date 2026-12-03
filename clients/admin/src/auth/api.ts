@@ -1,15 +1,12 @@
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 
 /**
- * What `POST /token/issue` answers. Users are global: the tokens of the tenant the server opened (an operator
- * always opens root), or, for an account in several tenants with no default, a tenant choice. The admin app is
- * the operator console, so a choice means a tenant account, which it turns away.
+ * What `POST /token/issue` answers through the BFF. Users are global: the tenant the server opened (a product admin
+ * always opens root; the BFF keeps the tokens in its session and leaves them out), or, for an account in several
+ * tenants with no default, a tenant choice. The admin app is the product admins' console, so a choice means a
+ * tenant account, which it turns away.
  */
 export type SignInResponse = {
-  accessToken?: string | null;
-  refreshToken?: string | null;
-  accessTokenExpiresAt?: string | null;
-  refreshTokenExpiresAt?: string | null;
   tenant?: string | null;
   tenantSelectionRequired: boolean;
 };
@@ -27,10 +24,8 @@ export function issueToken(input: {
       password: input.password,
       ...(input.twoFactorCode ? { twoFactorCode: input.twoFactorCode } : {}),
     }),
-    // X-Trislab-App marks this client as the platform-admin app. Used by the
-    // API to enforce the SuperAdmin / dashboard boundary. No tenant header: an
-    // operator always signs in to root.
-    headers: { "X-Trislab-App": "admin" },
+    // The BFF names the app (X-Trislab-App: admin, from its Bff:App), never the page: the API keeps tenants'
+    // accounts out of the console with it. No tenant header: a product admin always signs in to root.
     skipAuth: true,
   });
 }

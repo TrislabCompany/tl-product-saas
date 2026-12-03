@@ -5,9 +5,11 @@ import path from "node:path";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  // The same upstreams nginx proxies to in the image (docker/docker-entrypoint.sh).
-  const apiUpstream = env.API_UPSTREAM ?? "http://localhost:5030";
-  const storageUpstream = env.STORAGE_UPSTREAM ?? "http://localhost:9000";
+  // The console's web app (src/Host/App.Web, port 5091): its BFF keeps the session and forwards /api and /storage,
+  // and it writes /config.json. The AppHost sets WEB_UPSTREAM. Without it (the Playwright tests, which mock every call)
+  // the dev server serves public/config.json itself.
+  const webUpstream = env.WEB_UPSTREAM;
+  const web = webUpstream ?? "http://localhost:5091";
 
   return {
     plugins: [react(), tailwindcss()],
@@ -44,11 +46,12 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
-        "/api": { target: apiUpstream, changeOrigin: true, secure: false, ws: true },
-        "/openapi": { target: apiUpstream, changeOrigin: true, secure: false },
-        "/scalar": { target: apiUpstream, changeOrigin: true, secure: false },
-        // Host unchanged: it is part of the presigned URL's signature.
-        "/storage": { target: storageUpstream, changeOrigin: false },
+        // ws: true forwards the WebSocket upgrade of SignalR's hub. The Host stays the browser's: the BFF's cookie and
+        // a presigned /storage address are both for it.
+        "/api": { target: web, changeOrigin: false, ws: true },
+        "/bff": { target: web, changeOrigin: false },
+        "/storage": { target: web, changeOrigin: false },
+        ...(webUpstream ? { "/config.json": { target: web, changeOrigin: false } } : {}),
       },
     },
   };

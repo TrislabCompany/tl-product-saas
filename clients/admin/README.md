@@ -47,21 +47,22 @@ The dev server proxies `/api`, `/openapi`, and `/scalar` to `API_UPSTREAM` (defa
 
 ## Configuration
 
-The dev server proxies `/api` to `API_UPSTREAM` and `/storage` to `STORAGE_UPSTREAM`, as nginx does in the image.
+The dev server passes `/api`, `/bff`, `/storage` and `/config.json` to the console's web app
+(`src/Host/App.Web`, `WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:5091`), as in the image.
 
-At runtime the app reads `/config.json`, loaded by `src/env.ts` before React mounts. In the image,
-`docker/docker-entrypoint.sh` writes it at container start from `docker/config.json.template`, with
-the `PLATFORM_*` and `PUBLIC_*` settings only; in dev, Vite serves `public/config.json`. Never give a
-secret a `PUBLIC_` name. The settings:
+At runtime the app reads `/config.json`, loaded by `src/env.ts` before React mounts. The web app answers it
+with the `PLATFORM_*` and `PUBLIC_*` settings only, and `PUBLIC_SSO_PROVIDERS`; without `WEB_UPSTREAM`
+(the Playwright tests), Vite serves `public/config.json`. Never give a secret a `PUBLIC_` name. The settings:
 
 | Setting | Purpose |
 |---|---|
 | `PUBLIC_DEFAULT_TENANT` | Default tenant for unauthenticated calls (`root` when unset) |
 | `PUBLIC_DEFAULT_LANGUAGE` | The UI language when the user has chosen none and the browser asks for none we have: `en-US` (when unset) or `sl-SI` |
-| `PUBLIC_DASHBOARD_URL` | The dashboard's origin, for the impersonation hand-off |
+| `PUBLIC_DASHBOARD_URL` | The dashboard's origin, for the impersonation hand-off once it comes back through the BFF |
 | `PUBLIC_INACTIVITY_IDLE_MS`, `PUBLIC_INACTIVITY_WARNING_MS` | Idle sign-out timing |
+| `PUBLIC_SSO_PROVIDERS` | Written by the web app: the single sign-on providers its BFF offers, comma-separated |
 
-To add one, add it to `docker/config.json.template` and `public/config.json`, and read it in `src/env.ts`.
+To add one, set it on the app, add it to `public/config.json`, and read it in `src/env.ts`.
 
 ## Structure
 
@@ -105,7 +106,8 @@ src/
 
 ## Production build
 
-The `Dockerfile` builds the image the platform deploys: `npm run build` emits `dist/`, served by
-unprivileged nginx on port 8080 with `docker/nginx.conf`, which proxies `/api` to the API and
-`/storage` to the storage service on the page's own origin. See `docs/architecture.md` at the
-repository root.
+The `Dockerfile` builds the image the platform deploys, from the repository root: `npm run build` emits
+`dist/`, served by the web app (`src/Host/App.Web` with `Bff__App=admin`, the chiseled ASP.NET runtime,
+non-root, port 8080) with nginx's security headers. Its BFF keeps the session (no token in the browser),
+passes `/api` to the API with the session's token, and it passes `/storage` to the storage service on the
+page's own origin. See `docs/architecture.md` at the repository root.

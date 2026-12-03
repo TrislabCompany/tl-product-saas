@@ -1,25 +1,27 @@
 import { expect, test } from "@playwright/test";
 import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
-import { fakeJwt } from "../helpers/auth-seed";
+import { mockBffSession, mockMe, TEST_USER } from "../helpers/auth-seed";
 
 // LoginPage is the PUBLIC root-operator sign-in. We deliberately do NOT seed
 // an authed session here — a seeded session makes <LoginPage> redirect away
 // (Navigate to "/") and the form never renders.
 //
-// The login form posts to /api/v1/identity/token/issue with `X-Trislab-App: admin`
-// and a body of { email, password }. Users are global and an operator always
-// opens root, so there is no tenant field or header. See src/auth/api.ts.
+// The login form posts to /api/v1/identity/token/issue through the console's BFF,
+// with `X-CSRF` and a body of { email, password }; the BFF names the app
+// (`X-Trislab-App: admin`) and keeps the tokens. Users are global and a product
+// admin always opens root, so there is no tenant field or header. See src/auth/api.ts.
 
+/** A sign-in through the BFF: it keeps the tokens in its session and answers the rest. */
 const TOKEN_RESPONSE = {
-  accessToken: "fake.access.token",
-  refreshToken: "fake-refresh-token",
-  accessTokenExpiresAt: "2099-01-01T00:00:00Z",
-  refreshTokenExpiresAt: "2099-01-08T00:00:00Z",
   tenant: "root",
   tenantSelectionRequired: false,
 };
 
 test.describe("admin login", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockBffSession(page, false);
+  });
+
   test("renders the Trislab brand lockup + the welcome form", async ({ page }) => {
     await page.goto("/login");
 
@@ -60,8 +62,10 @@ test.describe("admin login", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     const req = await reqPromise;
 
-    // X-Trislab-App marks this as the platform-admin client.
-    expect(req.headers()["x-trislab-app"]).toBe("admin");
+    // The BFF names the app and the page sends no token; unsafe calls carry X-CSRF.
+    expect(req.headers()["x-trislab-app"]).toBeUndefined();
+    expect(req.headers()["authorization"]).toBeUndefined();
+    expect(req.headers()["x-csrf"]).toBe("1");
     expect(req.headers().tenant).toBeUndefined();
 
     const body = JSON.parse(req.postData() ?? "{}");
@@ -84,12 +88,13 @@ test.describe("admin login", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("refuses a token of another tenant than root and stays on /login", async ({ page }) => {
-    await mockJsonResponse(page, "**/api/v1/identity/token/issue", {
-      ...TOKEN_RESPONSE,
-      accessToken: fakeJwt({ sub: "u1", email: "admin@acme.example", tenant: "acme" }),
-      tenant: "acme",
-    });
+  test("refuses a session of another tenant than root, signs it out and stays on /login", async ({ page }) => {
+    await mockJsonResponse(page, "**/api/v1/identity/token/issue", { ...TOKEN_RESPONSE, tenant: "acme" });
+    await mockMe(page, { ...TEST_USER, sub: "u1", email: "admin@acme.example", tenant: "acme" });
+    await page.route("**/api/v1/identity/permissions", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
+    );
+    const signedOut = page.waitForRequest((r) => r.url().endsWith("/bff/logout") && r.method() === "POST");
 
     await page.goto("/login");
     await page.getByLabel("Email").fill("admin@acme.example");
@@ -98,6 +103,7 @@ test.describe("admin login", () => {
 
     await expect(page.getByText("This console is for the operator only.", { exact: false })).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
+    await signedOut;
   });
 
   test("refuses an account that is asked to choose a tenant (a tenant account, never an operator)", async ({ page }) => {

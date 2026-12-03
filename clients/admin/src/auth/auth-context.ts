@@ -27,8 +27,12 @@ export type AuthContextValue = {
    * permissions request is still in flight.
    */
   permissionsHydrated: boolean;
+  /** A single sign-on came back and waits for the account's authenticator code. */
+  ssoCodePending: boolean;
   login: (input: { email: string; password: string; twoFactorCode?: string }) => Promise<void>;
-  logout: () => void;
+  /** Sends the authenticator code of a pending single sign-on. */
+  completeSsoTwoFactor: (code: string) => Promise<void>;
+  logout: () => Promise<void>;
   /** Re-fetch the permission set for the signed-in user. Call after a role
    *  assignment changes for the current user. */
   refreshPermissions: () => Promise<void>;

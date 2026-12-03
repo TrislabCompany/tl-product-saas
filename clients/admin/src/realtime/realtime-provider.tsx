@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { HubConnection } from "@microsoft/signalr";
 import { env } from "@/env";
-import { tokenStore } from "@/auth/token-store";
+import { sessionStore } from "@/auth/session-store";
 import { RealtimeContext, type RealtimeContextValue, type RealtimeStatus } from "@/realtime/realtime-context";
 
 // SignalR is about 25 KB gzip. It's imported on first connect, so the sign-in page and the
@@ -23,11 +23,11 @@ function loadSignalR(): Promise<SignalRModule> {
 type Listener = (payload: unknown) => void;
 
 /**
- * RealtimeProvider — single shared SignalR connection to /api/v1/realtime/hub
- * authenticated via ?access_token=. Reconnect with backoff [2s, 5s, 10s, 30s].
+ * RealtimeProvider — single shared SignalR connection to /api/v1/realtime/hub, on this origin: the browser sends the
+ * BFF's cookie and the BFF adds the session's token (D-46). Reconnect with backoff [2s, 5s, 10s, 30s].
  * Admin only wires NotificationCreated today; the dashboard's variant subscribes
- * to chat events too. Re-runs on tokenStore changes so login/refresh/impersonation
- * cleanly tear down and rebuild.
+ * to chat events too. Re-runs on every change of the session, so a sign-in or sign-out
+ * cleanly tears down and rebuilds.
  */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<RealtimeStatus>("idle");
@@ -36,7 +36,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const stoppedRef = useRef(false);
   const [tokenEpoch, setTokenEpoch] = useState(0);
 
-  useEffect(() => tokenStore.subscribe(() => setTokenEpoch((n) => n + 1)), []);
+  useEffect(() => sessionStore.subscribe(() => setTokenEpoch((n) => n + 1)), []);
 
   useEffect(() => {
     stoppedRef.current = false;
@@ -47,19 +47,17 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       const url = `${env.apiBase || ""}/api/v1/realtime/hub`;
       return new sr.HubConnectionBuilder()
         .withUrl(url, {
-          accessTokenFactory: () => tokenStore.getAccessToken() ?? "",
           transport:
             sr.HttpTransportType.WebSockets |
             sr.HttpTransportType.ServerSentEvents |
             sr.HttpTransportType.LongPolling,
         })
         // SignalR's automatic reconnect re-negotiates internally, bypassing connect()'s
-        // token guard. When the user is signed out (token cleared/expired) every reconnect
-        // fires an anonymous negotiate the API 401s and logs — so stop retrying the moment
-        // there's no token. onclose then rebuilds lazily once a token lands back in storage.
+        // session guard. Signed out, every reconnect would fire a negotiate the API 401s and logs,
+        // so stop retrying then; the session's next start rebuilds the connection.
         .withAutomaticReconnect({
           nextRetryDelayInMilliseconds: (ctx) =>
-            tokenStore.getAccessToken()
+            sessionStore.isSignedIn()
               ? (backoffs.slice(1)[ctx.previousRetryCount] ?? null)
               : null,
         })
@@ -87,7 +85,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     const connect = async () => {
       if (stoppedRef.current) return;
-      if (!tokenStore.getAccessToken()) {
+      if (!sessionStore.isSignedIn()) {
         setStatus("idle");
         return;
       }

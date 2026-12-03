@@ -7,8 +7,9 @@ paths:
 
 Product admin/SuperAdmin-facing console. Read `frontend/shared.md` first; this file is only the divergences.
 
-- **Port** 5173 · dev proxy target `http://localhost:5030` (HTTP) · localStorage prefix `tl.admin.*` · login header `X-Trislab-App: admin`.
-- **Env** (`src/env.ts`): `{ apiBase, defaultTenant, dashboardUrl }`. `dashboardUrl` is used for the one-way impersonation handoff into the dashboard app.
+- **Port** 5173 · dev proxy target: the console's web app (`WEB_UPSTREAM`, else `http://localhost:5091`) for `/api`, `/bff`, `/storage` and, when `WEB_UPSTREAM` is set, `/config.json` · localStorage prefix `tl.admin.*` (no token in it).
+- **No token in the browser (D-46):** the web app's BFF keeps the session and names the app (`X-Trislab-App: admin`). `src/auth/session-store.ts` holds who is signed in, in memory; `AuthProvider` reads `GET /bff/session`, then `/identity/me` and `/identity/permissions`, and signs out (`POST /bff/logout`) a session that isn't root's. SSO: `ssoLoginUrl(provider)` for each of `env.ssoProviders`, and `ssoCodePending` for the code after it. Looking into a customer's tenant sets the `tenant` header per call; the BFF passes it on.
+- **Env** (`src/env.ts`): `{ apiBase, defaultTenant, dashboardUrl, ssoProviders, … }`. `dashboardUrl` is for the impersonation handoff into the dashboard, off until the framework hands an impersonation over between the BFFs.
 
 ## Forms — react-hook-form + zod
 

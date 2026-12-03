@@ -1,68 +1,43 @@
 import type { Page } from "@playwright/test";
 
-const ACCESS_KEY = "tl.admin.accessToken";
-const REFRESH_KEY = "tl.admin.refreshToken";
-const TENANT_KEY = "tl.admin.tenant";
-const PERMS_KEY = "tl.admin.permissions";
-
 export type SeededUser = {
   sub: string;
   email: string;
   firstName: string;
   lastName: string;
   tenant: string;
+  /** Answered by GET /identity/permissions; a spec that needs other grants mocks that endpoint after seeding. */
   permissions?: string[];
 };
 
-export function fakeJwt(payload: Record<string, unknown>): string {
-  const b64url = (obj: unknown) =>
-    // UTF-8 bytes, like the server emits, so non-ASCII claims hit the real decode path.
-    btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj))))
-      .replace(/=+$/, "")
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_");
-  return [b64url({ alg: "HS256", typ: "JWT" }), b64url(payload), "sig"].join(".");
-}
-
-export async function seedAuthedSession(page: Page, user: SeededUser) {
-  // Only ids, like the server's token (D-46).
-  const payload = {
-    sub: user.sub,
-    tenant: user.tenant,
-    sess: "s-test",
-    exp: Math.floor(Date.now() / 1000) + 3600,
-    iat: Math.floor(Date.now() / 1000),
-  };
-  const accessToken = fakeJwt(payload);
-  await mockMe(page, user);
-
-  await page.addInitScript(
-    ({ access, refresh, tenant, perms, accessKey, refreshKey, tenantKey, permsKey }) => {
-      localStorage.setItem(accessKey, access);
-      localStorage.setItem(refreshKey, refresh);
-      localStorage.setItem(tenantKey, tenant);
-      // Pre-seed permissions so RouteGuard sees them on first paint.
-      // The runtime auth context still re-hydrates from /identity/permissions
-      // after mount; tests should mock that endpoint to keep the in-memory
-      // permissions consistent across the route's lifetime.
-      localStorage.setItem(permsKey, JSON.stringify(perms));
-    },
-    {
-      access: accessToken,
-      refresh: "fake-refresh-token",
-      tenant: user.tenant,
-      perms: user.permissions ?? [],
-      accessKey: ACCESS_KEY,
-      refreshKey: REFRESH_KEY,
-      tenantKey: TENANT_KEY,
-      permsKey: PERMS_KEY,
-    },
+/** Answers `GET /bff/session`: a session, or none, and whether a single sign-on waits for the account's code. */
+export async function mockBffSession(page: Page, isSignedIn: boolean, twoFactorRequired = false) {
+  await page.route("**/bff/session", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ isSignedIn, tenantSelection: null, twoFactorRequired }),
+    }),
   );
 }
 
 /**
- * The access token carries only ids (D-46); the app reads the name and e-mail from GET /identity/me. Answer it with
- * the seeded user (and, while impersonating, the operator), so every spec that seeds a session sees its name.
+ * Seed an authenticated session before React boots. The browser holds no token (D-46): the console's web app, its
+ * BFF, keeps the session, and the app asks `GET /bff/session` whether there is one, then who the user is
+ * (`GET /identity/me`, mockMe) and what they may do (`GET /identity/permissions`, answered with the user's
+ * permissions; a later route in a spec wins).
+ */
+export async function seedAuthedSession(page: Page, user: SeededUser) {
+  await page.route("**/api/v1/identity/permissions", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(user.permissions ?? []) }),
+  );
+  await mockBffSession(page, true);
+  await mockMe(page, user);
+}
+
+/**
+ * Who the user is comes from GET /identity/me (D-46). Answer it with the seeded user, so every spec that seeds a
+ * session sees its name.
  */
 export async function mockMe(page: Page, user: SeededUser, actor?: { userId: string; tenant: string; name: string }) {
   await page.route("**/api/v1/identity/me", (route) =>

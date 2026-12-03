@@ -80,7 +80,7 @@ services:
       migrator: { condition: service_completed_successfully }
 
   admin:
-    build: { context: clients/admin, dockerfile: Dockerfile, secrets: [packages] }
+    build: { context: ., dockerfile: clients/admin/Dockerfile, secrets: [packages] }
     environment:
       API_UPSTREAM: http://api:8080
       STORAGE_UPSTREAM: http://storage:9000

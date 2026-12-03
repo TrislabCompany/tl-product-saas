@@ -20,7 +20,7 @@ The repository builds four images, listed in `platform.yaml`. Each Environment r
 | Image | Built from | Runs as | What it does |
 | --- | --- | --- | --- |
 | `dashboard` | `clients/dashboard/Dockerfile`, context the repository root | The app `dashboard`, with the stamp's default hostname | The web app (`src/Host/App.Web`) on port 8080: it serves the tenant app and is its backend-for-frontend (BFF), which keeps the session and passes `/api` to the API with the session's token; it passes `/storage` to the storage |
-| `admin` | `clients/admin/Dockerfile`, context `clients/admin` | The app `admin`, with a hostname of its own | nginx serving the product admin console, passing `/api` and `/storage` on; it moves to the web app next |
+| `admin` | `clients/admin/Dockerfile`, context the repository root | The app `admin`, with a hostname of its own | The same web app with `Bff:App=admin`, serving the product admin console |
 | `api` | `src/Host/App.Api/Dockerfile` | The app `api`, with internal ingress and no hostname | The API on port 8080 |
 | `migrator` | `src/Host/App.DbMigrator/Dockerfile` | The init container of `api` | Migrates and seeds the database, then exits |
 
@@ -72,11 +72,11 @@ flowchart LR
 - Its BFF (the framework's `Trislab.Framework.Bff`, D-46) keeps the session: a sign-in goes through it like any `/api` call, and it keeps the answer's tokens, refreshes them, and revokes the session at sign-out (`POST /bff/logout`). The browser holds only the cookie `__Host-bff` (httpOnly, Secure, SameSite=Strict), and every unsafe call needs the header `X-CSRF`. The BFF names the app to the API (`X-Trislab-App: dashboard`), never the browser.
 - It passes every request under `/api` to `api`, at `http://ca-<stamp>-api` inside the stamp, with the path unchanged and the session's token, and streams the answer, so server-sent events and the SignalR hub work. The page and the API share one origin, so the API needs no CORS settings.
 - Files go straight between the browser and the storage, through `/storage`: the API hands out presigned URLs on the page's own hostname (`S3_PUBLIC_ENDPOINT`), and the web app passes them to `http://ca-<stamp>-storage:9000` with the page's `Host` unchanged, because the signature covers it.
-- Until the stamp has a cache, the BFF keeps its sessions in memory, so `dashboard` runs one replica and a new revision signs everyone out ([deployment.md](deployment.md)).
+- Until the stamp has a cache, the BFF keeps its sessions in memory, so each front end runs one replica and a new revision signs everyone out ([deployment.md](deployment.md)).
 - `api` answers from Postgres, and keeps cached data in its cache.
 
-`admin` works the same way on its own hostname, still with nginx and its token in the browser until it moves to the web app. The sample uses file storage only from `dashboard`, whose hostname is `S3_PUBLIC_ENDPOINT`.
+`admin` works the same way on its own hostname, with a BFF of its own: its cookie is for its hostname only, and it names the app `admin`, so the API signs only a product admin in there. A product admin looks into a customer's tenant with the `tenant` header, which the BFF passes on; such a request only reads (D-44). The sample uses file storage only from `dashboard`, whose hostname is `S3_PUBLIC_ENDPOINT`.
 
 ## 6. The front ends
 
-Each front end's `src/main.tsx` loads `/config.json` (`src/env.ts`) before it renders. It holds only `PLATFORM_*` and `PUBLIC_*` settings ([configuration.md](configuration.md)). The apps call the API at the relative path `/api` with `src/lib/api-client.ts`. In the dashboard it sends the BFF's cookie and `X-CSRF`, and a `401` ends the session; the admin console still adds the JWT and the `tenant` header and refreshes the token once on a `401`. The build writes `dist/`, which the image serves; hashed files under `/assets/` are cached for a year.
+Each front end's `src/main.tsx` loads `/config.json` (`src/env.ts`) before it renders. It holds only `PLATFORM_*` and `PUBLIC_*` settings ([configuration.md](configuration.md)). The apps call the API at the relative path `/api` with `src/lib/api-client.ts`. It sends the BFF's cookie and `X-CSRF`, and a `401` ends the session; the BFF adds the token and refreshes it. The build writes `dist/`, which the image serves; hashed files under `/assets/` are cached for a year.

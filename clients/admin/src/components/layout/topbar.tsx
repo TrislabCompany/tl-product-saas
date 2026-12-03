@@ -38,7 +38,6 @@ import { Avatar } from "@/components/ui/avatar";
 import { useAuth } from "@/auth/use-auth";
 import i18n, { changeLanguage, SUPPORTED } from "@/i18n";
 import { getMyProfile, updateMyProfile } from "@/api/users";
-import { refreshAccessToken } from "@/lib/api-client";
 import { useTheme } from "@/components/theme/theme-context";
 import { cn } from "@/lib/cn";
 
@@ -225,20 +224,7 @@ export function Topbar() {
 
   const updateProfile = useMutation({
     mutationFn: updateMyProfile,
-    onSuccess: () => {
-      // Re-mint the JWT so the fresh `locale` claim is issued (resolution-chain
-      // level 2). The UI already switched client-side; without this, backend-
-      // generated strings lag behind until the next natural token refresh.
-      // Best-effort: the refresh no longer ends the session when it fails, so the
-      // switch survives and the failure is reported instead of swallowed.
-      void refreshAccessToken().catch((error: unknown) => {
-        console.warn(
-          "[i18n] locale saved, but re-minting the token failed — backend strings stay in the " +
-            "previous language until the next successful refresh.",
-          error,
-        );
-      });
-    },
+    // The token carries no language (D-46): the API reads the saved one, so nothing else to renew.
     // The UI switched on click, so a failed PUT leaves the app in a language the server
     // does not know about, which reverts on the next fresh mount. Say so rather than let
     // the choice disappear silently.

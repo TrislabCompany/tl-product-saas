@@ -1,27 +1,16 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Eye, Send } from "lucide-react";
-import { toast } from "sonner";
-import {
-  listSentImpersonationRequests,
-  startImpersonation,
-  type ImpersonationRequestDto,
-  type ImpersonationResponse,
-} from "@/api/impersonation";
+import { listSentImpersonationRequests, type ImpersonationRequestDto } from "@/api/impersonation";
 import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SettingsSection } from "@/components/list";
-import { ApiRequestError } from "@/lib/api-client";
-import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
-import { handoffToDashboard } from "@/lib/impersonation-handoff";
 import { IdentityPermissions } from "@/lib/permissions";
 import { IMPERSONATION_REQUEST_STATUS_KEYS, statusKey } from "@/lib/status-keys";
 
 const REFRESH_INTERVAL_MS = 10_000;
-const DURATION_MINUTES = [10, 15, 30] as const;
 
 type BadgeVariant = "success" | "muted" | "outline" | "warning" | "danger";
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
@@ -57,36 +46,16 @@ export function AccessRequestsCard({ tenantId }: { tenantId: string }) {
     <SettingsSection title={t("requests.title")} icon={Send} description={t("requests.description")}>
       <ul className="divide-y divide-[var(--color-border)]">
         {items.map((r) => (
-          <RequestRow key={r.id} request={r} tenantId={tenantId} />
+          <RequestRow key={r.id} request={r} />
         ))}
       </ul>
     </SettingsSection>
   );
 }
 
-function RequestRow({ request: r, tenantId }: { request: ImpersonationRequestDto; tenantId: string }) {
+function RequestRow({ request: r }: { request: ImpersonationRequestDto }) {
   const { t } = useTranslation("impersonation");
-  const queryClient = useQueryClient();
-  const [minutes, setMinutes] = useState<number>(15);
   const key = statusKey(IMPERSONATION_REQUEST_STATUS_KEYS, r.status);
-
-  const start = useMutation<ImpersonationResponse, Error, { requestId: string; durationMinutes: number }>({
-    mutationFn: (input) => startImpersonation(input),
-    onSuccess: (response, { durationMinutes }) => {
-      handoffToDashboard(response, tenantId);
-      toast.success(t("requests.toast.started", { minutes: durationMinutes }), {
-        description: t("requests.toast.startedDesc", { name: r.targetUserName ?? r.targetUserId }),
-      });
-      void queryClient.invalidateQueries({ queryKey: ["impersonation-requests"] });
-      void queryClient.invalidateQueries({ queryKey: ["impersonation-grants"] });
-    },
-    onError: (err) => {
-      const detail =
-        err instanceof ApiRequestError ? err.problem?.detail ?? err.problem?.title ?? err.message : err.message;
-      toast.error(t("requests.toast.startFailed"), { description: detail });
-      void queryClient.invalidateQueries({ queryKey: ["impersonation-requests"] });
-    },
-  });
 
   return (
     <li className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
@@ -106,35 +75,13 @@ function RequestRow({ request: r, tenantId }: { request: ImpersonationRequestDto
       </div>
 
       {r.status === "Approved" && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div role="group" aria-label={t("requests.duration")} className="flex items-center gap-1">
-            {DURATION_MINUTES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={minutes === m}
-                onClick={() => setMinutes(m)}
-                className={cn(
-                  "rounded-md border px-2 py-1 font-mono text-[11px] tabular-nums transition-colors",
-                  minutes === m
-                    ? "border-[var(--color-accent-signal)] bg-[var(--color-accent-signal)]/10"
-                    : "border-[var(--color-border)] hover:bg-[var(--color-muted)]/60",
-                )}
-              >
-                {t("requests.minutes", { minutes: m })}
-              </button>
-            ))}
-          </div>
-          <Button
-            variant="signal"
-            size="sm"
-            disabled={start.isPending}
-            onClick={() => start.mutate({ requestId: r.id, durationMinutes: minutes })}
-          >
-            <Eye className="mr-1 h-3.5 w-3.5" />
-            {start.isPending ? t("requests.starting") : t("requests.start")}
-          </Button>
-        </div>
+        // The API answers a start with a token and no refresh token, which the BFF of framework v0.13.0 can't keep in
+        // its session, and the dashboard would need that token from this page: starting waits for the framework to
+        // hand an impersonation from this console's BFF to the dashboard's (D-46, no token in the browser).
+        <Button variant="signal" size="sm" disabled title={t("requests.startUnavailable")} className="shrink-0">
+          <Eye className="mr-1 h-3.5 w-3.5" />
+          {t("requests.start")}
+        </Button>
       )}
     </li>
   );
