@@ -159,32 +159,6 @@ test.describe("format.ts", () => {
         }),
       });
     });
-    // The token re-mint is covered by switcher.spec.ts and is not what this asserts; it still has
-    // to succeed, because the failure path clears the session and takes the list off screen.
-    await page.route("**/api/v1/identity/token/refresh", async (route) => {
-      const b64url = (obj: unknown) =>
-        btoa(JSON.stringify(obj)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-      const now = Math.floor(Date.now() / 1000);
-      const token = [
-        b64url({ alg: "HS256", typ: "JWT" }),
-        b64url({
-          sub: "u-test-1",
-          email: TEST_USER.email,
-          name: "Root Admin",
-          tenant: "root",
-          locale: "sl-SI",
-          permissions: [...ADMIN_PERMS],
-          exp: now + 3600,
-          iat: now,
-        }),
-        "sig",
-      ].join(".");
-      await route.fulfill({
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, refreshToken: "fresh-refresh-token" }),
-      });
-    });
 
     await page.goto("/billing/invoices");
 

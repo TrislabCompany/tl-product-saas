@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { readSsoError, ssoLoginUrl } from "@trislabcompany/framework-ui";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -21,6 +22,7 @@ import { DemoAccountsDialog } from "@/components/auth/demo-accounts-dialog";
 import { TwoFactorStep } from "@/components/auth/two-factor-step";
 import { ApiRequestError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
+import { env } from "@/env";
 import type { DemoAccount } from "@/pages/login.demo-accounts";
 
 // ────────────────────────────────────────────────────────────────────────
@@ -31,14 +33,23 @@ import type { DemoAccount } from "@/pages/login.demo-accounts";
 // popup dialog UX the dashboard uses — pick an account → fills
 // email/password → instant sign-in (an operator always opens root). Gated on import.meta.env.DEV
 // (admin has no runtime demoMode flag).
+// Single sign-on goes through the console's web app, its BFF
+// (/bff/sso/{provider}/login): it comes back here for the authenticator code
+// when the account has one (ssoCodePending), or with ?ssoError= when it failed.
 // ────────────────────────────────────────────────────────────────────────
 
 type LocationState = { from?: { pathname: string } };
 type Credentials = { email: string; password: string };
 
+/** The provider's name on its button; a provider without one shows its configured name. */
+const PROVIDER_NAMES: Record<string, "login.ssoProviderEntra" | "login.ssoProviderGoogle"> = {
+  entra: "login.ssoProviderEntra",
+  google: "login.ssoProviderGoogle",
+};
+
 export function LoginPage() {
   const { t } = useTranslation("auth");
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, login, ssoCodePending, completeSsoTwoFactor } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as LocationState | null)?.from?.pathname ?? "/";
@@ -62,6 +73,11 @@ export function LoginPage() {
   const [pending, setPending] = useState<Credentials | null>(null);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
+  // A failed single sign-on comes back with ?ssoError=; its code isn't shown, only that it failed.
+  const [ssoFailed] = useState(() => readSsoError(location.search) !== undefined);
+  // The code step of a single sign-on, until it is taken or dismissed.
+  const [ssoCodeDismissed, setSsoCodeDismissed] = useState(false);
+  const ssoCodeStep = ssoCodePending && !ssoCodeDismissed;
 
   if (isAuthenticated) {
     return <Navigate to={from} replace />;
@@ -107,6 +123,21 @@ export function LoginPage() {
     try {
       await login(attempt);
       setPending(null);
+      setCode("");
+      navigate(from, { replace: true });
+    } catch (err) {
+      setCode("");
+      setCodeError(isTwoFactorInvalidError(err) ? t("twoFactor.invalidCode") : errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const verifySsoCode = async (twoFactorCode: string) => {
+    setCodeError(null);
+    setSubmitting(true);
+    try {
+      await completeSsoTwoFactor(twoFactorCode);
       setCode("");
       navigate(from, { replace: true });
     } catch (err) {
@@ -176,7 +207,17 @@ export function LoginPage() {
           {/* Form card */}
           <div className="rounded-xl border border-[var(--color-border)] bg-card/85 shadow-[0_1px_3px_color-mix(in_oklab,var(--shadow-color)_4%,transparent),0_8px_24px_color-mix(in_oklab,var(--shadow-color)_6%,transparent)] backdrop-blur-xl">
             <div className="px-6 py-7 sm:px-8 sm:py-9">
-              {pending ? (
+              {ssoCodeStep ? (
+                <TwoFactorStep
+                  email=""
+                  code={code}
+                  onCodeChange={setCode}
+                  onSubmit={() => void verifySsoCode(code)}
+                  onBack={() => setSsoCodeDismissed(true)}
+                  submitting={submitting}
+                  error={codeError}
+                />
+              ) : pending ? (
                 <TwoFactorStep
                   email={pending.email}
                   code={code}
@@ -196,6 +237,16 @@ export function LoginPage() {
                       {t("login.subtitle")}
                     </p>
                   </div>
+
+                  {ssoFailed && (
+                    <div
+                      role="alert"
+                      className="mb-5 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/6 px-3 py-2.5 text-[12.5px] leading-snug text-[var(--color-destructive)] tl-enter"
+                    >
+                      <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                      <span>{t("login.ssoFailed")}</span>
+                    </div>
+                  )}
 
                   {notice && (
                     <div
@@ -309,6 +360,22 @@ export function LoginPage() {
                       </Button>
                     </div>
                   </form>
+
+                  {env.ssoProviders.length > 0 && (
+                    <div className="mt-5 space-y-2">
+                      {env.ssoProviders.map((provider) => (
+                        <a
+                          key={provider}
+                          href={ssoLoginUrl(provider, { returnUrl: from })}
+                          className="flex h-11 w-full items-center justify-center rounded-lg border border-[var(--color-border)] text-[13.5px] font-medium text-[var(--color-foreground)] transition-colors hover:bg-[var(--color-muted)]"
+                        >
+                          {t("login.ssoSignIn", {
+                            provider: PROVIDER_NAMES[provider] ? t(PROVIDER_NAMES[provider]) : provider,
+                          })}
+                        </a>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Demo accounts — dev-only, same dashed-button pattern as dashboard. */}
                   {import.meta.env.DEV && (

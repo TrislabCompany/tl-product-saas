@@ -78,9 +78,9 @@ Trivy scans the images in every workflow. It fails on any secret in an image, an
 | `cpu` | `0.25` | `0.5` | vCPU per replica, in steps of 0.25 |
 | `memory` | `0.5Gi` | `1Gi` | Memory per replica. On `Consumption` it must be twice the CPU in Gi |
 | `min_replicas` | `0` | `0` | No replica while nobody uses the app; the first request starts one |
-| `max_replicas` | `1` (`dashboard`), `2` (`admin`) | `2` | At most this many replicas under load |
+| `max_replicas` | `1` | `2` | At most this many replicas under load |
 
-`dashboard` runs one replica: its BFF keeps the sessions and the key ring that encrypts them in memory until the stamp has a cache. Then the stamp sets `REDIS_URL` for `dashboard`, every replica shares them (the image sets its own `CachingOptions__KeyPrefix`), and `max_replicas` can go up. Until then a new revision or a scale to zero ends every session, and users sign in again.
+`dashboard` and `admin` run one replica each: their BFF keeps the sessions and the key ring that encrypts them in memory until the stamp has a cache. Then the stamp sets `REDIS_URL` for both, every replica shares them (the image sets its own `CachingOptions__KeyPrefix`), and `max_replicas` can go up. Until then a new revision or a scale to zero ends every session, and users sign in again.
 
 Each stamp has caps: the most each app may use. A sandbox stamp's default caps are `Consumption` only, 0.5 vCPU, `1Gi` and at most two replicas, and this file stays within them. `ci / ci` checks `platform.yaml` against the caps of every Environment on each PR in a repository created from the template, so a PR above a cap never merges. Each deploy checks again.
 

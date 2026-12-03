@@ -95,16 +95,28 @@ var api = builder.AddProject<Projects.App_Api>($"{appPrefix}-api")
     .WithEnvironment("REDIS_URL", redisConnectionString);
 AddPlatformSettings(api);
 
-// Admin console (React + Vite). Vite proxies /api to the API's HTTPS endpoint, as nginx does in the image —
-// UseHttpsRedirection's 307 to https would strip the Authorization header.
-builder.AddJavaScriptApp($"{appPrefix}-admin", "../../../clients/admin", "dev")
-    .WithNpm()
+// The admin console's web app, its BFF, as in the image: the same project as the dashboard's, with Bff__App=admin from
+// its launch profile and a cache prefix of its own.
+var adminWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-admin-web", launchProfileName: "admin")
     .WithReference(api)
     .WaitFor(api)
+    .WaitFor(redis)
+    .WithEnvironment("PLATFORM_ENVIRONMENT", "local")
+    .WithEnvironment("API_UPSTREAM", api.GetEndpoint("https"))
+    .WithEnvironment("STORAGE_UPSTREAM", storageEndpoint)
+    .WithEnvironment("REDIS_URL", redisConnectionString)
+    .WithEnvironment("CachingOptions__KeyPrefix", "admin")
+    .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
+    .WithEnvironment("PUBLIC_DASHBOARD_URL", $"http://localhost:{DashboardPort}");
+
+// Admin console (React + Vite). Vite passes /api, /bff, /storage and /config.json to its web app.
+builder.AddJavaScriptApp($"{appPrefix}-admin", "../../../clients/admin", "dev")
+    .WithNpm()
+    .WithReference(adminWeb)
+    .WaitFor(adminWeb)
     .WithHttpEndpoint(port: AdminPort, targetPort: AdminPort, isProxied: false)
     .WithExternalHttpEndpoints()
-    .WithEnvironment("API_UPSTREAM", api.GetEndpoint("https"))
-    .WithEnvironment("STORAGE_UPSTREAM", storageEndpoint);
+    .WithEnvironment("WEB_UPSTREAM", adminWeb.GetEndpoint("http"));
 
 // The dashboard's web app, its backend-for-frontend (BFF, D-46), as in the image: it keeps the session, forwards /api
 // to the API with the session's token, and /storage to the storage. Vite's dev server passes /api, /bff, /storage and

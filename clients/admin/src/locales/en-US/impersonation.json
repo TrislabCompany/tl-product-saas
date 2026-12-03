@@ -91,6 +91,7 @@
   "requests.duration": "Session length",
   "requests.minutes": "{{minutes}} min",
   "requests.start": "Start read-only",
+  "requests.startUnavailable": "Starting an impersonation is not available yet: it comes back once the web apps hand it over in their sessions",
   "requests.starting": "Starting…",
   "requests.toast.started": "Read-only impersonation started · {{minutes}} min",
   "requests.toast.startedDesc": "Opened the dashboard as {{name}}. End it from the dashboard tab.",

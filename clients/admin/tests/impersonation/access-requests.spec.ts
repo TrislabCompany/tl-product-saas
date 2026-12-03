@@ -84,22 +84,13 @@ test("the dialog asks the user for access with a reason; it starts nothing", asy
   await expect(dialog).toBeHidden();
 });
 
-test("a pending request waits; only an approved one offers Start, with the chosen length", async ({ page }) => {
-  await page.addInitScript(() => {
-    (window as unknown as { __opened: string[] }).__opened = [];
-    window.open = (url?: string | URL) => {
-      (window as unknown as { __opened: string[] }).__opened.push(String(url ?? ""));
-      return null;
-    };
-  });
-  const starts: Record<string, unknown>[] = [];
+// The API answers a start with a token the BFF can't keep in its session yet, and the dashboard would need it from
+// this page: starting waits for the framework (D-46, no token in the browser).
+test("a pending request waits; an approved one shows Start, disabled with the reason", async ({ page }) => {
+  let started = false;
   await page.route("**/api/v1/identity/impersonation/start", async (route) => {
-    starts.push(JSON.parse(route.request().postData() ?? "{}"));
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ accessToken: "header.payload.sig", accessTokenExpiresAt: "2026-05-23T11:00:00Z" }),
-    });
+    started = true;
+    await route.fulfill({ status: 500 });
   });
   await openTenantPage(page, ADMIN_PERMS, [
     request({ id: "req-approved", status: "Approved", targetUserName: "alice@acme.com" }),
@@ -112,30 +103,11 @@ test("a pending request waits; only an approved one offers Start, with the chose
   await expect(card.getByText("Approved", { exact: true })).toBeVisible();
   // Another tenant's request isn't on this tenant's page.
   await expect(card.getByText("carol@globex.com")).toHaveCount(0);
-  await expect(card.getByRole("button", { name: "Start read-only" })).toHaveCount(1);
-
-  await card.getByRole("button", { name: "30 min" }).click();
-  await card.getByRole("button", { name: "Start read-only" }).click();
-
-  await expect.poll(() => starts.length).toBe(1);
-  expect(starts[0]).toEqual({ requestId: "req-approved", durationMinutes: 30 });
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened.length))
-    .toBe(1);
-});
-
-test("a refused start shows the server's reason", async ({ page }) => {
-  await page.route("**/api/v1/identity/impersonation/start", (route) =>
-    route.fulfill({
-      status: 403,
-      contentType: "application/problem+json",
-      body: JSON.stringify({ title: "Forbidden", status: 403, detail: "The user hasn't approved this request." }),
-    }),
-  );
-  await openTenantPage(page, ADMIN_PERMS, [request({ status: "Approved" })]);
-
-  await page.getByRole("button", { name: "Start read-only" }).click();
-  await expect(page.getByText("The user hasn't approved this request.")).toBeVisible();
+  const start = card.getByRole("button", { name: "Start read-only" });
+  await expect(start).toHaveCount(1);
+  await expect(start).toBeDisabled();
+  await expect(start).toHaveAttribute("title", /not available yet/i);
+  expect(started).toBe(false);
 });
 
 test("without Users.Impersonate there is no request button and no requests card", async ({ page }) => {

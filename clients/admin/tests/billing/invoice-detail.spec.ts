@@ -240,9 +240,9 @@ test.describe("billing invoice detail", () => {
     await downloadBtn.click();
     const req = await reqPromise;
 
-    // Replicates getInvoice's auth + tenant headers so cross-tenant viewing works.
-    expect(req.headers()["authorization"]).toMatch(/^Bearer /);
-    expect(req.headers()["tenant"]).toBe("root");
+    // The BFF adds the session, as to getInvoice: the page sends no token and no tenant of its own.
+    expect(req.headers()["authorization"]).toBeUndefined();
+    expect(req.headers()["tenant"]).toBeUndefined();
   });
 
   test("Void invoice POSTs to /void with the supplied reason", async ({ page }) => {

@@ -18,11 +18,11 @@ namespace Integration.Tests.Tests.Web;
 [Collection(TrislabCollectionDefinition.Name)]
 public sealed class DashboardWebTests : IAsyncLifetime
 {
-    private const string CookieName = "__Host-bff";
+    private const string CookieName = WebApps.CookieName;
 
     private readonly TrislabWebApplicationFactory _api;
     private readonly string _webRoot = Directory.CreateTempSubdirectory("dashboard-wwwroot-").FullName;
-    private WebFactory _web = default!;
+    private WebAppFactory _web = default!;
 
     public DashboardWebTests(TrislabWebApplicationFactory api)
     {
@@ -36,7 +36,7 @@ public sealed class DashboardWebTests : IAsyncLifetime
         await File.WriteAllTextAsync(Path.Combine(_webRoot, "index.html"), "<!doctype html><title>index</title>", Ct);
         Directory.CreateDirectory(Path.Combine(_webRoot, "assets"));
         await File.WriteAllTextAsync(Path.Combine(_webRoot, "assets", "app-0123.js"), "console.log(1);", Ct);
-        _web = new WebFactory(_api, _webRoot, "dashboard");
+        _web = new WebAppFactory(_api, _webRoot, "dashboard");
     }
 
     public async ValueTask DisposeAsync()
@@ -193,7 +193,7 @@ public sealed class DashboardWebTests : IAsyncLifetime
     [InlineData("tenant")]
     public async Task Refuses_to_start_without_a_known_app(string? app)
     {
-        await using var factory = new WebFactory(_api, _webRoot, app);
+        await using var factory = new WebAppFactory(_api, _webRoot, app);
 
         var error = Should.Throw<OptionsValidationException>(() => factory.CreateClient());
 
@@ -240,70 +240,12 @@ public sealed class DashboardWebTests : IAsyncLifetime
         web::App.Web.WebPlatformSettings.Upstream(new ConfigurationBuilder().Build(), "API_UPSTREAM", "api").ShouldBeNull();
     }
 
-    private HttpClient Browser(bool handleCookies = true) => _web.CreateClient(new WebApplicationFactoryClientOptions
-    {
-        // The session cookie is Secure: the browser sends it over https only.
-        BaseAddress = new Uri("https://localhost"),
-        HandleCookies = handleCookies,
-        AllowAutoRedirect = false,
-    });
+    private HttpClient Browser(bool handleCookies = true) => WebApps.Browser(_web, handleCookies);
 
-    private static string SessionCookie(HttpResponseMessage response) =>
-        response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(CookieName + "=", StringComparison.Ordinal));
+    private static string SessionCookie(HttpResponseMessage response) => WebApps.SessionCookie(response);
 
-    private static Task<HttpResponseMessage> SignInAsync(HttpClient browser, string email, string tenant, string? app = null)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/api/v1/identity/token/issue", UriKind.Relative))
-        {
-            Content = JsonContent.Create(new { email, password = TestConstants.DefaultPassword }),
-        };
-        request.Headers.Add(BffDefaults.CsrfHeader, "1");
-        request.Headers.Add("tenant", tenant);
-        if (app is not null)
-        {
-            request.Headers.Add(BffDefaults.AppHeader, app);
-        }
+    private static Task<HttpResponseMessage> SignInAsync(HttpClient browser, string email, string tenant, string? app = null) =>
+        WebApps.SignInAsync(browser, email, tenant, app, Ct);
 
-        return browser.SendAsync(request, Ct);
-    }
-
-    /// <summary>A new tenant, provisioned, and its admin's e-mail: a dashboard account.</summary>
-    private async Task<(string Email, string Tenant)> ProvisionTenantAsync(string prefix)
-    {
-        var tenant = $"{prefix}-{Guid.NewGuid().ToString("N")[..8]}";
-        var email = $"{tenant}-admin@tenant.com";
-        using var root = await new AuthHelper(_api).CreateRootAdminClientAsync(Ct);
-        using var created = await root.PostAsJsonAsync(TestConstants.TenantsBasePath, new
-        {
-            id = tenant,
-            name = $"Tenant {tenant}",
-            connectionString = (string?)null,
-            adminEmail = email,
-            adminPassword = TestConstants.DefaultPassword,
-            issuer = $"{tenant}.issuer",
-        }, Ct);
-        created.StatusCode.ShouldBe(HttpStatusCode.Created, await created.Content.ReadAsStringAsync(Ct));
-        await TenantProvisioningWait.WaitForProvisioningAsync(root, tenant);
-        return (email, tenant);
-    }
-
-    /// <summary>The web app with its BFF calling the test API in memory, a single sign-on provider and test files.</summary>
-    private sealed class WebFactory(TrislabWebApplicationFactory api, string webRoot, string? app) : WebApplicationFactory<web::Program>
-    {
-        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-            builder.UseEnvironment("Production")
-                .UseWebRoot(webRoot)
-                .ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["Bff:App"] = app,
-                    ["Bff:ApiBaseAddress"] = "http://localhost/",
-                    ["Bff:Sso:entra:Authority"] = "https://login.example.test/tenant/v2.0",
-                    ["Bff:Sso:entra:ClientId"] = "test-client",
-                    ["Bff:Sso:entra:ClientSecret"] = "test-client-secret",
-                    ["PUBLIC_DEFAULT_LANGUAGE"] = "sl-SI",
-                    ["JWT_SIGNING_KEY"] = "never-in-config-json",
-                }))
-                .ConfigureServices(services =>
-                    services.AddSingleton(new BffApiChannel(api.Server.CreateHandler(), new Uri("http://localhost/"))));
-    }
+    private Task<(string Email, string Tenant)> ProvisionTenantAsync(string prefix) => WebApps.ProvisionTenantAsync(_api, prefix, Ct);
 }

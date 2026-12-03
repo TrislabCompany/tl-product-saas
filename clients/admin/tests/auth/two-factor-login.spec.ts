@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { fakeJwt } from "../helpers/auth-seed";
+import { mockBffSession, mockMe, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks } from "../helpers/shell-mocks";
 
 // Two-step sign-in (#1446). When the account has 2FA on, POST /token/issue
@@ -11,24 +11,9 @@ const VALID_CODE = "123456";
 const EMAIL = "operator@root.example";
 const PASSWORD = "Password123!";
 
+/** A sign-in through the BFF: it keeps the tokens in its session and answers the rest. */
 function tokenResponse() {
-  const now = Math.floor(Date.now() / 1000);
-  return {
-    accessToken: fakeJwt({
-      sub: "u-2fa",
-      email: EMAIL,
-      given_name: "Root",
-      family_name: "Operator",
-      tenant: "root",
-      exp: now + 3600,
-      iat: now,
-    }),
-    refreshToken: "refresh",
-    accessTokenExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
-    refreshTokenExpiresAt: new Date(Date.now() + 7_200_000).toISOString(),
-    tenant: "root",
-    tenantSelectionRequired: false,
-  };
+  return { tenant: "root", tenantSelectionRequired: false };
 }
 
 function problem(route: Route, code: string, detail: string) {
@@ -82,6 +67,8 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
   );
   await installAdminShellMocks(page);
+  await mockBffSession(page, false);
+  await mockMe(page, TEST_USER);
 });
 
 async function submitPassword(page: Page) {

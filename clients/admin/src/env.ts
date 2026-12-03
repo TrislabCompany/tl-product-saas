@@ -1,8 +1,8 @@
-// Runtime config — fetched once at boot from /config.json (written by
-// docker/docker-entrypoint.sh in the image from the PLATFORM_* and PUBLIC_*
-// settings, served by Vite from public/config.json in dev). One image works
-// for every deploy. The API isn't in it: the app calls it at the relative path
-// /api, which nginx (or Vite in dev) proxies to the API.
+// Runtime config — fetched once at boot from /config.json (written by the
+// console's web app, src/Host/App.Web, from the PLATFORM_* and PUBLIC_*
+// settings; served by Vite from public/config.json in the tests). One image
+// works for every deploy. The API isn't in it: the app calls it at the relative
+// path /api, which the web app's BFF passes on.
 type RuntimeConfig = {
   defaultTenant: string;
   dashboardUrl: string;
@@ -12,6 +12,8 @@ type RuntimeConfig = {
   inactivityWarningMs: number;
   /** Per-deployment default UI language (BCP 47); the i18n fallback when nothing is persisted/detected. */
   defaultLanguage: string;
+  /** The single sign-on providers the web app's BFF offers (PUBLIC_SSO_PROVIDERS, which it writes itself). */
+  ssoProviders: string[];
 };
 
 // Admin defaults: 10 minutes idle, then a 60-second warning.
@@ -40,12 +42,13 @@ export async function loadRuntimeConfig(): Promise<void> {
   const cfg = (await res.json()) as Record<string, unknown>;
   cached = {
     defaultTenant: text(cfg.PUBLIC_DEFAULT_TENANT) ?? "root",
-    // Dashboard origin used by the impersonation handoff. Dev default
+    // The dashboard's origin, for the impersonation hand-off once it comes back through the BFF. Dev default
     // mirrors clients/dashboard/package.json's vite port.
     dashboardUrl: (text(cfg.PUBLIC_DASHBOARD_URL) ?? "http://localhost:5174").replace(/\/$/, ""),
     inactivityIdleMs: positiveOr(cfg.PUBLIC_INACTIVITY_IDLE_MS, DEFAULT_INACTIVITY_IDLE_MS),
     inactivityWarningMs: positiveOr(cfg.PUBLIC_INACTIVITY_WARNING_MS, DEFAULT_INACTIVITY_WARNING_MS),
     defaultLanguage: text(cfg.PUBLIC_DEFAULT_LANGUAGE) ?? "en-US",
+    ssoProviders: (text(cfg.PUBLIC_SSO_PROVIDERS) ?? "").split(",").map((p) => p.trim()).filter(Boolean),
   };
 }
 
@@ -63,6 +66,7 @@ export const env = {
   get apiBase(): string { return ""; },
   get defaultTenant(): string { return get().defaultTenant; },
   get dashboardUrl(): string { return get().dashboardUrl; },
+  get ssoProviders(): string[] { return get().ssoProviders; },
   get inactivityIdleMs(): number { return get().inactivityIdleMs; },
   get inactivityWarningMs(): number { return get().inactivityWarningMs; },
   get defaultLanguage(): string { return get().defaultLanguage; },
