@@ -28,6 +28,10 @@ A query that mounts outside its own nav-gated page (topbar badges, overview card
 - SignalR provider pre-wires ~11 chat/notification events.
 - **SSE** (`src/sse/`, dashboard-only): two-step token — `POST /api/v1/sse/token`, then `GET /api/v1/sse/stream?token=<guid>` consumed via fetch streaming (`parseSseStream` async generator; EventSource can't send auth headers). **Two split contexts:** `useSseStatus()` (stable, for status dots) vs `useSseEvents()` (mutates per event) to avoid cascading re-renders; `useSse()` is the composite.
 
+## API keys (service accounts)
+
+`pages/settings/api-keys.tsx` with `api/service-accounts.ts`: the tenant's service accounts, the machines that call the API (D-46), each with roles and API keys. The tab and the route are gated on `ServiceAccounts.View` (`API_KEYS_GATE` in `nav-data.ts`); creating, deleting and the keys need `ServiceAccounts.Manage`, and giving roles also `Users.ManageRoles`. A new key's secret is shown once in a dialog and kept nowhere else: no state outside it, no storage. A machine exchanges its key at `POST /api/v1/identity/token/key` for a short access token.
+
 ## Impersonation
 
 `AuthProvider` derives `ImpersonationInfo` from `impersonation` of `GET /identity/me` and exposes `stopImpersonation` (`POST /impersonation/end`, a token route of the BFF). **Starting is off for now** (`.claude/rules/security.md`): the API's answer to a start carries a token the BFF can't keep yet, so the user page's "Start read-only" is disabled with the reason, and the dashboard no longer reads a token from the admin console's handoff.

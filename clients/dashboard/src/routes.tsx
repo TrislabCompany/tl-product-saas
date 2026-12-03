@@ -4,7 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/auth/protected-route";
 import { RouteGuard } from "@/auth/route-guard";
 import type { RouteGate } from "@/auth/route-gate";
-import { BRANDING_GATE, navGate } from "@/components/layout/nav-data";
+import { API_KEYS_GATE, BRANDING_GATE, navGate } from "@/components/layout/nav-data";
 import { RouteError } from "@/components/route-error";
 import { RouteFallback } from "@/components/route-fallback";
 import { loadNamespaces, type LazyNamespace } from "@/i18n";
@@ -210,7 +210,7 @@ export const router = createBrowserRouter([
               { path: "appearance", element: withSuspense(<AppearanceSettings />) },
               { path: "branding", element: guarded(BRANDING_GATE, <BrandingSettings />) },
               { path: "notifications", element: withSuspense(<NotificationsSettings />) },
-              { path: "api-keys", element: withSuspense(<ApiKeysSettings />) },
+              { path: "api-keys", element: guarded(API_KEYS_GATE, <ApiKeysSettings />) },
             ],
           },
         ],
