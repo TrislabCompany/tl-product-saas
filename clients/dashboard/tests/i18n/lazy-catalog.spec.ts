@@ -4,8 +4,9 @@ import { installShellMocks } from "../helpers/shell-mocks";
 
 // Only en-US ships in the main bundle; sl-SI is one lazy chunk per namespace (src/locales/sl-SI/<namespace>.json). That makes
 // two failure modes possible that a static import could not have: a sl-SI user seeing English
-// until the chunk lands, and a catalog that never arrives. In dev the "chunk" is the module request
-// for each src/locales/sl-SI/<namespace>.json.
+// until the chunk lands, and a catalog that never arrives. The tests run the built app, where each is
+// assets/sl-SI-<namespace>-<hash>.js (vite.config.ts names them); on the dev server it is the module request for each
+// src/locales/sl-SI/<namespace>.json.
 const PT_BR_CATALOG = /\/(src\/locales\/sl-SI|assets\/sl-SI-)/;
 
 test.describe("lazy sl-SI catalog", () => {
@@ -38,7 +39,7 @@ test.describe("lazy sl-SI catalog", () => {
       }).observe(document, { childList: true, subtree: true, characterData: true });
     });
     // A slow catalog is what turns a missing await into a visible English first paint; on a fast
-    // local dev server the lazy route chunk alone can hide it.
+    // machine the lazy route chunk alone can hide it.
     await page.route(PT_BR_CATALOG, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 750));
       await route.continue();

@@ -33,8 +33,8 @@ async function grantPermissions(page: Page, perms: readonly string[]) {
 
 /**
  * Track GET /audits requests. `sent` counts every attempt; `count` only the ones
- * that complete — the dev server runs React StrictMode, whose mount → unmount →
- * mount cancels the first in-flight fetch (a dev-only double request).
+ * that complete. On the dev server React StrictMode's mount → unmount → mount
+ * cancels the first in-flight fetch (a dev-only double request); the tests run the built app, where the two match.
  */
 function countAuditCalls(page: Page) {
   const counter = { count: 0, sent: 0 };

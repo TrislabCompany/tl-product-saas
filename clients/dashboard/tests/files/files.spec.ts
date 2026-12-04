@@ -2,8 +2,8 @@
 // list, the My files / Shared tab switch, the empty states, and the upload
 // dropzone affordance. All API calls are mocked via page.route; the authed
 // session is seeded into localStorage and the global shell calls are stubbed
-// by installShellMocks. Browser: chromium only, run against the already-
-// running Vite dev server.
+// by installShellMocks. Browser: chromium only, run against the built
+// app (playwright.config.ts).
 //
 // Gotcha note: the list renders BOTH a hidden mobile card and a desktop row,
 // so the same filename matches twice. Row assertions therefore use .last()

@@ -6,7 +6,7 @@
 // routes to the dedicated /impersonation-ended page instead of leaving a dead
 // error banner under a half-loaded dashboard.
 //
-// Browser: chromium only, run against the already-running Vite dev server.
+// Browser: chromium only, run against the built app (playwright.config.ts).
 
 import { expect, test } from "@playwright/test";
 import { mockProblemDetails } from "../helpers/api-mocks";
@@ -25,8 +25,8 @@ test.beforeEach(async ({ page }) => {
 
 test.describe("impersonation revoked mid-session", () => {
   test("a 401 on an impersonation session routes to the terminal page", async ({ page }) => {
-    // The products list 401s the moment the grant is revoked. The dev build
-    // surfaces the JwtBearer rejection reason on the ProblemDetails.
+    // The products list 401s the moment the grant is revoked. Only a dev build
+    // would show the JwtBearer rejection reason; the tests run the production build.
     await mockProblemDetails(page, "**/api/v1/catalog/products**", 401, {
       title: "Unauthorized",
       detail: "Authentication is required to access this resource.",

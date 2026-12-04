@@ -7,6 +7,7 @@ import {
   TEST_USER,
 } from "../helpers/auth-seed";
 import { installShellMocks } from "../helpers/shell-mocks";
+import { APP_LOAD_TIMEOUT, chooseLanguage, openApp } from "../helpers/app-ready";
 
 // Task 10 — the topbar language switcher. Switching to Slovenščina must:
 //  (a) localize the UI in place (the "Language" section label becomes "Jezik"),
@@ -64,13 +65,13 @@ test.describe("language switcher", () => {
     });
 
 
-    await page.goto("/");
+    await openApp(page, "/");
 
     // Open the profile dropdown, then the (default en-US) language section.
     await page.getByRole("button", { name: /open profile menu/i }).click();
     await expect(page.getByText("Language", { exact: true })).toBeVisible();
 
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+    await chooseLanguage(page, "Slovenščina", "sl-SI");
 
     // (b) the chosen locale was persisted, name preserved (no data loss). Poll
     // the captured body: the route handler that assigns it runs asynchronously.
@@ -131,7 +132,7 @@ test.describe("language switcher", () => {
     });
 
 
-    await page.goto("/");
+    await openApp(page, "/");
 
     // The dropdown and language list render from i18n/SUPPORTED, not the profile,
     // so the menu is usable while the (gated) profile GET is still pending.
@@ -140,8 +141,10 @@ test.describe("language switcher", () => {
 
     const putRequest = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/profile") && r.method() === "PUT",
+      // Spans the catalog load before the save.
+      { timeout: APP_LOAD_TIMEOUT },
     );
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+    await chooseLanguage(page, "Slovenščina", "sl-SI");
 
     // Only now let the profile reads resolve: updateMyProfile's own GET feeds the PUT.
     releaseGet();
@@ -190,13 +193,15 @@ test.describe("language switcher", () => {
         });
       });
 
-      await page.goto("/");
+      await openApp(page, "/");
       await page.getByRole("button", { name: /open profile menu/i }).click();
 
       const putRequest = page.waitForRequest(
         (r) => r.url().includes("/api/v1/identity/profile") && r.method() === "PUT",
+        // Spans the catalog load before the save.
+        { timeout: APP_LOAD_TIMEOUT },
       );
-      await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+      await chooseLanguage(page, "Slovenščina", "sl-SI");
       const putBody = (await putRequest).postDataJSON() as { phoneNumber?: string | null };
 
       expect(putBody.phoneNumber).toBe(stored);
@@ -243,9 +248,9 @@ test.describe("language switcher", () => {
       });
     });
 
-    await page.goto("/");
+    await openApp(page, "/");
     await page.getByRole("button", { name: /open profile menu/i }).click();
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+    await chooseLanguage(page, "Slovenščina", "sl-SI");
 
     await expect.poll(() => sentIfMatch.length).toBe(1);
     expect(sentIfMatch[0]).toBe('"stamp-1"');
@@ -299,11 +304,11 @@ test.describe("language switcher", () => {
       });
     });
 
-    await page.goto("/settings/profile");
+    await openApp(page, "/settings/profile", page.locator("#first-name"));
     await expect(page.locator("#first-name")).toHaveValue("Alice");
 
     await page.getByRole("button", { name: /open profile menu/i }).click();
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+    await chooseLanguage(page, "Slovenščina", "sl-SI");
     await expect.poll(() => sentIfMatch.length).toBe(1);
     await page.keyboard.press("Escape");
 
@@ -369,13 +374,13 @@ test.describe("language switcher during impersonation", () => {
       await route.fulfill({ status: 500 });
     });
 
-    await page.goto("/");
+    await openApp(page, "/");
 
     // The target's sl-SI did not leak into the operator's shell.
     await page.getByRole("button", { name: /open profile menu/i }).click();
     await expect(page.getByText("Language", { exact: true })).toBeVisible();
 
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+    await chooseLanguage(page, "Slovenščina", "sl-SI");
 
     // The switch still applies client-side…
     await expect(page.getByText("Jezik", { exact: true })).toBeVisible();
@@ -418,9 +423,9 @@ test.describe("language switcher when the save fails", () => {
         }),
       });
     });
-    await page.goto("/");
+    await openApp(page, "/");
     await page.getByRole("button", { name: /open profile menu/i }).click();
-    await page.getByRole("menuitem", { name: "Slovenščina" }).click();
+    await chooseLanguage(page, "Slovenščina", "sl-SI");
     // The switch still applies locally…
     await expect(page.getByText("Jezik", { exact: true })).toBeVisible();
     // …and the user is told it did not stick.

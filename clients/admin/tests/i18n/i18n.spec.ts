@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks, ADMIN_PERMS, paged } from "../helpers/shell-mocks";
 import { mockJsonResponse } from "../helpers/api-mocks";
+import { APP_LOAD_TIMEOUT, openApp } from "../helpers/app-ready";
 
 // These specs cover Task 8 (i18n bootstrap) + Task 9 (Accept-Language header).
 // The dashboard route ("/") renders the AppShell + Topbar; the Topbar's profile
@@ -21,13 +22,9 @@ test.beforeEach(async ({ page }) => {
 
 test.describe("i18n", () => {
   test("app boots with i18n initialized", async ({ page }) => {
-    await page.goto("/");
-
     // The Topbar (which consumes the i18n instance for the profile-locale sync)
     // rendered → initI18n() resolved and React mounted.
-    await expect(
-      page.getByRole("button", { name: /open profile menu/i }),
-    ).toBeVisible({ timeout: 10_000 });
+    await openApp(page, "/");
   });
 
   test("apiFetch sends Accept-Language matching the active locale", async ({ page }) => {
@@ -54,7 +51,8 @@ test.describe("i18n", () => {
 
     const profileReq = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/profile") && r.method() === "GET",
-      { timeout: 10_000 },
+      // The app sends it once it has booted and restored the session.
+      { timeout: APP_LOAD_TIMEOUT },
     );
     await page.goto("/");
     // Read off the resolved request, not off a variable the route handler assigns:
@@ -90,7 +88,8 @@ test.describe("i18n", () => {
 
     const profileReq = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/profile") && r.method() === "GET",
-      { timeout: 10_000 },
+      // The app sends it once it has booted and restored the session.
+      { timeout: APP_LOAD_TIMEOUT },
     );
     await page.goto("/?culture=sl-SI");
     // Read off the resolved request, not off a variable the route handler assigns:
@@ -106,10 +105,8 @@ test.describe("i18n", () => {
 // language.
 test.describe("document language", () => {
   test("html[lang] follows the active locale", async ({ page }) => {
-    await page.goto("/?culture=sl-SI");
-    await expect(page.locator("html")).toHaveAttribute("lang", "sl-SI");
+    await openApp(page, "/?culture=sl-SI", page.locator('html[lang="sl-SI"]'));
 
-    await page.goto("/?culture=en-US");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+    await openApp(page, "/?culture=en-US", page.locator('html[lang="en-US"]'));
   });
 });
