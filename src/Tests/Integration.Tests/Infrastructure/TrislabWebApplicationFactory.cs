@@ -38,6 +38,9 @@ public class TrislabWebApplicationFactory : WebApplicationFactory<Program>, IAsy
     /// <summary>The shared host's audit configurator; see <see cref="PrimaryHostStaticsRestorer"/>.</summary>
     internal static AuditingConfigurator? PrimaryAuditingConfigurator { get; private set; }
 
+    /// <summary>The registrations of the host, as the host builds them (read by the settings manifest checks).</summary>
+    internal IServiceCollection? HostServices { get; private set; }
+
     private static readonly SemaphoreSlim _migrationLock = new(1, 1);
 
     // ModuleLoader keeps process-wide state that CreateHost resets, so two factories (one per tenancy mode)
@@ -208,6 +211,9 @@ public class TrislabWebApplicationFactory : WebApplicationFactory<Program>, IAsy
 
         builder.ConfigureServices(services =>
         {
+            // The host's registrations, for the checks of the settings manifest (ConfigManifestTests).
+            HostServices = services;
+
             // Stamp the connection IP from a test header so forwarded-headers trust checks are testable.
             services.AddSingleton<IStartupFilter, TestRemoteIpStartupFilter>();
 
@@ -286,16 +292,20 @@ public class TrislabWebApplicationFactory : WebApplicationFactory<Program>, IAsy
             .ToList();
         foreach (var d in toRemove) services.Remove(d);
 
-        services.Configure<Trislab.Framework.Storage.S3.S3StorageOptions>(opts =>
-        {
-            opts.Bucket = S3Bucket;
-            opts.ServiceUrl = S3ServiceUrl;
-            opts.AccessKey = S3AccessKey;
-            opts.SecretKey = S3SecretKey;
-            opts.ForcePathStyle = true;
-            opts.PublicRead = false;
-            opts.Region = "us-east-1";
-        });
+        // Validated at start like every options class (ConfigManifestTests checks it).
+        services.AddOptions<Trislab.Framework.Storage.S3.S3StorageOptions>()
+            .Configure(opts =>
+            {
+                opts.Bucket = S3Bucket;
+                opts.ServiceUrl = S3ServiceUrl;
+                opts.AccessKey = S3AccessKey;
+                opts.SecretKey = S3SecretKey;
+                opts.ForcePathStyle = true;
+                opts.PublicRead = false;
+                opts.Region = "us-east-1";
+            })
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddSingleton<IAmazonS3>(_ => CreateRustFsClient());
         // S3StorageService presigns through a keyed client; tests reach RustFS on one address, so it matches.
