@@ -96,7 +96,7 @@ internal static class WebPlatformSettings
 
     /// <summary>An app's https origins (a host and a port only); anything else is no origin.</summary>
     private static List<string> Origins(Dictionary<string, string[]> apps, string app) =>
-        apps.TryGetValue(app, out var origins)
+        apps.TryGetValue(app, out var origins) && origins is not null
             ? origins
                 .Where(o => Uri.TryCreate(o, UriKind.Absolute, out var uri)
                     && uri.Scheme == Uri.UriSchemeHttps && uri.AbsolutePath == "/" && string.IsNullOrEmpty(uri.Query)

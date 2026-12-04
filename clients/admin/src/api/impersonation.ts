@@ -49,8 +49,9 @@ export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 export function startImpersonation(input: {
   requestId: string;
   durationMinutes?: number;
-}): Promise<ImpersonationResponse> {
-  return apiFetch<ImpersonationResponse>(`/api/v1/identity/impersonation/start`, {
+}): Promise<void> {
+  // The BFF keeps the token the API answers and gives the page none: there is nothing to read from the answer.
+  return apiFetch<void>(`/api/v1/identity/impersonation/start`, {
     method: "POST",
     body: JSON.stringify({
       requestId: input.requestId,

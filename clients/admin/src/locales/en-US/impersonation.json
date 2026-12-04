@@ -94,5 +94,6 @@
   "requests.starting": "Starting…",
   "requests.toast.started": "Read-only impersonation started · {{minutes}} min",
   "requests.toast.startedDesc": "Opened the dashboard as {{name}}. End it from the dashboard tab.",
-  "requests.toast.startFailed": "Could not start the impersonation"
+  "requests.toast.startFailed": "Could not start the impersonation",
+  "requests.toast.handoffFailed": "The impersonation started, but the hand-over to the dashboard failed ({{reason}}). End it from the tenant's active sessions and ask for a new approval."
 }

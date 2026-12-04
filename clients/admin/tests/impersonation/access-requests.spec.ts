@@ -84,8 +84,6 @@ test("the dialog asks the user for access with a reason; it starts nothing", asy
   await expect(dialog).toBeHidden();
 });
 
-
-// this page: starting waits for the framework (D-46, no token in the browser).
 test("a pending request waits; an approved one starts through the BFF and is handed to the dashboard", async ({ page }) => {
   const calls: string[] = [];
   let startBody: unknown;

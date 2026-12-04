@@ -264,6 +264,25 @@ public sealed class DashboardWebTests : IAsyncLifetime
         set["Bff:Impersonation:AllowedOrigins:1"].ShouldBeNull();
     }
 
+    [Theory]
+    [InlineData("http://admin.example.com")]
+    [InlineData("https://admin.example.com/path")]
+    [InlineData("https://user@admin.example.com")]
+    [InlineData("https://admin.example.com?x=1")]
+    public void Takes_no_origin_from_the_platforms_urls_that_is_not_an_https_origin(string origin)
+    {
+        var configuration = new ConfigurationManager();
+        configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Bff:App"] = "dashboard",
+            ["PLATFORM_PUBLIC_URLS"] = "{\"admin\":[\"" + origin + "\"],\"dashboard\":null}",
+        });
+
+        web::App.Web.WebPlatformSettings.AddWebPlatformSettings(configuration);
+
+        configuration["Bff:Impersonation:AllowedOrigins:0"].ShouldBeNull();
+    }
+
     [Fact]
     public void Takes_the_stamps_apps_when_no_upstream_is_set()
     {

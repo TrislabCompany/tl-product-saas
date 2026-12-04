@@ -69,7 +69,12 @@ function RequestRow({ request: r }: { request: ImpersonationRequestDto }) {
   const start = useMutation({
     mutationFn: async () => {
       await startImpersonation({ requestId: r.id });
-      await handOffImpersonation(DASHBOARD_TARGET);
+      try {
+        await handOffImpersonation(DASHBOARD_TARGET);
+      } catch (err) {
+        // The request started and can't start again: say that the handoff failed, not the start.
+        throw new Error(t("requests.toast.handoffFailed", { reason: describeError(err) }));
+      }
     },
     onError: (err) => toast.error(t("requests.toast.startFailed"), { description: describeError(err) }),
   });
