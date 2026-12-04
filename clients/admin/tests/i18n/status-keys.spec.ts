@@ -86,42 +86,23 @@ test("a status the server added after this build has no key, so the badge shows 
   expect(statusKey(IMPERSONATION_STATUS_KEYS, "Active")).toBe("status.active");
 });
 
-// The permission matrix is the other place keys are built at run time, and the largest: eight
-// groups and thirty-plus entries, rendered on the role detail screen. The English text stays in
-// permissions.ts as the fallback, so a missing key degrades rather than showing "perm.entry.x" —
-// but degrading means an English row in a Slovenian table, which is what this catches.
+// The permission matrix is the other place keys are built at run time, and the largest: the role editor reads the
+// server's catalog and labels each group `perm.group.{Resource}` and each entry `perm.entry.{name}`, falling back to
+// the resource name and the server's English description. Falling back means an English row in a Slovenian table,
+// which is what this catches for every permission the console names in permissions.ts.
 test.describe("permission catalog keys", () => {
-  test("every group and entry has a label in both locales", () => {
+  test("every permission the console names has a group and entry label in both locales", () => {
     const source = readFileSync(path.resolve("src/lib/permissions.ts"), "utf8");
-    const groups = [...source.matchAll(/key: "([^"]+)",/g)].map((m) => m[1]);
-    // The catalog holds the permission VALUE at run time ("Permissions.Users.Create"), not the
-    // identifier it is written with, so resolve the constants the same way the app does.
-    const values = new Map<string, string>();
-    for (const constant of source.matchAll(
-      /export const (\w+) = Object\.freeze\(\{([\s\S]*?)\r?\n\} as const\);/g,
-    )) {
-      for (const group of constant[2].matchAll(/(\w+): \{([^}]*)\}/g)) {
-        for (const entry of group[2].matchAll(/(\w+): "([^"]+)"/g)) {
-          values.set(`${constant[1]}.${group[1]}.${entry[1]}`, entry[2]);
-        }
-      }
-      for (const entry of constant[2].matchAll(/^ {2}(\w+): "([^"]+)",/gm)) {
-        values.set(`${constant[1]}.${entry[1]}`, entry[2]);
-      }
-    }
-    const entries = [...source.matchAll(/name: ([A-Za-z.]+),\s*description:/g)].map((m) => {
-      const value = values.get(m[1]);
-      expect(value, `${m[1]} does not resolve to a permission string`).toBeDefined();
-      return value!;
-    });
-    expect(groups.length).toBeGreaterThan(0);
-    expect(entries.length).toBeGreaterThan(0);
+    const names = [...source.matchAll(/"(Permissions\.[A-Za-z.]+)"/g)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(0);
+    // The resource is everything between "Permissions." and the action, as the server's catalog reports it.
+    const resources = new Set(names.map((name) => name.split(".").slice(1, -1).join(".")));
 
     const en = readCatalog("en-US", "roles");
     const sl = readCatalog("sl-SI", "roles");
     const expected = [
-      ...groups.flatMap((key) => [`perm.group.${key}`, `perm.blurb.${key}`]),
-      ...entries.map((name) => `perm.entry.${name}`),
+      ...[...resources].map((resource) => `perm.group.${resource}`),
+      ...names.map((name) => `perm.entry.${name}`),
     ];
 
     expect(expected.filter((key) => !(key in en) || !(key in sl))).toEqual([]);

@@ -1,12 +1,10 @@
 /**
- * Permission strings + catalog mirrored from the server's *Permissions.cs
- * registries. Kept here so:
- *   1. Route guards stay typo-proof (`IdentityPermissions.Users.View`).
- *   2. The Role editor can render every assignable permission grouped
- *      by category without an extra round-trip.
+ * Permission names the console's route guards, menu and buttons check, mirrored from the server's *Permissions.cs
+ * registries so a guard can't carry a typo (`IdentityPermissions.Users.View`).
  *
- * If the server registry adds permissions, mirror them here — there is no
- * runtime fetch (no /permissions catalog endpoint exists).
+ * Only names live here. The role editor reads every assignable permission, with its description, from the server's
+ * catalog (`GET /api/v1/identity/permissions/catalog`, `src/api/roles.ts`), so a new server permission shows there
+ * without a change here. Mirror a constant only when a guard or a button needs it.
  * Convention follows the server: `Permissions.{Resource}.{Action}`.
  */
 
@@ -89,147 +87,17 @@ export const WebhooksPermissions = Object.freeze({
   },
 } as const);
 
-// ─── Catalog (drives the Role editor) ───────────────────────────────────
+export const NotificationPermissions = Object.freeze({
+  Inbox: {
+    View: "Permissions.Notifications.Inbox.View",
+    MarkRead: "Permissions.Notifications.Inbox.MarkRead",
+  },
+} as const);
 
-export type PermissionEntry = {
-  name: string;
-  description: string;
-  /** Only assignable on root-tenant (cross-tenant) roles. */
-  root?: boolean;
-  /** Granted by default to authenticated users via the basic role. */
-  basic?: boolean;
-};
-
-export type PermissionGroup = {
-  /** Stable catalog key. The English `category`/`blurb`/`description` below stay as the
-   *  fallback, so an untranslated group still reads. */
-  key: string;
-  /** UI-facing category name. */
-  category: string;
-  /** Section blurb shown under the heading. */
-  blurb: string;
-  entries: PermissionEntry[];
-};
-
-export const PERMISSION_CATALOG: readonly PermissionGroup[] = [
-  {
-    key: "tenants",
-    category: "Tenants",
-    blurb: "Provision and operate tenants. Reserved for the root-tenant operator.",
-    entries: [
-      { name: MultitenancyPermissions.Tenants.View, description: "View tenants", root: true },
-      { name: MultitenancyPermissions.Tenants.Create, description: "Create tenants", root: true },
-      { name: MultitenancyPermissions.Tenants.Update, description: "Update tenants", root: true },
-      { name: MultitenancyPermissions.Tenants.UpgradeSubscription, description: "Upgrade tenant subscription", root: true },
-    ],
+/** The platform's own permissions (the framework's SystemPermissions). */
+export const SystemPermissions = Object.freeze({
+  /** The health report with every check's details (`GET /api/health/details`); not Basic. */
+  Health: {
+    View: "Permissions.Health.View",
   },
-  {
-    key: "users",
-    category: "Users",
-    blurb: "Manage tenant user accounts and their assigned roles.",
-    entries: [
-      { name: IdentityPermissions.Users.View, description: "View users", basic: true },
-      { name: IdentityPermissions.Users.Search, description: "Search users" },
-      { name: IdentityPermissions.Users.Create, description: "Create users" },
-      { name: IdentityPermissions.Users.Update, description: "Update users" },
-      { name: IdentityPermissions.Users.Delete, description: "Delete users" },
-      { name: IdentityPermissions.Users.Export, description: "Export users" },
-      { name: IdentityPermissions.Users.ManageRoles, description: "Assign roles to users" },
-      { name: IdentityPermissions.Users.Impersonate, description: "Impersonate another user" },
-      { name: IdentityPermissions.Users.RestoreAdmin, description: "Restore a tenant's admin access", root: true },
-      { name: IdentityPermissions.Users.Lock, description: "Lock or unlock accounts", root: true },
-      { name: IdentityPermissions.Users.InviteToTenant, description: "Invite users in a tenant's name", root: true },
-    ],
-  },
-  {
-    key: "roles",
-    category: "Roles",
-    blurb: "Manage role definitions and their permission grants.",
-    entries: [
-      { name: IdentityPermissions.Roles.View, description: "View roles", basic: true },
-      { name: IdentityPermissions.Roles.Create, description: "Create roles" },
-      { name: IdentityPermissions.Roles.Update, description: "Update roles" },
-      { name: IdentityPermissions.Roles.Delete, description: "Delete roles" },
-      { name: IdentityPermissions.RoleClaims.View, description: "View role claims", basic: true },
-      { name: IdentityPermissions.RoleClaims.Update, description: "Update role claims" },
-      { name: IdentityPermissions.UserRoles.View, description: "View user-role assignments", basic: true },
-      { name: IdentityPermissions.UserRoles.Update, description: "Update user-role assignments" },
-    ],
-  },
-  {
-    key: "sessions",
-    category: "Sessions",
-    blurb: "View and revoke active sessions.",
-    entries: [
-      { name: IdentityPermissions.Sessions.View, description: "View my sessions", basic: true },
-      { name: IdentityPermissions.Sessions.Revoke, description: "Revoke my sessions", basic: true },
-      { name: IdentityPermissions.Sessions.ViewAll, description: "View all tenant sessions" },
-      { name: IdentityPermissions.Sessions.RevokeAll, description: "Revoke any session" },
-    ],
-  },
-  {
-    key: "serviceAccounts",
-    category: "Service accounts",
-    blurb: "Machine identities with roles, and their API keys.",
-    entries: [
-      { name: IdentityPermissions.ServiceAccounts.View, description: "View service accounts" },
-      { name: IdentityPermissions.ServiceAccounts.Manage, description: "Manage service accounts and their API keys" },
-    ],
-  },
-  {
-    key: "signInPolicy",
-    category: "Sign-in policy",
-    blurb: "Whether the tenant's members must sign in with single sign-on.",
-    entries: [
-      { name: IdentityPermissions.SignInPolicy.View, description: "View the sign-in policy" },
-      { name: IdentityPermissions.SignInPolicy.Manage, description: "Require or lift single sign-on" },
-    ],
-  },
-  {
-    key: "billing",
-    category: "Billing",
-    blurb: "Inspect and manage tenant subscriptions and invoices.",
-    entries: [
-      { name: BillingPermissions.View, description: "View billing", basic: true },
-      { name: BillingPermissions.Manage, description: "Manage billing — plans, subscriptions, invoices" },
-    ],
-  },
-  {
-    key: "audits",
-    category: "Audit trails",
-    blurb: "Inspect security and entity-change audit events.",
-    entries: [
-      { name: AuditingPermissions.AuditTrails.View, description: "View audit trails", basic: true },
-      {
-        name: AuditingPermissions.AuditTrails.ViewCrossTenant,
-        description: "View audit trails across tenants",
-        root: true,
-      },
-    ],
-  },
-  {
-    key: "impersonation",
-    category: "Impersonation",
-    blurb: "Inspect and revoke active impersonation sessions. Revocation invalidates the issued token immediately.",
-    entries: [
-      { name: IdentityPermissions.Impersonation.View, description: "View impersonation grants" },
-      { name: IdentityPermissions.Impersonation.Revoke, description: "Revoke active impersonation grants" },
-      { name: IdentityPermissions.Impersonation.Respond, description: "Answer requests to impersonate you", basic: true },
-    ],
-  },
-  {
-    key: "webhooks",
-    category: "Webhooks",
-    blurb: "Manage outbound webhook subscriptions and inspect their deliveries.",
-    entries: [
-      { name: WebhooksPermissions.Subscriptions.View, description: "View webhook subscriptions & deliveries", basic: true },
-      { name: WebhooksPermissions.Subscriptions.Create, description: "Create webhook subscriptions" },
-      { name: WebhooksPermissions.Subscriptions.Delete, description: "Delete webhook subscriptions" },
-      { name: WebhooksPermissions.Subscriptions.Test, description: "Send test webhook deliveries" },
-    ],
-  },
-];
-
-export const ALL_PERMISSION_NAMES: readonly string[] = PERMISSION_CATALOG.flatMap((g) =>
-  g.entries.map((e) => e.name),
-);
+} as const);

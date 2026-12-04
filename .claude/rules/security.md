@@ -26,7 +26,6 @@ What this product keeps. Parts marked "step 38b" are decided and not built yet.
 - **Sign-in** is e-mail and password, with the authenticator code when the account has one, or single sign-on through the BFF (Trislab's Entra ID in the starter, configuration only: `docs/configuration.md` section 4b). Both apps have both.
 - **Machines use service accounts** (step 38b): the dashboard's API keys page (a placeholder today) creates a key a tenant admin gives roles to; the key is shown once, stored hashed, expires and can be revoked.
 - **OpenAPI and Scalar** are on in Development and off in Production (`appsettings.json` is off, `appsettings.Development.json` turns it on); from step 38b they also need a permission wherever they are on.
-- **Known holes, fixed in step 38b:** the admin console copies the permission list by hand (`frontend/admin.md`); its `health` and `notifications` routes have no guard; `GET /` answers an anonymous "hello world".
 
 ## CORS (`Web/Cors/`) — the SignalR gotcha
 

@@ -40,7 +40,7 @@ Before you write a new entity, module, endpoint group or page, look in the frame
 
 ## The client side of a module (D-45)
 
-A framework module's pages become a package `@trislabcompany/module-<name>` (the first, `module-identity`, comes with step 38b; Chat and Tickets follow in step 39). Until then the pages live in `clients/`, and the same rules hold for them and for a product's own features:
+A framework module's pages become a package `@trislabcompany/module-<name>` (the first, `module-identity`, is the dashboard's identity pages since step 38b; Chat and Tickets follow in step 39). Until then their pages live in `clients/`, and the same rules hold for them and for a product's own features:
 
 - A module or feature exposes only its index: pages, sections, an API client typed like its `.Contracts`, its translation namespace, its routes and sections as values. Nothing imports its internals.
 - It calls `/api` relative to its own origin and never reads, stores or sends a token itself (the BFF takes the token out of the browser in step 38b; until then only `src/auth/` touches it).

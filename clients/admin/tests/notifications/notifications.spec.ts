@@ -70,3 +70,17 @@ test.describe("notifications inbox", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("the notifications guard", () => {
+  test("without Notifications.Inbox.View the inbox is forbidden", async ({ page }) => {
+    const perms = ADMIN_PERMS.filter((p) => p !== "Permissions.Notifications.Inbox.View");
+    await installAdminShellMocks(page, perms);
+
+    await page.goto("/notifications");
+
+    await expect(page.getByText("You don't hold the permissions to view this surface.")).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.getByText("Permissions.Notifications.Inbox.View", { exact: true })).toBeVisible();
+  });
+});
