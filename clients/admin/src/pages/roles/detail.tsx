@@ -9,9 +9,12 @@ import { ArrowLeft, Lock, Shield, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   deleteRole,
+  getPermissionCatalog,
   getRoleWithPermissions,
+  groupPermissions,
   updateRolePermissions,
   upsertRole,
+  type PermissionGroup,
   type RoleDto,
 } from "@/api/roles";
 import { Button } from "@/components/ui/button";
@@ -24,10 +27,6 @@ import {
   LoadingRow,
   SettingsSection,
 } from "@/components/list";
-import {
-  PERMISSION_CATALOG,
-  type PermissionGroup,
-} from "@/lib/permissions";
 import { ApiRequestError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import type { TFunction } from "i18next";
@@ -245,6 +244,13 @@ function PermissionEditor({ role, disabled }: { role: RoleDto; disabled: boolean
   const queryClient = useQueryClient();
   const initial = useMemo(() => new Set(role.permissions ?? []), [role.permissions]);
   const [selected, setSelected] = useState<Set<string>>(initial);
+  // Every assignable permission comes from the server's registry; the console keeps no copy.
+  const catalogQuery = useQuery({
+    queryKey: ["permissions", "catalog"],
+    queryFn: getPermissionCatalog,
+    staleTime: 5 * 60_000,
+  });
+  const groups = useMemo(() => groupPermissions(catalogQuery.data ?? []), [catalogQuery.data]);
 
   // Re-seed from the server whenever the role's permissions change (adjusted
   // during render rather than in an effect).
@@ -273,10 +279,7 @@ function PermissionEditor({ role, disabled }: { role: RoleDto; disabled: boolean
     },
   });
 
-  const total = useMemo(
-    () => PERMISSION_CATALOG.reduce((sum, g) => sum + g.entries.length, 0),
-    [],
-  );
+  const total = catalogQuery.data?.length ?? 0;
   const dirty = useMemo(() => !sameSet(selected, initial), [selected, initial]);
 
   const toggle = (name: string) => {
@@ -352,28 +355,32 @@ function PermissionEditor({ role, disabled }: { role: RoleDto; disabled: boolean
       }
     >
       <div className="space-y-4">
-        {PERMISSION_CATALOG.map((group) => {
+        {catalogQuery.isError && <ErrorBand message={t("detail.perm.catalogError")} />}
+        {catalogQuery.isLoading && <LoadingRow label={t("detail.perm.catalogLoading")} />}
+        {groups.map((group) => {
           const groupCount = group.entries.filter((e) => selected.has(e.name)).length;
           const allOn = groupCount === group.entries.length;
           const someOn = groupCount > 0 && groupCount < group.entries.length;
+          // A resource the console has no text for shows its name and no blurb.
+          const blurb = t(`perm.blurb.${group.resource}`, { defaultValue: "" });
           return (
             <div
-              key={t(`perm.group.${group.key}`, { defaultValue: group.category })}
+              key={group.resource}
               className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-muted)]/40 px-4 py-3">
                 <div className="min-w-0">
                   <div className="flex items-baseline gap-3">
                     <h3 className="text-[13px] font-semibold tracking-tight text-[var(--color-foreground)]">
-                      {group.category}
+                      {t(`perm.group.${group.resource}`, { defaultValue: group.resource })}
                     </h3>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
                       {String(groupCount).padStart(2, "0")} / {String(group.entries.length).padStart(2, "0")}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11.5px] text-[var(--color-muted-foreground)]">
-                    {t(`perm.blurb.${group.key}`, { defaultValue: group.blurb })}
-                  </p>
+                  {blurb && (
+                    <p className="mt-0.5 text-[11.5px] text-[var(--color-muted-foreground)]">{blurb}</p>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -437,12 +444,12 @@ function PermissionEditor({ role, disabled }: { role: RoleDto; disabled: boolean
                             >
                               {t(`perm.entry.${entry.name}`, { defaultValue: entry.description })}
                             </span>
-                            {entry.root && (
+                            {entry.isRoot && (
                               <span className="rounded-full bg-warning/16 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--color-warning)]">
                                 {t("detail.perm.rootBadge")}
                               </span>
                             )}
-                            {entry.basic && (
+                            {entry.isBasic && (
                               <span className="rounded-full bg-info/16 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--color-info)]">
                                 {t("detail.perm.basicBadge")}
                               </span>

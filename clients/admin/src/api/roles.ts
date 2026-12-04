@@ -5,6 +5,15 @@ type Schemas = components["schemas"];
 
 export type RoleDto = Schemas["RoleDto"];
 
+/** One permission of the server's catalog: its name, description, resource and whether it is Basic or root-only. */
+export type PermissionCatalogEntryDto = Schemas["PermissionCatalogEntryDto"];
+
+/** The permissions of one resource, in the order the catalog lists them. */
+export type PermissionGroup = {
+  resource: string;
+  entries: PermissionCatalogEntryDto[];
+};
+
 export type UpsertRoleInput = {
   /** Pass empty string to create a new role; existing GUID to update. */
   id: string;
@@ -59,4 +68,23 @@ export function updateRolePermissions(input: UpdateRolePermissionsInput): Promis
     method: "PUT",
     body: JSON.stringify({ roleId: input.roleId, permissions: input.permissions }),
   });
+}
+
+/**
+ * Every permission a role here may hold, from the server's registry. The root tenant's catalog also has the
+ * root-only permissions; nothing is copied into the console, so a module's new permission shows by itself.
+ */
+export function getPermissionCatalog(): Promise<PermissionCatalogEntryDto[]> {
+  return apiFetch<PermissionCatalogEntryDto[]>(`${ROOT}/permissions/catalog`);
+}
+
+/** Buckets the catalog by resource, keeping the server's order (its registration order). */
+export function groupPermissions(entries: readonly PermissionCatalogEntryDto[]): PermissionGroup[] {
+  const groups = new Map<string, PermissionCatalogEntryDto[]>();
+  for (const entry of entries) {
+    const bucket = groups.get(entry.resource);
+    if (bucket) bucket.push(entry);
+    else groups.set(entry.resource, [entry]);
+  }
+  return [...groups].map(([resource, items]) => ({ resource, entries: items }));
 }

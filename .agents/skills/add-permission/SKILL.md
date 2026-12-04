@@ -41,7 +41,7 @@ The module already calls `PermissionConstants.Register({X}Permissions.All)` in `
 
 ## Step 3 — (admin only) mirror it
 
-`clients/admin/src/lib/permissions.ts` — add the matching string to the frozen tree (no runtime catalog endpoint exists; mirror by hand):
+`clients/admin/src/lib/permissions.ts` — when a route guard, menu item or button checks it, add the matching string to the frozen tree:
 
 ```ts
 export const {Module}Permissions = Object.freeze({
@@ -49,7 +49,7 @@ export const {Module}Permissions = Object.freeze({
 } as const);
 ```
 
-If it should appear in the Role editor UI, add a `PERMISSION_CATALOG` entry (`{ name, description, root?, basic? }` under the right category group).
+The role editor needs nothing: it reads every registered permission from `GET /api/v1/identity/permissions/catalog`, grouped by resource. Add `perm.group.{Resources}` (and, if useful, `perm.blurb.{Resources}`) to `src/locales/*/roles.json` for a readable group heading; without it the heading is the resource name.
 
 ## Step 4 — (admin only) gate the route
 
@@ -78,6 +78,6 @@ dotnet test src/Tests/{X}.Tests                 # the module's own tests
 
 - [ ] Server constant added to `{X}Permissions` **and** its `All` collection
 - [ ] Endpoint gated with `.RequirePermission(...)`; no duplicate `IRequiredPermissionMetadata`
-- [ ] (admin) mirrored in `lib/permissions.ts` (+ `PERMISSION_CATALOG` if role-editor-visible)
+- [ ] (admin) mirrored in `lib/permissions.ts` if a guard or button checks it (+ `perm.group.{Resources}` in `roles.json`)
 - [ ] (admin) route wrapped in `<RouteGuard perms={[…]}>`; permission added to `ADMIN_PERMS` test seed
 - [ ] Build green; admin `test:e2e` green

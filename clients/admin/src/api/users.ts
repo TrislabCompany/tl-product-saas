@@ -181,6 +181,25 @@ export async function toggleUserStatus(id: string, activateUser: boolean): Promi
   });
 }
 
+/**
+ * Locks an account in every tenant (product admins only, IdentityPermissions.Users.Lock): its sessions end, its
+ * tokens lose their permissions and its sign-ins are refused until it is unlocked. Audited with the reason.
+ */
+export async function lockAccount(id: string, reason: string): Promise<void> {
+  await apiFetch<void>(`${IDENTITY}/accounts/${encodeURIComponent(id)}/lock`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+/** Unlocks an account: it can sign in again; its old sessions stay ended. Audited with the reason. */
+export async function unlockAccount(id: string, reason: string): Promise<void> {
+  await apiFetch<void>(`${IDENTITY}/accounts/${encodeURIComponent(id)}/unlock`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
 export async function assignUserRoles(id: string, roles: UserRoleDto[]): Promise<string> {
   return apiFetch<string>(`${BASE}/${encodeURIComponent(id)}/roles`, {
     method: "POST",

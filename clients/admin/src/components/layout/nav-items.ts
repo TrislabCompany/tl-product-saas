@@ -17,6 +17,7 @@ import {
   BillingPermissions,
   IdentityPermissions,
   MultitenancyPermissions,
+  SystemPermissions,
   WebhooksPermissions,
 } from "@/lib/permissions";
 
@@ -118,6 +119,7 @@ export const sections: NavSection[] = [
         to: "/health",
         label: "health",
         icon: Activity,
+        perms: [SystemPermissions.Health.View],
       },
     ],
   },
