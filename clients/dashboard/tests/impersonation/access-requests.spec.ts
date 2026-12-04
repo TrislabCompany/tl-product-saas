@@ -7,7 +7,7 @@ import {
   seedImpersonationSession,
   TEST_USER,
 } from "../helpers/auth-seed";
-import { grantPermissions, installShellMocks, SHELL_PERMISSIONS } from "../helpers/shell-mocks";
+import { installShellMocks, SHELL_PERMISSIONS } from "../helpers/shell-mocks";
 
 // Impersonation only reads and needs the user's approval (D-44). The user answers every request in a notice
 // under the top bar; an actor (here a tenant Admin) requests access on a user's page and starts it once approved.
@@ -133,75 +133,5 @@ test.describe("while impersonating", () => {
 
     await expect(page.getByText(/read-only/i).first()).toBeVisible();
     await expect(page.getByRole("region", { name: "Requests to see your account" })).toHaveCount(0);
-  });
-});
-
-test.describe("a user's page", () => {
-  const BOB = {
-    id: "00000000-0000-0000-0000-0000000000b0",
-    userName: "bob",
-    firstName: "Bob",
-    lastName: "Patel",
-    email: "bob@acme.com",
-    isActive: true,
-    emailConfirmed: true,
-  };
-
-  async function openBob(page: Page, sent: unknown[]) {
-    await signIn(page, []);
-    await grantPermissions(page, ["Permissions.Users.Update", "Permissions.Users.Impersonate"]);
-    await mockJsonResponse(page, `**/api/v1/identity/users/${BOB.id}/roles`, []);
-    await mockJsonResponse(page, `**/api/v1/identity/users/${BOB.id}/sessions`, []);
-    await mockJsonResponse(page, `**/api/v1/identity/users/${BOB.id}`, BOB);
-    await mockJsonResponse(page, "**/api/v1/identity/impersonation/requests?**", sent, { method: "GET" });
-    await page.goto(`/identity/users/${BOB.id}`);
-    await expect(page.getByRole("heading", { name: "Bob Patel", level: 1 })).toBeVisible();
-  }
-
-  test("asks Bob for access with a reason; nothing starts yet", async ({ page }) => {
-    const posted: Record<string, unknown>[] = [];
-    let started = false;
-    await page.route("**/api/v1/identity/impersonation/requests", async (route) => {
-      posted.push(JSON.parse(route.request().postData() ?? "{}"));
-      await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(request({})) });
-    });
-    await page.route("**/api/v1/identity/impersonation/start", async (route) => {
-      started = true;
-      await route.abort();
-    });
-    await openBob(page, []);
-
-    await page.getByRole("button", { name: "Request access" }).click();
-    const dialog = page.getByRole("dialog");
-    const send = dialog.getByRole("button", { name: "Request read-only access" });
-    await expect(send).toBeDisabled();
-    await dialog.getByRole("textbox").fill("Checking a reported bug");
-    await send.click();
-
-    await expect(page.getByText("Access requested", { exact: true })).toBeVisible();
-    expect(posted).toEqual([{ targetUserId: BOB.id, targetTenantId: "acme", reason: "Checking a reported bug" }]);
-    expect(started).toBe(false);
-  });
-
-  test("a pending request waits for Bob", async ({ page }) => {
-    await openBob(page, [request({ targetUserId: BOB.id, status: "Pending" })]);
-
-    await expect(page.getByRole("button", { name: "Waiting for approval" })).toBeDisabled();
-  });
-
-  // The API answers a start with a token the BFF can't keep in its session yet, so the page would hold it: starting
-  // waits for the framework (D-46, no token in the browser).
-  test("an approved request can't be started yet, and says why", async ({ page }) => {
-    let started = false;
-    await page.route("**/api/v1/identity/impersonation/start", async (route) => {
-      started = true;
-      await route.fulfill({ status: 500 });
-    });
-    await openBob(page, [request({ id: "req-bob", targetUserId: BOB.id, status: "Approved" })]);
-
-    const start = page.getByRole("button", { name: "Start read-only" });
-    await expect(start).toBeDisabled();
-    await expect(start).toHaveAttribute("title", /not available yet/i);
-    expect(started).toBe(false);
   });
 });

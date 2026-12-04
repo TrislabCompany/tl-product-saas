@@ -8,23 +8,40 @@ import {
   Info,
   Loader2,
 } from "lucide-react";
+import { SessionProvider } from "@trislabcompany/framework-ui";
+import { IdentityProvider } from "@trislabcompany/module-identity";
 import { queryClient } from "@/lib/query-client";
+import { apiClient } from "@/lib/api";
+import { env } from "@/env";
 import { AuthProvider } from "@/auth/auth-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { useTheme } from "@/components/theme/theme-context";
 import { CommandPaletteProvider } from "@/components/command-palette/command-palette";
 import { router } from "@/routes";
 
+/** The providers' names on module-identity's buttons ("Sign in with Microsoft"), as on the sign-in page. */
+const SSO_LABELS: Record<string, string> = { entra: "Microsoft", google: "Google" };
+
 export function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <CommandPaletteProvider>
-            <RouterProvider router={router} />
-            <TrislabToaster />
-          </CommandPaletteProvider>
-        </AuthProvider>
+        {/* One session for the app and module-identity's pages (D-46): framework-ui reads it through the BFF. */}
+        <SessionProvider client={apiClient}>
+          <AuthProvider>
+            <IdentityProvider
+              client={apiClient}
+              queryClient={queryClient}
+              basePath="/identity"
+              ssoProviders={env.ssoProviders.map((name) => ({ name, label: SSO_LABELS[name] ?? name }))}
+            >
+              <CommandPaletteProvider>
+                <RouterProvider router={router} />
+                <TrislabToaster />
+              </CommandPaletteProvider>
+            </IdentityProvider>
+          </AuthProvider>
+        </SessionProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

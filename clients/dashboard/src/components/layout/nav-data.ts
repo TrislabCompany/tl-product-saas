@@ -4,6 +4,7 @@ import {
   FolderOpen,
   FolderTree, // [module:Catalog]
   HeartPulse,
+  KeyRound,
   LayoutDashboard,
   MessageCircle, // [module:Chat]
   Package, // [module:Catalog]
@@ -116,6 +117,10 @@ export const sections: NavSection[] = [
       { to: "/identity/users", labelKey: "nav.users", icon: Users, perm: "Permissions.Users.Update" },
       { to: "/identity/roles", labelKey: "nav.roles", icon: ShieldCheck, perm: "Permissions.Roles.Update" },
       { to: "/identity/groups", labelKey: "nav.groups", icon: UsersRound, perm: "Permissions.Groups.Update" },
+      // module-identity's pages, like the three above (D-46): every session of the tenant, and whether its members
+      // must sign in through one single sign-on provider.
+      { to: "/identity/sessions", labelKey: "nav.sessions", icon: Wifi, perm: "Permissions.Sessions.ViewAll" },
+      { to: "/identity/sign-in-policy", labelKey: "nav.signInPolicy", icon: KeyRound, perm: "Permissions.SignInPolicy.View" },
     ],
   },
   {
@@ -126,7 +131,6 @@ export const sections: NavSection[] = [
       // Health reads GET /api/health/details, which needs Health.View (Admins, not Basic).
       { to: "/system/health", labelKey: "nav.health", icon: HeartPulse, perm: "Permissions.Health.View" },
       { to: "/system/audits", labelKey: "nav.audits", icon: ScrollText, perm: "Permissions.AuditTrails.View" },
-      { to: "/system/sessions", labelKey: "nav.sessions", icon: Wifi, perm: "Permissions.Sessions.ViewAll" },
       // Trash fronts five tabs, each gated on a different resource's restore /
       // view-trash permission. Show the entry if the user can reach any tab; the
       // page hides the individual tabs they can't (see trash-permissions.ts).
