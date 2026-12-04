@@ -57,6 +57,7 @@
   "nav.health": "Stanje sistema",
   "nav.audits": "Revizijska sled",
   "nav.sessions": "Seje",
+  "nav.signInPolicy": "Pravilnik prijave",
   "nav.trash": "Koš",
   "expiryBanner.expired": "Vaša naročnina je potekla. Za podaljšanje in obnovitev polnega dostopa se obrnite na svojega operaterja.",
   "expiryBanner.grace": "Vaša naročnina je potekla – ostaja še {{days}} odloga (do {{date}}). Za podaljšanje se obrnite na svojega operaterja.",

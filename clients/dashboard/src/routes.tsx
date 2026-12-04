@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import { IDENTITY_ROUTES, type IdentityRouteId } from "@trislabcompany/module-identity";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/auth/protected-route";
 import { RouteGuard } from "@/auth/route-guard";
@@ -26,6 +27,15 @@ import { loadNamespaces, type LazyNamespace } from "@/i18n";
 // (common, auth, notifications) are always loaded and are not listed.
 // ─────────────────────────────────────────────────────────────────────────
 
+function identityPage(id: IdentityRouteId) {
+  const route = IDENTITY_ROUTES.find((r) => r.id === id);
+  if (!route) throw new Error(`module-identity has no page ${id}`);
+  return lazy(async () => {
+    const [page] = await Promise.all([route.load(), loadNamespaces([...route.namespaces])]);
+    return page;
+  });
+}
+
 function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
   importer: () => Promise<T>,
   name: K,
@@ -50,10 +60,7 @@ const ConfirmEmailPage = lazyNamed(
   () => import("@/pages/auth/confirm-email"),
   "ConfirmEmailPage",
 );
-const AcceptInvitationPage = lazyNamed(
-  () => import("@/pages/auth/accept-invitation"),
-  "AcceptInvitationPage",
-);
+const AcceptInvitationPage = identityPage("acceptInvitation");
 const OverviewPage = lazyNamed(() => import("@/pages/overview"), "OverviewPage", ["overview"]);
 const ActivityPage = lazyNamed(() => import("@/pages/activity"), "ActivityPage", ["activity", "audits"]);
 const InvoicesPage = lazyNamed(() => import("@/pages/invoices"), "InvoicesPage", ["subscription"]);
@@ -75,7 +82,7 @@ const ImpersonationEndedPage = lazyNamed(
 );
 const SettingsLayout = lazyNamed(() => import("@/pages/settings/settings-layout"), "SettingsLayout", ["settings"]);
 const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "ProfileSettings", ["settings", "files"]);
-const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings", ["settings"]);
+const SecuritySettings = identityPage("security");
 const BrandingSettings = lazyNamed(() => import("@/pages/settings/branding"), "BrandingSettings", ["settings"]);
 const AppearanceSettings = lazyNamed(() => import("@/pages/settings/appearance"), "AppearanceSettings", ["settings"]);
 const NotificationsSettings = lazyNamed(() => import("@/pages/settings/notifications"), "NotificationsSettings", ["settings"]);
@@ -85,13 +92,17 @@ const AuditsPage = lazyNamed(() => import("@/pages/audits"), "AuditsPage", ["aud
 const TicketsPage = lazyNamed(() => import("@/pages/tickets/tickets"), "TicketsPage", ["tickets"]); // [module:Tickets]
 const TicketDetailPage = lazyNamed(() => import("@/pages/tickets/ticket-detail"), "TicketDetailPage", ["tickets"]); // [module:Tickets]
 const TrashPage = lazyNamed(() => import("@/pages/system/trash"), "TrashPage", ["system"]);
-const SessionsPage = lazyNamed(() => import("@/pages/system/sessions"), "SessionsPage", ["system"]);
-const UsersPage = lazyNamed(() => import("@/pages/identity/users"), "UsersPage", ["identity"]);
-const UserDetailPage = lazyNamed(() => import("@/pages/identity/user-detail"), "UserDetailPage", ["identity"]);
-const RolesPage = lazyNamed(() => import("@/pages/identity/roles"), "RolesPage", ["identityRoles"]);
-const RoleDetailPage = lazyNamed(() => import("@/pages/identity/role-detail"), "RoleDetailPage", ["identityRoles"]);
-const GroupsPage = lazyNamed(() => import("@/pages/identity/groups"), "GroupsPage", ["identityGroups"]);
-const GroupDetailPage = lazyNamed(() => import("@/pages/identity/group-detail"), "GroupDetailPage", ["identityGroups"]);
+// The identity pages are module-identity's (D-46): the package's page and its texts load together, as for the
+// app's own pages. The app mounts them under /identity, behind its own layout and gates; the account's security is
+// the settings tab, the invitation link is public, and the audit log stays the app's own (it covers every module).
+const SessionsPage = identityPage("sessions");
+const UsersPage = identityPage("users");
+const UserDetailPage = identityPage("user");
+const RolesPage = identityPage("roles");
+const RoleDetailPage = identityPage("role");
+const GroupsPage = identityPage("groups");
+const GroupDetailPage = identityPage("group");
+const SignInPolicyPage = identityPage("signInPolicy");
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage", ["files"]);
 const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat"]); // [module:Chat]
 
@@ -177,7 +188,8 @@ export const router = createBrowserRouter([
           { path: "system/health", element: guarded(navGate("/system/health"), <HealthPage />) },
           { path: "system/audits", element: guarded(navGate("/system/audits"), <AuditsPage />) },
           { path: "system/trash", element: guarded(navGate("/system/trash"), <TrashPage />) },
-          { path: "system/sessions", element: guarded(navGate("/system/sessions"), <SessionsPage />) },
+          // The sessions page moved under /identity with module-identity; an old link still lands there.
+          { path: "system/sessions", element: <Navigate to="/identity/sessions" replace /> },
           { path: "files", element: guarded(navGate("/files"), <MyFilesPage />) },
           { path: "chat", element: guarded(navGate("/chat"), <ChatPage />) }, // [module:Chat]
           { path: "chat/:channelId", element: guarded(navGate("/chat"), <ChatPage />) }, // [module:Chat]
@@ -190,6 +202,11 @@ export const router = createBrowserRouter([
           { path: "identity/roles/:roleId", element: guarded(navGate("/identity/roles"), <RoleDetailPage />) },
           { path: "identity/groups", element: guarded(navGate("/identity/groups"), <GroupsPage />) },
           { path: "identity/groups/:groupId", element: guarded(navGate("/identity/groups"), <GroupDetailPage />) },
+          { path: "identity/sessions", element: guarded(navGate("/identity/sessions"), <SessionsPage />) },
+          { path: "identity/sign-in-policy", element: guarded(navGate("/identity/sign-in-policy"), <SignInPolicyPage />) },
+          // module-identity links to the pages the app mounts elsewhere: the account's security and the audit log.
+          { path: "identity/security", element: <Navigate to="/settings/security" replace /> },
+          { path: "identity/audits", element: <Navigate to="/system/audits" replace /> },
           // [module:Catalog:begin]
           { path: "catalog", element: <Navigate to="/catalog/brands" replace /> },
           { path: "catalog/brands", element: guarded(navGate("/catalog/brands"), <BrandsPage />) },

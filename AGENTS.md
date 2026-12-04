@@ -11,7 +11,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - the host (`src/Host/App.Api`), the AppHost, and the migrator with its `seed-demo` data (`src/Host/App.DbMigrator`);
   - every framework module that supports multi-tenant mode, registered, from the `Trislab.Modules.*` packages;
   - the samples Catalog, Tickets and Chat (`src/Samples/`), with their tests;
-  - the two React apps in `clients/` on `@trislabcompany/framework-ui`, in English and Slovenian;
+  - the two React apps in `clients/` on `@trislabcompany/framework-ui`, in English and Slovenian; the dashboard's identity pages come from `@trislabcompany/module-identity`;
   - `scripts/init-product.ps1`, `template-manifest.yaml`, `.agents/skills/`, the coding rules and the smoke test.
 - **Never contains:** framework source (only package references, at one version); a product's own features; Trislab-only code; customer names, secrets or prices; live infrastructure.
 - **A change goes elsewhere when it is:**

@@ -254,7 +254,7 @@ export function CommandPaletteDialog({
             hint: t("nav.sessions.hint"),
             Icon: Shield,
             keywords: t("keywords.nav-sessions").split(" "),
-            perform: go("/system/sessions"),
+            perform: go("/identity/sessions"),
             perm: "Permissions.Sessions.ViewAll",
           },
           {

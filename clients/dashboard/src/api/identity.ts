@@ -1,5 +1,4 @@
 import { apiFetch } from "@/lib/api-client";
-import type { PagedResponse } from "@/api/paged";
 import type { components } from "./generated/schema";
 
 type Schemas = components["schemas"];
@@ -14,88 +13,15 @@ export type UserRoleDto = Schemas["UserRoleDto"];
 
 export type RoleDto = Schemas["RoleDto"];
 
-export type SearchUsersParams = {
-  pageNumber?: number;
-  pageSize?: number;
-  sort?: string;
-  search?: string;
-  isActive?: boolean | null;
-  emailConfirmed?: boolean | null;
-  roleId?: string | null;
-};
-
 /** An invitation into the caller's tenant (`POST/GET /identity/invitations`). */
 export type InvitationDto = Schemas["InvitationDto"];
-
-export type InviteUserInput = {
-  email: string;
-  firstName?: string;
-  lastName?: string;
-};
 
 /** What a user picker shows (`GET /identity/users/lookup`): no e-mail, phone or status. */
 export type UserLookupDto = Schemas["UserLookupDto"];
 
-export type UpsertRoleInput = {
-  id: string;
-  name: string;
-  description?: string;
-};
-
 // -----------------------------
 // Users
 // -----------------------------
-
-export async function searchUsers(params: SearchUsersParams = {}): Promise<PagedResponse<UserDto>> {
-  const query = new URLSearchParams();
-  query.set("PageNumber", String(params.pageNumber ?? 1));
-  query.set("PageSize", String(params.pageSize ?? 20));
-  if (params.sort) query.set("Sort", params.sort);
-  if (params.search) query.set("Search", params.search);
-  if (params.isActive !== null && params.isActive !== undefined) {
-    query.set("IsActive", String(params.isActive));
-  }
-  if (params.emailConfirmed !== null && params.emailConfirmed !== undefined) {
-    query.set("EmailConfirmed", String(params.emailConfirmed));
-  }
-  if (params.roleId) query.set("RoleId", params.roleId);
-  return apiFetch<PagedResponse<UserDto>>(`/api/v1/identity/users/search?${query.toString()}`);
-}
-
-export async function getUserById(id: string): Promise<UserDto> {
-  return apiFetch<UserDto>(`/api/v1/identity/users/${encodeURIComponent(id)}`);
-}
-
-export async function getUserRoles(id: string): Promise<UserRoleDto[]> {
-  return apiFetch<UserRoleDto[]>(`/api/v1/identity/users/${encodeURIComponent(id)}/roles`);
-}
-
-export async function assignUserRoles(userId: string, userRoles: UserRoleDto[]): Promise<string> {
-  return apiFetch<string>(`/api/v1/identity/users/${encodeURIComponent(userId)}/roles`, {
-    method: "POST",
-    body: JSON.stringify({ userId, userRoles }),
-  });
-}
-
-export async function toggleUserStatus(userId: string, activate: boolean): Promise<void> {
-  await apiFetch<void>(`/api/v1/identity/users/${encodeURIComponent(userId)}`, {
-    method: "PATCH",
-    body: JSON.stringify({ userId, activateUser: activate }),
-  });
-}
-
-export async function deleteUser(userId: string): Promise<void> {
-  await apiFetch<void>(`/api/v1/identity/users/${encodeURIComponent(userId)}`, {
-    method: "DELETE",
-  });
-}
-
-export async function resendUserConfirmationEmail(userId: string): Promise<void> {
-  await apiFetch<void>(
-    `/api/v1/identity/users/${encodeURIComponent(userId)}/resend-confirmation-email`,
-    { method: "POST" },
-  );
-}
 
 /**
  * Persist a durable avatar URL on the authenticated user. Typically the publicUrl returned
@@ -115,31 +41,6 @@ export async function setProfileImage(imageUrl: string | null): Promise<void> {
  * this after login and on subject changes so gated UI reflects the live grants.
  */
 export type MeDto = Schemas["MeDto"];
-
-/** Who the signed-in user is in the token's tenant; the access token carries only ids (D-46). */
-export async function getMe(): Promise<MeDto> {
-  return apiFetch<MeDto>(`/api/v1/identity/me`);
-}
-
-export async function getMyPermissions(): Promise<string[]> {
-  return (await apiFetch<string[] | null>(`/api/v1/identity/permissions`)) ?? [];
-}
-
-// Users are global: an administrator invites an address, and its owner accepts the e-mailed link.
-export async function inviteUser(input: InviteUserInput): Promise<void> {
-  await apiFetch<InvitationDto>(`/api/v1/identity/invitations`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-export async function listInvitations(): Promise<InvitationDto[]> {
-  return (await apiFetch<InvitationDto[] | null>(`/api/v1/identity/invitations`)) ?? [];
-}
-
-export async function revokeInvitation(id: string): Promise<void> {
-  await apiFetch<void>(`/api/v1/identity/invitations/${encodeURIComponent(id)}`, { method: "DELETE" });
-}
 
 /** The tenant an accepted invitation opened. */
 export type AcceptInvitationResponse = Schemas["AcceptInvitationResponse"];
@@ -165,6 +66,15 @@ export async function acceptInvitation(input: {
 }
 
 /** The shortest search `GET /users/lookup` takes. */
+/** The lookup every member may call (Users.Pick): active users only, by a search or by ids, never their e-mail. */
+async function lookupUsers(params: { search?: string; ids?: string[]; limit?: number }): Promise<UserLookupDto[]> {
+  const query = new URLSearchParams();
+  if (params.search) query.set("search", params.search);
+  for (const id of params.ids ?? []) query.append("ids", id);
+  if (params.limit) query.set("limit", String(params.limit));
+  return (await apiFetch<UserLookupDto[] | null>(`/api/v1/identity/users/lookup?${query.toString()}`)) ?? [];
+}
+
 export const MIN_USER_SEARCH = 2;
 
 function fromLookup(u: UserLookupDto): UserDto {
@@ -196,15 +106,6 @@ export async function lookupUser(id: string): Promise<UserDto | null> {
   return found ? fromLookup(found) : null;
 }
 
-/** Users for a picker by name (at least 2 characters), or the names of users by id. Needs only Users.Pick. */
-export async function lookupUsers(params: { search?: string; ids?: string[]; limit?: number }): Promise<UserLookupDto[]> {
-  const query = new URLSearchParams();
-  if (params.search) query.set("search", params.search);
-  for (const id of params.ids ?? []) query.append("ids", id);
-  if (params.limit) query.set("limit", String(params.limit));
-  return (await apiFetch<UserLookupDto[] | null>(`/api/v1/identity/users/lookup?${query.toString()}`)) ?? [];
-}
-
 // -----------------------------
 // Roles
 // -----------------------------
@@ -213,30 +114,6 @@ export async function listRoles(): Promise<RoleDto[]> {
   const result = await apiFetch<RoleDto[] | { items?: RoleDto[] }>(`/api/v1/identity/roles`);
   if (Array.isArray(result)) return result;
   return result.items ?? [];
-}
-
-export async function getRoleWithPermissions(id: string): Promise<RoleDto> {
-  return apiFetch<RoleDto>(`/api/v1/identity/${encodeURIComponent(id)}/permissions`);
-}
-
-export async function upsertRole(input: UpsertRoleInput): Promise<RoleDto> {
-  return apiFetch<RoleDto>(`/api/v1/identity/roles`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-export async function updateRolePermissions(roleId: string, permissions: string[]): Promise<string> {
-  return apiFetch<string>(`/api/v1/identity/${encodeURIComponent(roleId)}/permissions`, {
-    method: "PUT",
-    body: JSON.stringify({ roleId, permissions }),
-  });
-}
-
-export async function deleteRole(id: string): Promise<void> {
-  await apiFetch<void>(`/api/v1/identity/roles/${encodeURIComponent(id)}`, {
-    method: "DELETE",
-  });
 }
 
 // One row in the host's permission catalog. Mirrors
@@ -254,21 +131,6 @@ export async function getPermissionsCatalog(): Promise<PermissionCatalogEntryDto
 // User sessions (admin)
 // -----------------------------
 
-export type AdminUserSessionDto = Schemas["UserSessionDto"];
-
-export async function getUserSessionsAdmin(userId: string): Promise<AdminUserSessionDto[]> {
-  return apiFetch<AdminUserSessionDto[]>(
-    `/api/v1/identity/users/${encodeURIComponent(userId)}/sessions`,
-  );
-}
-
-export async function adminRevokeUserSession(userId: string, sessionId: string): Promise<void> {
-  await apiFetch<void>(
-    `/api/v1/identity/users/${encodeURIComponent(userId)}/sessions/${encodeURIComponent(sessionId)}`,
-    { method: "DELETE" },
-  );
-}
-
 export async function adminRevokeAllUserSessions(
   userId: string,
 ): Promise<{ revokedCount: number }> {
@@ -285,76 +147,6 @@ export async function adminRevokeAllUserSessions(
 export type GroupDto = Schemas["GroupDto"];
 
 export type GroupMemberDto = Schemas["GroupMemberDto"];
-
-export type CreateGroupInput = {
-  name: string;
-  description?: string;
-  isDefault: boolean;
-  roleIds?: string[];
-};
-
-export type UpdateGroupInput = {
-  name: string;
-  description?: string;
-  isDefault: boolean;
-  roleIds?: string[];
-};
-
-export async function listGroups(search?: string): Promise<GroupDto[]> {
-  const q = search ? `?search=${encodeURIComponent(search)}` : "";
-  const result = await apiFetch<GroupDto[] | { items?: GroupDto[] }>(
-    `/api/v1/identity/groups${q}`,
-  );
-  if (Array.isArray(result)) return result;
-  return result.items ?? [];
-}
-
-export async function getGroupById(id: string): Promise<GroupDto> {
-  return apiFetch<GroupDto>(`/api/v1/identity/groups/${encodeURIComponent(id)}`);
-}
-
-export async function createGroup(input: CreateGroupInput): Promise<GroupDto> {
-  return apiFetch<GroupDto>(`/api/v1/identity/groups`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-export async function updateGroup(id: string, input: UpdateGroupInput): Promise<GroupDto> {
-  return apiFetch<GroupDto>(`/api/v1/identity/groups/${encodeURIComponent(id)}`, {
-    method: "PUT",
-    body: JSON.stringify(input),
-  });
-}
-
-export async function deleteGroup(id: string): Promise<void> {
-  await apiFetch<void>(`/api/v1/identity/groups/${encodeURIComponent(id)}`, {
-    method: "DELETE",
-  });
-}
-
-export async function getGroupMembers(groupId: string): Promise<GroupMemberDto[]> {
-  return apiFetch<GroupMemberDto[]>(
-    `/api/v1/identity/groups/${encodeURIComponent(groupId)}/members`,
-  );
-}
-
-export async function addUsersToGroup(
-  groupId: string,
-  userIds: string[],
-): Promise<{ addedCount: number; alreadyMemberUserIds: string[] }> {
-  return apiFetch<{ addedCount: number; alreadyMemberUserIds: string[] }>(
-    `/api/v1/identity/groups/${encodeURIComponent(groupId)}/members`,
-    { method: "POST", body: JSON.stringify({ userIds }) },
-  );
-}
-
-export async function removeUserFromGroup(groupId: string, userId: string): Promise<void> {
-  await apiFetch<void>(
-    `/api/v1/identity/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(userId)}`,
-    { method: "DELETE" },
-  );
-}
 
 // -----------------------------
 // Impersonation
@@ -376,23 +168,6 @@ export type ImpersonationRequestDto = Schemas["ImpersonationRequestDto"];
 
 const IMPERSONATION = "/api/v1/identity/impersonation";
 
-/** Asks a user for read-only access. A second open request for the same user is a 409. */
-export async function requestImpersonation(input: {
-  targetUserId: string;
-  targetTenantId: string;
-  reason: string;
-}): Promise<ImpersonationRequestDto> {
-  return apiFetch<ImpersonationRequestDto>(`${IMPERSONATION}/requests`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-/** The caller's own requests, newest first. Needs Users.Impersonate. */
-export async function listSentImpersonationRequests(take = 100): Promise<ImpersonationRequestDto[]> {
-  return apiFetch<ImpersonationRequestDto[]>(`${IMPERSONATION}/requests?Take=${take}`);
-}
-
 /**
  * Requests to impersonate the caller that still need an answer, and approved or used ones the caller can still
  * take back. Needs Impersonation.Respond, which every user has.
@@ -411,17 +186,6 @@ export async function approveImpersonationRequest(id: string): Promise<Impersona
 export async function denyImpersonationRequest(id: string): Promise<ImpersonationRequestDto> {
   return apiFetch<ImpersonationRequestDto>(`${IMPERSONATION}/requests/${encodeURIComponent(id)}/deny`, {
     method: "POST",
-  });
-}
-
-/** Starts an approved request, once. A request that isn't approved, or was denied meanwhile, is a 403. */
-export async function startImpersonation(input: {
-  requestId: string;
-  durationMinutes?: number;
-}): Promise<ImpersonationResponse> {
-  return apiFetch<ImpersonationResponse>(`${IMPERSONATION}/start`, {
-    method: "POST",
-    body: JSON.stringify({ requestId: input.requestId, durationMinutes: input.durationMinutes ?? null }),
   });
 }
 
@@ -572,44 +336,9 @@ export async function confirmEmail(input: {
 // Password change (authenticated)
 // -----------------------------
 
-export async function changePassword(input: {
-  password: string;
-  newPassword: string;
-  confirmNewPassword: string;
-}): Promise<void> {
-  await apiFetch<string>(`/api/v1/identity/change-password`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
 // -----------------------------
 // Two-factor enrollment (TOTP)
 // -----------------------------
 
 export type TwoFactorEnrollmentResponse = Schemas["TwoFactorEnrollmentResponse"];
 
-/**
- * Begin (or rotate) TOTP enrollment. 2FA is NOT enabled until the user
- * confirms with a code via verifyEnrollTwoFactor — this just hands back
- * the secret + otpauth:// URI so the QR can render.
- */
-export async function enrollTwoFactor(): Promise<TwoFactorEnrollmentResponse> {
-  return apiFetch<TwoFactorEnrollmentResponse>(`/api/v1/identity/2fa/enroll`, {
-    method: "POST",
-  });
-}
-
-export async function verifyEnrollTwoFactor(code: string): Promise<{ success: boolean }> {
-  return apiFetch<{ success: boolean }>(`/api/v1/identity/2fa/verify`, {
-    method: "POST",
-    body: JSON.stringify({ code }),
-  });
-}
-
-export async function disableTwoFactor(currentPassword: string): Promise<{ success: boolean }> {
-  return apiFetch<{ success: boolean }>(`/api/v1/identity/2fa/disable`, {
-    method: "POST",
-    body: JSON.stringify({ currentPassword }),
-  });
-}
