@@ -16,6 +16,7 @@ import {
   Loader2,
   Mail,
   RefreshCw,
+  Send,
   ServerCrash,
   UserCog,
   UserPlus,
@@ -30,7 +31,7 @@ import { TenantBrandingCard } from "@/components/tenants/tenant-branding-card";
 import { TenantMembersCard } from "@/components/tenants/tenant-members-card";
 import { RenewTenantDialog } from "@/components/tenants/renew-tenant-dialog";
 import { AdjustValidityDialog } from "@/components/tenants/adjust-validity-dialog";
-import { RestoreAdminDialog } from "@/components/tenants/restore-admin-dialog";
+import { InviteToTenantDialog, RestoreAdminDialog } from "@/components/tenants/tenant-address-dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IdentityPermissions, MultitenancyPermissions } from "@/lib/permissions";
 import {
@@ -64,10 +65,13 @@ export function TenantDetailPage() {
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [activationConfirmOpen, setActivationConfirmOpen] = useState(false);
   const [restoreAdminOpen, setRestoreAdminOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const permissions = currentUser?.permissions ?? [];
   const canImpersonate = permissions.includes(IdentityPermissions.Users.Impersonate);
   // The one write the operator makes inside a tenant (D-44): an Admin again, the tenant's Admins told.
   const canRestoreAdmin = permissions.includes(IdentityPermissions.Users.RestoreAdmin);
+  // An invitation in the tenant's name, as a member without roles (step 38b); the tenant's audit trail records it.
+  const canInvite = permissions.includes(IdentityPermissions.Users.InviteToTenant);
   // Renew / change plan + adjust validity are root-operator subscription actions.
   const canManageSubscription = permissions.includes(
     MultitenancyPermissions.Tenants.UpgradeSubscription,
@@ -220,6 +224,17 @@ export function TenantDetailPage() {
                     {t("detail.actions.restoreAdmin")}
                   </Button>
                 )}
+                {canInvite && tenant.isActive && (
+                  <Button
+                    variant="outline"
+                    onClick={() => setInviteOpen(true)}
+                    className="shrink-0"
+                    title={t("detail.actions.inviteMemberHint")}
+                  >
+                    <Send className="mr-1.5 h-3.5 w-3.5" />
+                    {t("detail.actions.inviteMember")}
+                  </Button>
+                )}
                 {canManageSubscription && (
                   <Button
                     variant="outline"
@@ -271,6 +286,15 @@ export function TenantDetailPage() {
             <RestoreAdminDialog
               open={restoreAdminOpen}
               onOpenChange={setRestoreAdminOpen}
+              tenantId={tenant.id}
+              tenantName={tenant.name}
+            />
+          )}
+
+          {canInvite && (
+            <InviteToTenantDialog
+              open={inviteOpen}
+              onOpenChange={setInviteOpen}
               tenantId={tenant.id}
               tenantName={tenant.name}
             />

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Mail, ShieldCheck, User as UserIcon, Users } from "lucide-react";
+import { ArrowLeft, Check, Lock, LockOpen, Mail, ShieldCheck, User as UserIcon, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   assignUserRoles,
@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Monogram } from "@/components/monogram";
 import { UserSessionsCard } from "@/components/sessions/user-sessions-card";
+import { AccountLockDialog } from "@/components/users/account-lock-dialog";
+import { useAuth } from "@/auth/use-auth";
+import { IdentityPermissions } from "@/lib/permissions";
 import {
   EntityPageHeader,
   ErrorBand,
@@ -29,6 +32,10 @@ export function UserDetailPage() {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user: currentUser } = useAuth();
+  // Locking ends the account's sessions in every tenant; product admins with Users.Lock only (step 38b).
+  const canLock = (currentUser?.permissions ?? []).includes(IdentityPermissions.Users.Lock);
+  const [lockOpen, setLockOpen] = useState(false);
 
   const userQuery = useQuery({
     queryKey: ["user", id],
@@ -121,22 +128,40 @@ export function UserDetailPage() {
                       <Mail className="h-3 w-3" />
                       {user.emailConfirmed ? t("detail.badge.emailConfirmed") : t("detail.badge.emailPending")}
                     </Badge>
+                    {user.isLocked && (
+                      <Badge variant="danger" className="font-mono text-[10px] uppercase tracking-[0.14em]">
+                        <Lock className="h-3 w-3" />
+                        {t("detail.badge.locked")}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </div>
 
-              <Button
-                variant={user.isActive ? "outline" : "default"}
-                onClick={() => toggleMutation.mutate(!user.isActive)}
-                disabled={toggleMutation.isPending}
-                className="shrink-0 h-9 rounded-lg px-4 text-[13px]"
-              >
-                {toggleMutation.isPending
-                  ? t("detail.toggle.updating")
-                  : user.isActive
-                    ? t("detail.toggle.deactivate")
-                    : t("detail.toggle.activate")}
-              </Button>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {canLock && (
+                  <Button
+                    variant="outline"
+                    onClick={() => setLockOpen(true)}
+                    className="h-9 gap-1.5 rounded-lg px-4 text-[13px]"
+                  >
+                    {user.isLocked ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
+                    {user.isLocked ? t("detail.lock.unlock") : t("detail.lock.lock")}
+                  </Button>
+                )}
+                <Button
+                  variant={user.isActive ? "outline" : "default"}
+                  onClick={() => toggleMutation.mutate(!user.isActive)}
+                  disabled={toggleMutation.isPending}
+                  className="h-9 rounded-lg px-4 text-[13px]"
+                >
+                  {toggleMutation.isPending
+                    ? t("detail.toggle.updating")
+                    : user.isActive
+                      ? t("detail.toggle.deactivate")
+                      : t("detail.toggle.activate")}
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -183,6 +208,16 @@ export function UserDetailPage() {
           </div>
 
           <UserSessionsCard userId={user.id ?? id} />
+
+          {canLock && (
+            <AccountLockDialog
+              open={lockOpen}
+              onOpenChange={setLockOpen}
+              userId={user.id ?? id}
+              name={displayName}
+              locked={!!user.isLocked}
+            />
+          )}
         </>
       )}
     </div>

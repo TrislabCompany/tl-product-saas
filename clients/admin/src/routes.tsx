@@ -13,6 +13,8 @@ import {
   BillingPermissions,
   IdentityPermissions,
   MultitenancyPermissions,
+  NotificationPermissions,
+  SystemPermissions,
   WebhooksPermissions,
 } from "@/lib/permissions";
 
@@ -220,11 +222,25 @@ export const router = createBrowserRouter([
             ),
           },
 
-          // Notifications inbox — available to every signed-in user
-          { path: "notifications", element: <NotificationsInboxPage /> },
+          // Notifications inbox — Basic, so every signed-in user has it; the guard keeps the page and the API in step.
+          {
+            path: "notifications",
+            element: (
+              <RouteGuard perms={[NotificationPermissions.Inbox.View]}>
+                <NotificationsInboxPage />
+              </RouteGuard>
+            ),
+          },
 
-          // Health — public probes; signed-in users only see this from inside the app
-          { path: "health", element: <HealthPage /> },
+          // Health — the probes are anonymous, but the page reads GET /api/health/details, which needs Health.View.
+          {
+            path: "health",
+            element: (
+              <RouteGuard perms={[SystemPermissions.Health.View]}>
+                <HealthPage />
+              </RouteGuard>
+            ),
+          },
 
           // Settings — account-scoped; any signed-in user can manage their own profile + sessions + 2FA
           {
