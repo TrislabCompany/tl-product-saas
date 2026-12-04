@@ -94,3 +94,25 @@ test.describe("health probes", () => {
     await expect(main.getByText("Connection refused", { exact: true })).toBeVisible();
   });
 });
+
+test.describe("the health guard", () => {
+  test("without Health.View the page is forbidden and the menu has no Health item", async ({ page }) => {
+    // The details report needs Health.View on the server (not Basic); the page and the menu follow it.
+    const perms = ADMIN_PERMS.filter((p) => p !== "Permissions.Health.View");
+    await installAdminShellMocks(page, perms);
+    let detailsCalled = false;
+    await page.route("**/health/details", async (route) => {
+      detailsCalled = true;
+      await route.abort();
+    });
+
+    await page.goto("/health");
+
+    await expect(page.getByText("You don't hold the permissions to view this surface.")).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.getByText("Permissions.Health.View", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Health", exact: true })).toHaveCount(0);
+    expect(detailsCalled).toBe(false);
+  });
+});

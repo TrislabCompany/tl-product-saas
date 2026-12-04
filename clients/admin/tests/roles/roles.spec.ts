@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { mockJsonResponse } from "../helpers/api-mocks";
+import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
-import { installAdminShellMocks, ADMIN_PERMS, paged } from "../helpers/shell-mocks";
+import { installAdminShellMocks, ADMIN_PERMS, paged, permissionCatalog } from "../helpers/shell-mocks";
 
 // listRoles hits the paged roles endpoint (`PagedResponse<RoleDto>`) and unwraps
 // `.items`. System roles Admin/Basic sort first.
@@ -184,7 +184,7 @@ test.describe("role detail permission matrix", () => {
     // Hydrated profile name field.
     await expect(main.getByLabel(/^Name/)).toHaveValue("Manager");
 
-    // Section heading + catalog groups (rendered client-side from PERMISSION_CATALOG).
+    // Section heading + catalog groups (read from GET /identity/permissions/catalog, grouped by resource).
     // SettingsSection renders the title as a plain <h2>Permissions</h2>.
     await expect(
       main.getByRole("heading", { name: "Permissions", exact: true }),
@@ -222,5 +222,44 @@ test.describe("role detail permission matrix", () => {
     expect(body.permissions).toContain("Permissions.Users.Create");
     // Pre-existing grants are preserved.
     expect(body.permissions).toContain("Permissions.Users.View");
+  });
+});
+
+test.describe("the role editor reads the server's catalog", () => {
+  const ROLE = { id: "role-manager", name: "Manager", description: "Manages a team", permissions: [] as string[] };
+
+  test("a module's permission shows with no copy in the console", async ({ page }) => {
+    await mockJsonResponse(page, `**/api/v1/identity/${ROLE.id}/permissions`, ROLE);
+    await mockJsonResponse(page, "**/api/v1/identity/permissions/catalog", [
+      ...permissionCatalog(["Permissions.Users.View"]),
+      {
+        name: "Permissions.Products.Publish",
+        description: "Publish products",
+        resource: "Products",
+        action: "Publish",
+        isBasic: true,
+        isRoot: false,
+      },
+    ]);
+
+    await page.goto(`/roles/${ROLE.id}`);
+    const main = page.getByRole("main");
+
+    await expect(main.getByRole("heading", { name: "Products", exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(main.getByText("Publish products", { exact: true })).toBeVisible();
+    await expect(main.getByText("Permissions.Products.Publish", { exact: true })).toBeVisible();
+    // Only what the catalog lists: no group the server didn't send.
+    await expect(main.getByRole("heading", { name: "Sessions", exact: true })).toHaveCount(0);
+  });
+
+  test("a catalog that fails to load says so", async ({ page }) => {
+    await mockJsonResponse(page, `**/api/v1/identity/${ROLE.id}/permissions`, ROLE);
+    await mockProblemDetails(page, "**/api/v1/identity/permissions/catalog", 500, { title: "Server Error" });
+
+    await page.goto(`/roles/${ROLE.id}`);
+
+    await expect(page.getByText("The list of permissions could not be loaded. Reload the page to try again.")).toBeVisible({
+      timeout: 10_000,
+    });
   });
 });

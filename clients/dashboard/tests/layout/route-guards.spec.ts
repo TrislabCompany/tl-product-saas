@@ -14,7 +14,8 @@ const ADMIN_PAGES = [
   "/identity/groups",
   "/system/health",
   "/system/audits",
-  "/system/sessions",
+  "/identity/sessions",
+  "/identity/sign-in-policy",
   "/system/trash",
   "/settings/branding",
 ] as const;
@@ -30,7 +31,7 @@ test.describe("route guards", () => {
       const pageData: string[] = [];
       page.on("request", (r) => {
         const p = new URL(r.url()).pathname;
-        if (/^\/api\/(v1\/(identity\/(users|roles|groups)|audits|sessions|trash)|health\/details)/.test(p)) pageData.push(p);
+        if (/^\/api\/(v1\/(identity\/(users|roles|groups|sessions|sign-in-policy)|audits|sessions|trash)|health\/details)/.test(p)) pageData.push(p);
       });
 
       await page.goto(path);

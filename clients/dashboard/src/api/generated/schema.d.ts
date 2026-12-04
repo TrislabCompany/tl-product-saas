@@ -1064,6 +1064,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/identity/impersonation/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand a running impersonation to another app
+         * @description Only an impersonation token can ask. Answers a one-time code, valid for a minute and for the named app only, that the other app's BFF redeems (POST /impersonation/handoff/redeem) for its own token of the same impersonation. The code is not a token; it is stored only as a hash.
+         */
+        post: operations["IssueImpersonationHandoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/impersonation/handoff/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem an impersonation handoff code
+         * @description Called by an app's BFF, never by a browser. The code works once, within a minute, for the app named in X-Trislab-App only. Answers an access token (read-only, no refresh token) of the same impersonation, which ends when the impersonation ends. Any refusal is the same 401.
+         */
+        post: operations["RedeemImpersonationHandoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/impersonation/grants": {
         parameters: {
             query?: never;
@@ -3877,6 +3917,11 @@ export interface components {
         };
         /** @enum {unknown} */
         ImpersonationGrantStatus: "Active" | "Ended" | "Revoked" | "Expired";
+        ImpersonationHandoffResponse: {
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
         ImpersonationRequestDto: {
             /** Format: uuid */
             id: string;
@@ -3983,6 +4028,9 @@ export interface components {
         InvoicePurpose: "Usage" | "Subscription" | "Topup";
         /** @enum {unknown} */
         InvoiceStatus: "Draft" | "Issued" | "Paid" | "Void";
+        IssueImpersonationHandoffCommand: {
+            app: string;
+        };
         IssueInvoiceBody: {
             /** Format: date-time */
             dueAtUtc: null | string;
@@ -4374,6 +4422,10 @@ export interface components {
         };
         /** @enum {unknown} */
         QuotaResource: "ApiCalls" | "StorageBytes" | "Users" | "ActiveFeatureFlags" | null;
+        RedeemImpersonationHandoffCommand: {
+            code: string;
+            app?: null | string;
+        };
         RefreshTokenCommand: {
             token: null | string;
             refreshToken: string;
@@ -4455,7 +4507,7 @@ export interface components {
             permissions: null | string[];
         };
         /** @enum {unknown} */
-        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved" | "ServiceAccountCreated" | "ServiceAccountDeleted" | "ApiKeyCreated" | "ApiKeyRevoked" | "ApiKeyRejected" | "AccountLocked" | "AccountUnlocked" | "InvitedByProductAdmin" | "SignInLinked" | "SignInPolicyChanged" | "SignInUnlinked";
+        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved" | "ServiceAccountCreated" | "ServiceAccountDeleted" | "ApiKeyCreated" | "ApiKeyRevoked" | "ApiKeyRejected" | "AccountLocked" | "AccountUnlocked" | "InvitedByProductAdmin" | "SignInLinked" | "SignInPolicyChanged" | "SignInUnlinked" | "ImpersonationHandoffIssued" | "ImpersonationHandoffRedeemed";
         SelectTenantCommand: {
             selectionToken: string;
             tenant: string;
@@ -7419,6 +7471,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IssueImpersonationHandoff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueImpersonationHandoffCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpersonationHandoffResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RedeemImpersonationHandoff: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Trislab-App"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedeemImpersonationHandoffCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpersonationResponse"];
                 };
             };
             /** @description Bad Request */

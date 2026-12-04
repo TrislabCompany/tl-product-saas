@@ -21,18 +21,43 @@ export type SeededUser = {
   permissions?: string[];
 };
 
-/** Answers `GET /bff/session`: a session, or none. */
+/** The BFF's routes that start a session (`BffOptions.TokenRoutes`): a successful POST to one signs the browser in. */
+const TOKEN_ROUTES = /\/api\/v1\/identity\/(token\/(issue|select|switch)|impersonation\/end)$/;
+
+/**
+ * Answers `GET /bff/session` as the BFF would: signed in or not at first, signed in after a successful sign-in, tenant
+ * choice or switch (a token route), and signed out after `POST /bff/logout`. The app reads the session again after
+ * each (framework-ui's SessionProvider), so a mock that never changed its answer would undo them.
+ */
 export async function mockBffSession(page: Page, isSignedIn: boolean) {
+  let signedIn = isSignedIn;
+  page.on("response", (response) => {
+    const request = response.request();
+    if (request.method() === "POST" && response.ok() && TOKEN_ROUTES.test(new URL(request.url()).pathname)) {
+      signedIn = true;
+    }
+  });
+  await page.route("**/bff/logout", async (route) => {
+    signedIn = false;
+    await route.fulfill({ status: 204 });
+  });
   await page.route("**/bff/session", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ isSignedIn, tenantSelection: null, twoFactorRequired: false }),
+      body: JSON.stringify({ isSignedIn: signedIn, tenantSelection: null, twoFactorRequired: false }),
     }),
   );
 }
 
 export async function seedAuthedSession(page: Page, user: SeededUser) {
+  // No permissions unless a spec grants some (grantPermissions, installShellMocks or its own route). This default is a
+  // route of the browser context, and the page's own routes always win over the context's, so a spec's grant wins
+  // whether it is registered before or after the seed. Without an answer at all, SessionProvider would read the
+  // session as failed, not as a user without permissions.
+  await page.context().route("**/api/v1/identity/permissions", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
+  );
   await mockBffSession(page, true);
   await mockMe(page, user);
 }

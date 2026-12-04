@@ -1,0 +1,1705 @@
+{
+  "settings": [
+    {
+      "key": "AllowedHosts",
+      "type": "string",
+      "default": "*",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "The host filter of ASP.NET Core."
+    },
+    {
+      "key": "Billing:DefaultPlanKey",
+      "type": "string",
+      "default": "free",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Billing:ExpiryNotificationLeadDays",
+      "type": "int",
+      "default": "7",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Billing:GracePeriodDays",
+      "type": "int",
+      "default": "7",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:DefaultExpiration",
+      "type": "duration",
+      "default": "01:00:00",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:DefaultLocalCacheExpiration",
+      "type": "duration",
+      "default": "00:02:00",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:EnableSsl",
+      "type": "bool",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:KeyPrefix",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:MaximumKeyLength",
+      "type": "int",
+      "default": "1024",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:MaximumPayloadBytes",
+      "type": "int",
+      "default": "1048576",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "CachingOptions:Redis",
+      "type": "string",
+      "env": "REDIS_URL",
+      "secret": true,
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The Redis connection; empty means an in-memory cache in each replica."
+    },
+    {
+      "key": "CorsOptions:AllowAll",
+      "type": "bool",
+      "default": "false",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "CorsOptions:AllowedHeaders",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "CorsOptions:AllowedMethods",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "CorsOptions:AllowedOrigins",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "DatabaseOptions:ConnectionString",
+      "type": "string",
+      "env": "DATABASE_URL",
+      "required": true,
+      "secret": true,
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The Postgres connection string; the platform's DATABASE_URL, converted."
+    },
+    {
+      "key": "DatabaseOptions:Provider",
+      "type": "string",
+      "default": "POSTGRESQL",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:EnableInbox",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:OutboxBatchSize",
+      "type": "int",
+      "default": "100",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:OutboxClaimLeaseSeconds",
+      "type": "int",
+      "default": "300",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:OutboxDispatchIntervalSeconds",
+      "type": "int",
+      "default": "10",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:OutboxMaxRetries",
+      "type": "int",
+      "default": "5",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:OutboxRetryBaseDelaySeconds",
+      "type": "int",
+      "default": "30",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:OutboxRetryMaxDelaySeconds",
+      "type": "int",
+      "default": "3600",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:Provider",
+      "type": "string",
+      "env": "MESSAGING_URL",
+      "default": "InMemory",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "EventingOptions:RabbitMQ:Host",
+      "type": "string",
+      "env": "MESSAGING_URL",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Set from the platform's MESSAGING_URL when it is set."
+    },
+    {
+      "key": "EventingOptions:RabbitMQ:Password",
+      "type": "string",
+      "env": "MESSAGING_URL",
+      "secret": true,
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Set from the platform's MESSAGING_URL when it is set."
+    },
+    {
+      "key": "EventingOptions:RabbitMQ:Port",
+      "type": "int",
+      "env": "MESSAGING_URL",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Set from the platform's MESSAGING_URL when it is set."
+    },
+    {
+      "key": "EventingOptions:RabbitMQ:UseSsl",
+      "type": "bool",
+      "env": "MESSAGING_URL",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Set from the platform's MESSAGING_URL when it is set."
+    },
+    {
+      "key": "EventingOptions:RabbitMQ:UserName",
+      "type": "string",
+      "env": "MESSAGING_URL",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Set from the platform's MESSAGING_URL when it is set."
+    },
+    {
+      "key": "EventingOptions:RabbitMQ:VirtualHost",
+      "type": "string",
+      "env": "MESSAGING_URL",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Set from the platform's MESSAGING_URL when it is set."
+    },
+    {
+      "key": "EventingOptions:UseHostedServiceDispatcher",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Files:Categories",
+      "type": "object",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Files:DownloadUrlTtlMinutes",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Files:LegacyKeyMigrationBatchSize",
+      "type": "int",
+      "default": "100",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Files:OrphanRetentionMinutes",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Files:SoftDeleteRetentionDays",
+      "type": "int",
+      "default": "30",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Files:UploadUrlTtlMinutes",
+      "type": "int",
+      "default": "15",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "FrontendOptions:AllowedOrigins",
+      "type": "string[]",
+      "env": "PLATFORM_PUBLIC_URLS",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The origins of both front ends: the pages a self-service request may come from."
+    },
+    {
+      "key": "FrontendOptions:DefaultOrigin",
+      "type": "string",
+      "env": "PLATFORM_PUBLIC_URLS",
+      "required": true,
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The dashboard's origin, where invitation and password-reset links go."
+    },
+    {
+      "key": "HangfireOptions:Password",
+      "type": "string",
+      "env": "HANGFIRE_PASSWORD",
+      "secret": true,
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The password of the jobs dashboard; unset means no dashboard."
+    },
+    {
+      "key": "HangfireOptions:Route",
+      "type": "string",
+      "default": "/jobs",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "HangfireOptions:UserName",
+      "type": "string",
+      "default": "admin",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "IdempotencyOptions:DefaultTtl",
+      "type": "duration",
+      "default": "1.00:00:00",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "IdempotencyOptions:HeaderName",
+      "type": "string",
+      "default": "Idempotency-Key",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "IdempotencyOptions:MaxKeyLength",
+      "type": "int",
+      "default": "128",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "IdempotencyOptions:ReservationTtl",
+      "type": "duration",
+      "default": "00:01:00",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Identity:Invitations:LifetimeHours",
+      "type": "int",
+      "default": "168",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Identity:SelfRegistration:MinimumResponseTime",
+      "type": "duration",
+      "default": "00:00:01",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:AccessTokenMinutes",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:Algorithm",
+      "type": "string",
+      "default": "HS256",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:Audience",
+      "type": "string",
+      "default": "tl.clients",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:Issuer",
+      "type": "string",
+      "default": "tl.local",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:KeyId",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:PreviousKeys",
+      "type": "object",
+      "secret": true,
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:RefreshTokenDays",
+      "type": "int",
+      "default": "7",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "JwtOptions:SigningKey",
+      "type": "string",
+      "env": "JWT_SIGNING_KEY",
+      "required": true,
+      "secret": true,
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The key that signs access tokens (at least 32 characters)."
+    },
+    {
+      "key": "Logging:LogLevel:Default",
+      "type": "string",
+      "default": "Information",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "The default log level of the framework's logging."
+    },
+    {
+      "key": "MailOptions:DisplayName",
+      "type": "string",
+      "default": "App",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:From",
+      "type": "string",
+      "env": "MAIL_FROM",
+      "default": "no-reply@example.com",
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:SendGrid:ApiKey",
+      "type": "string",
+      "secret": true,
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:SendGrid:DisplayName",
+      "type": "string",
+      "default": "App",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:SendGrid:From",
+      "type": "string",
+      "default": "no-reply@example.com",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:Smtp:Host",
+      "type": "string",
+      "env": "SMTP_HOST",
+      "default": "smtp.azurecomm.net",
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:Smtp:Password",
+      "type": "string",
+      "env": "SMTP_PASSWORD",
+      "secret": true,
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "The SMTP password; unset means mail is logged, not sent."
+    },
+    {
+      "key": "MailOptions:Smtp:Port",
+      "type": "int",
+      "default": "587",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:Smtp:Security",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:Smtp:UserName",
+      "type": "string",
+      "env": "SMTP_USERNAME",
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "MailOptions:UseSendGrid",
+      "type": "bool",
+      "default": "false",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Contact:Email",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Contact:Name",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Contact:Url",
+      "type": "url",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Description",
+      "type": "string",
+      "default": "The API of the app, a modular monolith built on tl-framework.",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:License:Name",
+      "type": "string",
+      "default": "MIT License",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:License:Url",
+      "type": "url",
+      "default": "https://opensource.org/licenses/MIT",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Title",
+      "type": "string",
+      "default": "App API",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Version",
+      "type": "string",
+      "default": "v1",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenApiOptions:Versions",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Data:FilterEfStatements",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Data:FilterRedisCommands",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Exporter:Otlp:Enabled",
+      "type": "bool",
+      "default": "false",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Exporter:Otlp:Endpoint",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Exporter:Otlp:Protocol",
+      "type": "string",
+      "default": "grpc",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Http:Histograms:BucketBoundaries",
+      "type": "double[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Http:Histograms:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Jobs:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Mediator:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Metrics:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Metrics:MeterNames",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OpenTelemetryOptions:Tracing:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "OriginOptions:OriginUrl",
+      "type": "url",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "PasswordPolicy:EnforcePasswordExpiry",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "PasswordPolicy:PasswordExpiryDays",
+      "type": "int",
+      "default": "90",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "PasswordPolicy:PasswordExpiryWarningDays",
+      "type": "int",
+      "default": "14",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "PasswordPolicy:PasswordHistoryCount",
+      "type": "int",
+      "default": "5",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "PermissionSyncOptions:RemoveRevoked",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Platform:Environment",
+      "type": "string",
+      "env": "PLATFORM_ENVIRONMENT",
+      "default": "local",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "The environment's name, shown in GET /api/health/info."
+    },
+    {
+      "key": "QuotaOptions:DefaultPlan",
+      "type": "string",
+      "default": "free",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "QuotaOptions:Enabled",
+      "type": "bool",
+      "default": "false",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "QuotaOptions:ExemptRootTenant",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "QuotaOptions:KeyPrefix",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "QuotaOptions:Plans",
+      "type": "object",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "QuotaOptions:Redis",
+      "type": "string",
+      "secret": true,
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Auth:PermitLimit",
+      "type": "int",
+      "default": "10",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Auth:QueueLimit",
+      "type": "int",
+      "default": "0",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Auth:WindowSeconds",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "description": "Rate limiting is on in a deployment and off locally."
+    },
+    {
+      "key": "RateLimitingOptions:Ip:PermitLimit",
+      "type": "int",
+      "default": "300",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Ip:QueueLimit",
+      "type": "int",
+      "default": "0",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Ip:WindowSeconds",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Tenant:PermitLimit",
+      "type": "int",
+      "default": "1000",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Tenant:QueueLimit",
+      "type": "int",
+      "default": "0",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:Tenant:WindowSeconds",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:User:PermitLimit",
+      "type": "int",
+      "default": "200",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:User:QueueLimit",
+      "type": "int",
+      "default": "0",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "RateLimitingOptions:User:WindowSeconds",
+      "type": "int",
+      "default": "60",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "SecurityHeadersOptions:AllowInlineStyles",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "SecurityHeadersOptions:Enabled",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "SecurityHeadersOptions:ExcludedPaths",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "SecurityHeadersOptions:ScriptSources",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "SecurityHeadersOptions:StyleSources",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Seed:DefaultAdminPassword",
+      "type": "string",
+      "env": "SEED_ADMIN_PASSWORD",
+      "secret": true,
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "The password of the first product admin account."
+    },
+    {
+      "key": "Seed:Demo",
+      "type": "bool",
+      "env": "SEED_DEMO",
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "Seeds the demo tenants; the migrator reads it. Never where real data is."
+    },
+    {
+      "key": "Seed:DemoPassword",
+      "type": "string",
+      "secret": true,
+      "setBy": "product",
+      "environments": [
+        "local"
+      ],
+      "external": true,
+      "description": "The public password of the demo accounts; a local value only."
+    },
+    {
+      "key": "Serilog:MinimumLevel:Default",
+      "type": "string",
+      "default": "Information",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "The minimum level of the Serilog console sink."
+    },
+    {
+      "key": "SsoOptions:MaxTokenAge",
+      "type": "duration",
+      "default": "00:10:00",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "SsoOptions:Providers",
+      "type": "object",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:Provider",
+      "type": "string",
+      "env": "S3_ENDPOINT",
+      "default": "local",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true,
+      "description": "local (disk) or s3; the platform's S3_ENDPOINT switches it to s3."
+    },
+    {
+      "key": "Storage:S3:AccessKey",
+      "type": "string",
+      "env": "S3_ACCESS_KEY",
+      "secret": true,
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:Bucket",
+      "type": "string",
+      "env": "S3_BUCKET",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:ForcePathStyle",
+      "type": "bool",
+      "default": "false",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:Prefix",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:PresignServiceUrl",
+      "type": "string",
+      "env": "S3_PUBLIC_ENDPOINT",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:PublicBaseUrl",
+      "type": "string",
+      "env": "S3_PUBLIC_ENDPOINT",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:PublicRead",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:Region",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:SecretKey",
+      "type": "string",
+      "env": "S3_SECRET_KEY",
+      "secret": true,
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "Storage:S3:ServiceUrl",
+      "type": "string",
+      "env": "S3_ENDPOINT",
+      "setBy": "platform",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TenancyOptions:Mode",
+      "type": "string",
+      "default": "Multitenant",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TenancyOptions:SingleTenant:AdminEmail",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TenancyOptions:SingleTenant:Country",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TenancyOptions:SingleTenant:Id",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TenancyOptions:SingleTenant:Name",
+      "type": "string",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TrustedProxyOptions:ForwardLimit",
+      "type": "int",
+      "default": "1",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "TrustedProxyOptions:KnownNetworks",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "TrustedProxyOptions:KnownProxies",
+      "type": "string[]",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ],
+      "external": true
+    },
+    {
+      "key": "TurnstileOptions:HeaderName",
+      "type": "string",
+      "default": "X-Turnstile-Token",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TurnstileOptions:SecretKey",
+      "type": "string",
+      "env": "TURNSTILE_SECRET_KEY",
+      "secret": true,
+      "setBy": "stamp",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TurnstileOptions:Timeout",
+      "type": "duration",
+      "default": "00:00:10",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TurnstileOptions:VerifyUrl",
+      "type": "url",
+      "default": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    },
+    {
+      "key": "TwoFactorOptions:Issuer",
+      "type": "string",
+      "default": "Trislab",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "sandbox",
+        "production"
+      ]
+    }
+  ]
+}

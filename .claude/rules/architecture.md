@@ -40,7 +40,7 @@ Before you write a new entity, module, endpoint group or page, look in the frame
 
 ## The client side of a module (D-45)
 
-A framework module's pages become a package `@trislabcompany/module-<name>` (the first, `module-identity`, comes with step 38b; Chat and Tickets follow in step 39). Until then the pages live in `clients/`, and the same rules hold for them and for a product's own features:
+A framework module's pages become a package `@trislabcompany/module-<name>` (the first, `module-identity`, is the dashboard's identity pages since step 38b; Chat and Tickets follow in step 39). Until then their pages live in `clients/`, and the same rules hold for them and for a product's own features:
 
 - A module or feature exposes only its index: pages, sections, an API client typed like its `.Contracts`, its translation namespace, its routes and sections as values. Nothing imports its internals.
 - It calls `/api` relative to its own origin and never reads, stores or sends a token itself (the BFF takes the token out of the browser in step 38b; until then only `src/auth/` touches it).
@@ -128,10 +128,10 @@ No global mutable static collections enumerated under concurrency. `Audit` (Audi
 
 How to add a setting or a secret, step by step: `configuration.md`.
 
-- `appsettings.json` (+ `.Development`/`.Production`) live in `src/Host/App.Api/`. DbMigrator links the same files.
+- `appsettings.json` (+ `.Development`) live in `src/Host/App.Api/`; a deployed environment has no file of its own (D-47). DbMigrator links the same files.
 - Bind config with the Options pattern: `AddOptions<T>().BindConfiguration(nameof(T))`, section name == type name (e.g. `JwtOptions`, `DatabaseOptions`, `CachingOptions`, `CorsOptions`, `QuotaOptions`, `RateLimitingOptions`; **storage section is `Storage`**, not `StorageOptions`). Add `.ValidateDataAnnotations().ValidateOnStart()` for fail-fast.
 - Validate critical options via `IValidatableObject` — `JwtOptions` requires `SigningKey` ≥32 chars and **rejects placeholder strings containing `"replace-with"`**; `DatabaseOptions` rejects empty connection strings.
 - **Tenancy mode** is an option, not a platform setting: `TenancyOptions:Mode` (`Multitenant` default, `SingleTenant`) and `TenancyOptions:SingleTenant:{Id,Name,Country,AdminEmail}`, read by `AddTrislabTenancy()` (`docs/configuration.md`). Code that must read the mode before the host is built uses `TenancyOptions.ReadMode(configuration)`; at run time it reads `IOptions<TenancyOptions>`.
 - **Platform settings** (`Program.cs`, first line after the builder): `AddPlatformSettings()` from `Platform/PlatformConfiguration.cs` maps `DATABASE_URL`, `REDIS_URL`, `MESSAGING_URL`, `S3_*` and the secrets onto the options. It is the only code that reads those names; the migrator compiles the same file. See `docs/configuration.md`.
-- **Production fail-fast** (`Program.cs`, before service registration): missing `DatabaseOptions:ConnectionString` (`DATABASE_URL`) or `JwtOptions:SigningKey` (`JWT_SIGNING_KEY`) throws. Every other service falls back to what needs no service. Local values for the AppHost are in `appsettings.Development.json` and `AppHost.cs`; the storage keys are Aspire secret parameters.
+- **Validation at start, in every environment** (D-47): the packages validate every options class, so a missing `DatabaseOptions:ConnectionString` (`DATABASE_URL`), `JwtOptions:SigningKey` (`JWT_SIGNING_KEY`) or `FrontendOptions:DefaultOrigin` stops the host and names the key; `Program.cs` has no checks of its own. Every other service falls back to what needs no service. Local values for the AppHost are in `appsettings.Development.json` and `AppHost.cs`; the storage keys are Aspire secret parameters.
 - Platform composition is one call each: `builder.AddTrislabPlatform(o => { o.Enable... })` (DI) and `app.UseTrislabPlatform(...)` (middleware). Feature flags toggle Caching/Jobs/Mailing/Quotas/Sse/Realtime/OpenTelemetry/CORS/Idempotency.

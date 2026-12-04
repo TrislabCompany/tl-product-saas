@@ -10,7 +10,7 @@ The platform sets environment variables on each app. Locally, the AppHost sets t
 | --- | --- | --- | --- |
 | `PLATFORM_ENVIRONMENT` | all | The stamp: the Environment's name, such as `dev` | `local` |
 | `PLATFORM_STAMP` | all | The stamp: its name, such as `shr-con-dev` | Not set |
-| `PLATFORM_PUBLIC_URLS` | all | The platform: each app's public origins as compact JSON, the primary first, such as `{"dashboard":["https://app.example.com"],"admin":["https://admin.example.com"]}` | Not set |
+| `PLATFORM_PUBLIC_URLS` | all | The platform: each app's public origins as compact JSON, the primary first, such as `{"dashboard":["https://app.example.com"],"admin":["https://admin.example.com"]}`. Required: the API's front-end origins come from it | Not set; `appsettings.Development.json` sets the local origins, and `docker-compose.yml` sets them for Compose |
 | `DATABASE_URL` | `api`, `migrator` | The stamp's `postgres`, as a URL such as `postgresql://user:password@host:5432/db?sslmode=require` | The Postgres container, database `trislab_saas`, or a shared Postgres ([local-ports.md](local-ports.md)) |
 | `REDIS_URL` | `api`, `migrator` | The stamp's `cache`, as `redis://` or `rediss://user:password@host:port` | The AppHost's Valkey; not set with Compose |
 | `MESSAGING_URL` | `api`, `migrator` | The stamp's `messaging`, as `amqp://user:password@host:5672` | Not set |
@@ -54,7 +54,7 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 | `TURNSTILE_SECRET_KEY` | `TurnstileOptions:SecretKey` | An endpoint that requires Turnstile refuses every request (503) |
 | `SEED_DEMO` | `Seed:Demo` | No demo data |
 | `PLATFORM_ENVIRONMENT` | `Platform:Environment`, in `GET /api/health/info` | `local` |
-| `PLATFORM_PUBLIC_URLS` | `FrontendOptions:DefaultOrigin`, the dashboard's first origin, where invitations and password resets link to; `FrontendOptions:AllowedOrigins`, every https origin of `dashboard` and `admin`. A `FrontendOptions` value set otherwise wins; a value that isn't such JSON is ignored with a warning in the log | No default origin: an invitation or a password reset answers 500 in a stamp |
+| `PLATFORM_PUBLIC_URLS` | `FrontendOptions:DefaultOrigin`, the dashboard's first origin, where invitations and password resets link to; `FrontendOptions:AllowedOrigins`, every https origin of `dashboard` and `admin`. A `FrontendOptions` value set otherwise wins; a value that isn't such JSON is ignored with a warning in the log | The API doesn't start: `FrontendOptions:DefaultOrigin` is required in every environment, and every origin must be `https` (`http` only for `localhost`) and a host and port only |
 
 **A Redis shared with another app or Environment.** Everything the API writes to Redis (cache entries, the Data Protection key ring, idempotency locks, quota counters, the SignalR channel) is unprefixed by default. When two apps, or two Environments of one product, use the same Redis, set `CachingOptions__KeyPrefix` in `apps[].env` of both the `api` and the `migrator`, with a different value for each app and Environment, such as `my-product:prod`. A `defaultDatabase` index is not enough, because Redis pub/sub ignores it. To turn the prefix on where data already exists, copy the key ring first (`COPY DataProtection-Keys <prefix>:DataProtection-Keys`); without it, sign-in cookies, reset links and the stored webhook signing secrets can't be read. Expect a cold cache after the change.
 
@@ -111,11 +111,12 @@ A first sign-in links the provider's account to the user with its verified e-mai
 1. Add it to `apps[].env` of `api` in the stamp's `stamp.yaml`, in `tl-cloud-infrastructure` ([deployment.md](deployment.md)).
 2. Add a mapping to `PlatformConfiguration.cs`, from `FEATURE_X` to an option, and read the option where it is used.
 3. Add it with a local value to `.env.example`, to the `environment` of `migrator` in `docker-compose.yml`, which `api` shares, and to the API's settings in `AppHost.cs`.
+4. Add it to `src/Host/App.Api/config-manifest.json` ([section 7](#7-the-settings-manifest)).
 
 **A secret for the API**, such as a key for an outside service:
 
 1. Add its name to `apps[].secrets` of `api` in `stamp.yaml`, such as `mail-api-key`. The app gets it as `MAIL_API_KEY`. An engineer sets the value in the Key Vault through PIM; the platform team tells you when.
-2. Map `MAIL_API_KEY` in `PlatformConfiguration.cs`, as above. If the app can't work without it, check it at start-up in `Program.cs`, as for `JWT_SIGNING_KEY`.
+2. Map `MAIL_API_KEY` in `PlatformConfiguration.cs`, as above. If the app can't work without it, make the option required, so the host stops at start and names the key (`[Required]` or a validator, [section 7](#7-the-settings-manifest)).
 3. Add it to `.env.example` with a harmless local value, never the real one.
 
 **A backing service**, such as a cache: the stamp adds it under `data` ([deployment.md](deployment.md#6-choosing-a-backing-service)), and the app gets its setting, such as `REDIS_URL`, which `PlatformConfiguration.cs` already maps.
@@ -130,3 +131,22 @@ Products send e-mail through Azure Communication Services (ACS) Email in the EU,
 - `SMTP_PASSWORD` as the secret `smtp-password`.
 
 `appsettings.json` already points at ACS: host `smtp.azurecomm.net`, port 587, STARTTLS. Without `SMTP_PASSWORD`, mail is off and each mail is only logged, which is how the AppHost and Docker Compose run. To test real sending locally, set the three settings as environment variables of your own run, never in a committed file.
+
+## 7. The settings manifest
+
+`src/Host/App.Api/config-manifest.json` lists every setting of the API: its key (sections separated by `:`), the platform variable that sets it (`env`), its type, its default, whether it is `required` or `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`) and in which environments, and a one-line description. A setting an options class doesn't read (the log level, the CORS lists, the seed) is `external`. The framework's package `Trislab.Framework.Testing` checks it (D-47); `ConfigManifestTests` runs the checks:
+
+| Check | Fails when |
+| --- | --- |
+| `OptionsMatchManifest` | An options property has no entry, or an entry (not `external`) has no property |
+| `OptionsNotValidatedOnStart` | An options class is registered without `ValidateOnStart()` and a validator |
+| `MissingRequiredSettings` | A required setting has no value in a stamp's environment: the stamp's variables over `appsettings.json`, mapped by `PlatformConfiguration.cs` |
+| `DevelopmentValuesStayInDevelopment` | A settings file exists for a deployed environment (only `appsettings.Development.json` may), or `appsettings.json` has a value for a secret, for a required setting, or one that differs from the manifest's default |
+
+The rules behind it:
+
+- **Every environment validates.** The packages validate every options class at start, in every environment; the host has no checks of its own. A missing required value stops the host and names the key.
+- **Defaults are written once**, in `appsettings.json`, and the manifest repeats each one. A deployed environment is `appsettings.json` plus the stamp's variables; `appsettings.Development.json` holds local values only, such as the dev origins, the demo seed and the local JWT key.
+- **A host registers only the options it uses.** The migrator calls `AddTrislabPlatform(o => o.EnableFrontendOrigins = false)`: it builds no link to a front end, so it needs no origin.
+- **Required today** (no default, no start without them): `DATABASE_URL`, `JWT_SIGNING_KEY` and `PLATFORM_PUBLIC_URLS` (for `FrontendOptions:DefaultOrigin`).
+- The manifest holds no secret value, only the names.

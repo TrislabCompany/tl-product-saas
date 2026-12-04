@@ -117,7 +117,7 @@ const {Resource}ListPage = lazyNamed(() => import("@/pages/{area}/list"), "{Reso
 
 ## Step 6 — (admin only) mirror the permission
 
-Add the constant to `src/lib/permissions.ts` (`{Module}Permissions.{Resources}.View` = `"Permissions.{Resources}.View"`), and a `PERMISSION_CATALOG` entry if it belongs in the Role editor. See `add-permission`.
+Add the constant to `src/lib/permissions.ts` (`{Module}Permissions.{Resources}.View` = `"Permissions.{Resources}.View"`). The role editor reads the server's catalog, so it needs no entry. See `add-permission`.
 
 ## Step 7 — Playwright test (`tests/{area}/{resource}.spec.ts`)
 

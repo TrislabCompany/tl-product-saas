@@ -17,6 +17,8 @@ export const ADMIN_PERMS = [
   "Permissions.Users.ManageRoles",
   "Permissions.Users.Impersonate",
   "Permissions.Users.RestoreAdmin",
+  "Permissions.Users.Lock",
+  "Permissions.Users.InviteToTenant",
   "Permissions.Roles.View",
   "Permissions.Roles.Create",
   "Permissions.Roles.Update",
@@ -39,7 +41,30 @@ export const ADMIN_PERMS = [
   "Permissions.Webhooks.Create",
   "Permissions.Webhooks.Delete",
   "Permissions.Webhooks.Test",
+  "Permissions.Notifications.Inbox.View",
+  "Permissions.Notifications.Inbox.MarkRead",
+  "Permissions.Health.View",
 ] as const;
+
+/**
+ * The server's permission catalog (`GET /identity/permissions/catalog`) for a list of names, as the role editor
+ * reads it: the resource is everything between `Permissions.` and the action, the description "Create users".
+ */
+export function permissionCatalog(names: readonly string[]) {
+  return names.map((name) => {
+    const parts = name.split(".").slice(1);
+    const action = parts.pop() ?? "";
+    const resource = parts.join(".");
+    return {
+      name,
+      description: `${action} ${resource.toLowerCase()}`,
+      resource,
+      action,
+      isBasic: false,
+      isRoot: resource === "Tenants",
+    };
+  });
+}
 
 export const ADMIN_PROFILE = {
   id: "u-test-1",
@@ -75,6 +100,7 @@ export async function installAdminShellMocks(
 
   await mockJsonResponse(page, "**/api/v1/identity/profile", ADMIN_PROFILE);
   await mockJsonResponse(page, "**/api/v1/identity/permissions", [...perms]);
+  await mockJsonResponse(page, "**/api/v1/identity/permissions/catalog", permissionCatalog(ADMIN_PERMS));
 }
 
 /** Build a Playwright-shaped paged response body. */

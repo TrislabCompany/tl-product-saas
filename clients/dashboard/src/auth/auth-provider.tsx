@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getBffSession, signOut, submitSsoTwoFactor } from "@trislabcompany/framework-ui";
+import { signOut as bffSignOut, submitSsoTwoFactor, useSession, type Me } from "@trislabcompany/framework-ui";
 import { sessionStore } from "@/auth/session-store";
 import {
   issueToken,
@@ -9,7 +9,7 @@ import {
   type SignInResponse,
   type TenantMembership,
 } from "@/auth/api";
-import { endImpersonation, getMe, getMyPermissions, type MeDto } from "@/api/identity";
+import { endImpersonation } from "@/api/identity";
 import {
   AuthContext,
   type AuthContextValue,
@@ -19,13 +19,12 @@ import {
   type PendingSso,
 } from "@/auth/auth-context";
 
-// No token in the browser (D-46): the app's web app, its BFF, keeps the tokens in its session and gives the browser
-// an httpOnly cookie. Who the user is comes from /api/v1/identity/me and what they may do from
-// /api/v1/identity/permissions, read at start, after every sign-in, tenant choice or switch, and again on the
-// realtime event UserInfoChanged.
+// No token in the browser (D-46). framework-ui's SessionProvider reads the session through the dashboard's BFF: who
+// the user is (/identity/me) and what they may do (/identity/permissions), the same session module-identity's pages
+// read. This provider adds what the dashboard needs on top: the sign-in steps, the tenant choice and switch, the
+// end of an impersonation, and the store the code outside React reads (session-store.ts).
 
-// The name shown for the user: the full name, or nothing, so the topbar falls back to the e-mail.
-function fullName(me: MeDto): string | undefined {
+function fullName(me: Me): string | undefined {
   return pickFirstNonEmpty([me.firstName, me.lastName].filter(Boolean).join(" "));
 }
 
@@ -36,8 +35,6 @@ function pickFirstNonEmpty(...candidates: Array<string | null | undefined>): str
   return undefined;
 }
 
-type Signed = { me: MeDto; permissions: string[] };
-
 /** A pending choice of tenant, as the API answers it (a sign-in, or /bff/session after SSO). */
 function tenantChoice(value: unknown): { selectionToken: string; tenants: TenantMembership[] } | null {
   if (typeof value !== "object" || value === null) return null;
@@ -47,70 +44,48 @@ function tenantChoice(value: unknown): { selectionToken: string; tenants: Tenant
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [signed, setSigned] = useState<Signed | null>(null);
-  const [pendingSso, setPendingSso] = useState<PendingSso | null>(null);
-  const [isInitializing, setIsInitializing] = useState(true);
-  // The latest load wins: a sign-in while the start's load is still running must not be overwritten by it.
-  const loadId = useRef(0);
+  const session = useSession();
+  const { status, me, permissions, bff, refresh } = session;
+  // A tenant chosen after a code, before /bff/session shows it (the code step answers it).
+  const [choiceAfterCode, setChoiceAfterCode] = useState<PendingSso["tenantChoice"]>(null);
 
-  // Reads who the session is. A root account never stays in the dashboard: the API signs it in only to the admin
-  // console, and this check is the second line.
-  const load = useCallback(async (): Promise<Signed | null> => {
-    const id = ++loadId.current;
-    // Without its permissions the user is still signed in: the gated parts stay hidden until the next read.
-    const [me, permissions] = await Promise.all([getMe(), getMyPermissions().catch(() => [] as string[])]);
-    if (id !== loadId.current) return null;
-    if (me.tenantId === "root") {
-      await signOut().catch(() => undefined);
-      sessionStore.clear();
-      setSigned(null);
-      throw new Error("Product admin accounts use the admin console. Sign in there instead.");
-    }
-    const next = { me, permissions };
-    sessionStore.set({ userId: me.id, tenant: me.tenantId, impersonating: me.impersonation != null });
-    setSigned(next);
-    return next;
-  }, []);
-
-  // At start: is there a session, or an SSO sign-in waiting for a code or a tenant?
+  // A product admin's account (root) never stays in the dashboard: the API signs it in only to the admin console,
+  // and this is the second line.
+  const isRoot = status === "signedIn" && me?.tenantId === "root";
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const session = await getBffSession();
-        if (cancelled) return;
-        if (session.isSignedIn) {
-          await load();
-        } else if (session.twoFactorRequired || session.tenantSelection) {
-          setPendingSso({ twoFactorRequired: session.twoFactorRequired, tenantChoice: tenantChoice(session.tenantSelection) });
-        }
-      } catch {
-        // No answer, or a session the API no longer takes: signed out, and routing falls through to /login.
-        sessionStore.clear();
-      } finally {
-        if (!cancelled) setIsInitializing(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [load]);
+    if (isRoot) void bffSignOut().finally(() => void refresh());
+  }, [isRoot, refresh]);
 
-  // A 401 anywhere ends the session (api-client.ts clears the store): show the signed-out app.
+  // The store the API client, the realtime hub and the SSE stream read follows the session.
+  const signedIn = status === "signedIn" && me !== null && !isRoot;
+  useEffect(() => {
+    if (signedIn && me) {
+      sessionStore.set({ userId: me.id, tenant: me.tenantId, impersonating: me.impersonation != null });
+    } else if (status !== "loading") {
+      sessionStore.clear();
+    }
+  }, [signedIn, me, status]);
+
+  // A 401 anywhere (apiFetch, or framework-ui's client) clears the store: read the session again, which then says
+  // signed out, and routing falls through to /login.
+  const wasSignedIn = useRef(false);
+  useEffect(() => {
+    wasSignedIn.current = signedIn;
+  }, [signedIn]);
   useEffect(
     () =>
       sessionStore.subscribe(() => {
-        if (!sessionStore.isSignedIn()) setSigned(null);
+        if (!sessionStore.isSignedIn() && wasSignedIn.current) void refresh();
       }),
-    [],
+    [refresh],
   );
 
   // A new session: the previous user's or tenant's cached queries must not show in it.
   const started = useCallback(async () => {
     queryClient.clear();
-    setPendingSso(null);
-    await load();
-  }, [queryClient, load]);
+    setChoiceAfterCode(null);
+    await refresh();
+  }, [queryClient, refresh]);
 
   const login = useCallback(
     async (input: { email: string; password: string; tenant?: string; twoFactorCode?: string }): Promise<LoginResult> => {
@@ -142,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const choice = tenantChoice(result.tenantSelection);
       if (choice) {
-        setPendingSso({ twoFactorRequired: false, tenantChoice: choice });
+        setChoiceAfterCode(choice);
         return { status: "selectTenant", ...choice };
       }
       throw new Error("The single sign-on ended without a session.");
@@ -158,18 +133,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [started],
   );
 
-  // Signed out here at once, so a caller can go to /login right away; then the BFF revokes the session in the API
-  // and drops its cookie. Should that call fail, the cookie's session still ends with its refresh token.
+  // Signed out here at once, so a caller can go to /login right away; the BFF revokes the session in the API and
+  // drops its cookie, and the session is read again.
   const logout = useCallback(async () => {
-    loadId.current++;
     sessionStore.clear();
-    setSigned(null);
-    setPendingSso(null);
     queryClient.clear();
-    await signOut().catch((error: unknown) => {
+    setChoiceAfterCode(null);
+    await session.signOut().catch((error: unknown) => {
       console.warn("[auth] the BFF did not end the session.", error);
     });
-  }, [queryClient]);
+  }, [queryClient, session]);
 
   const stopImpersonation = useCallback(async (): Promise<{ signedOut: boolean }> => {
     try {
@@ -184,35 +157,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [started, logout]);
 
-  const refreshPermissions = useCallback(async () => {
-    try {
-      await load();
-    } catch {
-      /* swallow: gated UI stays as it was until the next successful read */
-    }
-  }, [load]);
+  const refreshPermissions = useCallback(() => refresh(), [refresh]);
+
+  const pendingSso = useMemo<PendingSso | null>(() => {
+    if (choiceAfterCode) return { twoFactorRequired: false, tenantChoice: choiceAfterCode };
+    if (status !== "pending" || !bff) return null;
+    return { twoFactorRequired: bff.twoFactorRequired, tenantChoice: tenantChoice(bff.tenantSelection) };
+  }, [status, bff, choiceAfterCode]);
 
   const user = useMemo<AuthUser | null>(() => {
-    if (!signed) return null;
-    const { me, permissions } = signed;
-    return { id: me.id, tenant: me.tenantId, email: pickFirstNonEmpty(me.email), name: fullName(me), permissions };
-  }, [signed]);
+    if (!signedIn || !me) return null;
+    return {
+      id: me.id,
+      tenant: me.tenantId,
+      email: pickFirstNonEmpty(me.email),
+      name: fullName(me),
+      permissions: [...permissions],
+    };
+  }, [signedIn, me, permissions]);
 
   const impersonation = useMemo<ImpersonationInfo | null>(() => {
-    const actor = signed?.me.impersonation;
+    const actor = signedIn ? me?.impersonation : null;
     if (!actor) return null;
     return {
       actorUserId: actor.actorUserId,
       actorTenant: actor.actorTenantId,
       actorName: pickFirstNonEmpty(actor.actorDisplayName),
     };
-  }, [signed]);
+  }, [signedIn, me]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       isAuthenticated: user !== null,
-      isInitializing,
+      isInitializing: status === "loading",
       // Read together with the user: a signed-in user always has them.
       permissionsHydrated: true,
       impersonation,
@@ -225,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       stopImpersonation,
       refreshPermissions,
     }),
-    [user, isInitializing, impersonation, pendingSso, login, chooseTenant, completeSsoTwoFactor, switchTenant, logout, stopImpersonation, refreshPermissions],
+    [user, status, impersonation, pendingSso, login, chooseTenant, completeSsoTwoFactor, switchTenant, logout, stopImpersonation, refreshPermissions],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

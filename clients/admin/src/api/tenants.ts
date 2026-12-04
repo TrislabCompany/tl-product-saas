@@ -117,6 +117,28 @@ export async function restoreTenantAdminAccess(
   );
 }
 
+export type TenantInvitationDto = Schemas["InvitationDto"];
+
+/**
+ * Invites an address into a customer tenant in the tenant's name, as a member without roles; the tenant's Admins
+ * give the roles. The tenant's audit trail records who sent it and why. Product admins only
+ * (IdentityPermissions.Users.InviteToTenant).
+ */
+export async function inviteToTenant(
+  id: string,
+  input: { email: string; reason: string; firstName?: string; lastName?: string },
+): Promise<TenantInvitationDto> {
+  return apiFetch<TenantInvitationDto>(`/api/v1/identity/tenants/${encodeURIComponent(id)}/invitations`, {
+    method: "POST",
+    body: JSON.stringify({
+      email: input.email,
+      reason: input.reason,
+      firstName: input.firstName || null,
+      lastName: input.lastName || null,
+    }),
+  });
+}
+
 export async function changeTenantActivation(id: string, isActive: boolean): Promise<TenantLifecycleResult> {
   return apiFetch<TenantLifecycleResult>(`/api/v1/tenants/${encodeURIComponent(id)}/activation`, {
     method: "POST",
