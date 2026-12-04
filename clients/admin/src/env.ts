@@ -42,7 +42,7 @@ export async function loadRuntimeConfig(): Promise<void> {
   const cfg = (await res.json()) as Record<string, unknown>;
   cached = {
     defaultTenant: text(cfg.PUBLIC_DEFAULT_TENANT) ?? "root",
-    // The dashboard's origin, for the impersonation hand-off once it comes back through the BFF. Dev default
+    // The dashboard's origin (the impersonation hand-off no longer needs it: the BFF names the target). Dev default
     // mirrors clients/dashboard/package.json's vite port.
     dashboardUrl: (text(cfg.PUBLIC_DASHBOARD_URL) ?? "http://localhost:5174").replace(/\/$/, ""),
     inactivityIdleMs: positiveOr(cfg.PUBLIC_INACTIVITY_IDLE_MS, DEFAULT_INACTIVITY_IDLE_MS),

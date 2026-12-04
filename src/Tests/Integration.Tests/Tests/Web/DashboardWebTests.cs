@@ -227,6 +227,43 @@ public sealed class DashboardWebTests : IAsyncLifetime
         Should.Throw<InvalidOperationException>(() => web::App.Web.WebPlatformSettings.Upstream(configuration, "API_UPSTREAM", "api"));
     }
 
+    private const string PublicUrls = """{"dashboard":["https://app.example.com"],"admin":["https://admin.example.com"]}""";
+
+    private static ConfigurationManager WebSettings(string app, params (string Key, string Value)[] more)
+    {
+        var configuration = new ConfigurationManager();
+        configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Bff:App"] = app, ["PLATFORM_PUBLIC_URLS"] = PublicUrls }
+            .Concat(more.Select(m => new KeyValuePair<string, string?>(m.Key, m.Value))));
+        web::App.Web.WebPlatformSettings.AddWebPlatformSettings(configuration);
+        return configuration;
+    }
+
+    [Fact]
+    public void Lets_the_admin_console_hand_over_to_the_dashboards_origin_from_the_platforms_urls()
+    {
+        var admin = WebSettings("admin");
+        admin["Bff:Impersonation:Targets:dashboard:RedeemUrl"].ShouldBe("https://app.example.com/bff/impersonation/redeem");
+        admin["Bff:Impersonation:Targets:dashboard:App"].ShouldBe("dashboard");
+        admin["Bff:Impersonation:AllowedOrigins:0"].ShouldBeNull();
+
+        var dashboard = WebSettings("dashboard");
+        dashboard["Bff:Impersonation:AllowedOrigins:0"].ShouldBe("https://admin.example.com");
+        dashboard["Bff:Impersonation:Targets:dashboard:RedeemUrl"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void Leaves_the_handoff_closed_without_urls_and_keeps_a_value_set_otherwise()
+    {
+        var closed = new ConfigurationManager();
+        closed.AddInMemoryCollection(new Dictionary<string, string?> { ["Bff:App"] = "dashboard" });
+        web::App.Web.WebPlatformSettings.AddWebPlatformSettings(closed);
+        closed["Bff:Impersonation:AllowedOrigins:0"].ShouldBeNull();
+
+        var set = WebSettings("dashboard", ("Bff:Impersonation:AllowedOrigins:0", "http://localhost:8091"));
+        set["Bff:Impersonation:AllowedOrigins:0"].ShouldBe("http://localhost:8091");
+        set["Bff:Impersonation:AllowedOrigins:1"].ShouldBeNull();
+    }
+
     [Fact]
     public void Takes_the_stamps_apps_when_no_upstream_is_set()
     {

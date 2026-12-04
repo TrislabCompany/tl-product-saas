@@ -84,13 +84,22 @@ test("the dialog asks the user for access with a reason; it starts nothing", asy
   await expect(dialog).toBeHidden();
 });
 
-// The API answers a start with a token the BFF can't keep in its session yet, and the dashboard would need it from
+
 // this page: starting waits for the framework (D-46, no token in the browser).
-test("a pending request waits; an approved one shows Start, disabled with the reason", async ({ page }) => {
-  let started = false;
+test("a pending request waits; an approved one starts through the BFF and is handed to the dashboard", async ({ page }) => {
+  const calls: string[] = [];
+  let startBody: unknown;
   await page.route("**/api/v1/identity/impersonation/start", async (route) => {
-    started = true;
-    await route.fulfill({ status: 500 });
+    calls.push("start");
+    startBody = JSON.parse(route.request().postData() ?? "{}");
+    // The BFF keeps the token: the page gets no token, only that it started.
+    await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  await page.route("**/bff/impersonation/handoff", async (route) => {
+    calls.push("handoff");
+    expect(JSON.parse(route.request().postData() ?? "{}")).toEqual({ target: "dashboard" });
+    // Fail the handoff, so the page stays and shows the error instead of posting a form to another origin.
+    await route.fulfill({ status: 502, contentType: "application/problem+json", body: JSON.stringify({ title: "Handoff failed" }) });
   });
   await openTenantPage(page, ADMIN_PERMS, [
     request({ id: "req-approved", status: "Approved", targetUserName: "alice@acme.com" }),
@@ -105,9 +114,12 @@ test("a pending request waits; an approved one shows Start, disabled with the re
   await expect(card.getByText("carol@globex.com")).toHaveCount(0);
   const start = card.getByRole("button", { name: "Start read-only" });
   await expect(start).toHaveCount(1);
-  await expect(start).toBeDisabled();
-  await expect(start).toHaveAttribute("title", /not available yet/i);
-  expect(started).toBe(false);
+  await expect(start).toBeEnabled();
+  await start.click();
+  await expect(page.getByText("Could not start the impersonation")).toBeVisible();
+  // Start first, then the handoff of the BFF; no token is ever in the page.
+  expect(calls).toEqual(["start", "handoff"]);
+  expect(startBody).toEqual({ requestId: "req-approved", durationMinutes: null });
 });
 
 test("without Users.Impersonate there is no request button and no requests card", async ({ page }) => {
@@ -121,4 +133,26 @@ test("without Users.Impersonate there is no request button and no requests card"
   await expect(page.getByRole("button", { name: "Request access" })).toHaveCount(0);
   await expect(page.getByText("Access requests")).toHaveCount(0);
   expect(asked).toEqual([]);
+});
+
+test("the handoff posts the one-time code to the dashboard's BFF in a form, never a token", async ({ page }) => {
+  await page.route("**/api/v1/identity/impersonation/start", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  await page.route("**/bff/impersonation/handoff", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ url: "http://dashboard.test/bff/impersonation/redeem", code: "one-time-code" }),
+    }));
+  let redeemBody = "";
+  await page.route("http://dashboard.test/bff/impersonation/redeem", async (route) => {
+    redeemBody = route.request().postData() ?? "";
+    await route.fulfill({ status: 200, contentType: "text/html", body: "<title>dashboard</title>" });
+  });
+  await openTenantPage(page, ADMIN_PERMS, [request({ id: "req-approved", status: "Approved", targetUserName: "alice@acme.com" })]);
+
+  await page.getByRole("button", { name: "Start read-only" }).click();
+
+  await expect.poll(() => redeemBody).toBe("code=one-time-code");
+  expect(redeemBody).not.toMatch(/token/i);
 });

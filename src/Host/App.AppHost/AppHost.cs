@@ -107,7 +107,10 @@ var adminWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-admin-web", la
     .WithEnvironment("REDIS_URL", redisConnectionString)
     .WithEnvironment("CachingOptions__KeyPrefix", "admin")
     .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
-    .WithEnvironment("PUBLIC_DASHBOARD_URL", $"http://localhost:{DashboardPort}");
+    .WithEnvironment("PUBLIC_DASHBOARD_URL", $"http://localhost:{DashboardPort}")
+    // The impersonation handoff to the dashboard's BFF (D-46); a stamp derives it from PLATFORM_PUBLIC_URLS.
+    .WithEnvironment("Bff__Impersonation__Targets__dashboard__RedeemUrl", $"http://localhost:{DashboardPort}/bff/impersonation/redeem")
+    .WithEnvironment("Bff__Impersonation__Targets__dashboard__App", "dashboard");
 
 // Admin console (React + Vite). Vite passes /api, /bff, /storage and /config.json to its web app.
 builder.AddJavaScriptApp($"{appPrefix}-admin", "../../../clients/admin", "dev")
@@ -131,7 +134,9 @@ var dashboardWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-dashboard-
     .WithEnvironment("REDIS_URL", redisConnectionString)
     .WithEnvironment("CachingOptions__KeyPrefix", "dashboard")
     .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
-    .WithEnvironment("PUBLIC_DEMO_MODE", "true");
+    .WithEnvironment("PUBLIC_DEMO_MODE", "true")
+    // The pages of the admin console may post a handoff code to this BFF (D-46).
+    .WithEnvironment("Bff__Impersonation__AllowedOrigins__0", $"http://localhost:{AdminPort}");
 
 // Tenant-facing dashboard (React + Vite, with SSE live feed)
 builder.AddJavaScriptApp($"{appPrefix}-dashboard", "../../../clients/dashboard", "dev")

@@ -146,8 +146,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const stopImpersonation = useCallback(async (): Promise<{ signedOut: boolean }> => {
     try {
-      // A token route of the BFF: the session becomes the impersonator's own again.
-      await endImpersonation();
+      // The BFF ends the impersonation in the API and in its session: the impersonator's own session is back when this
+      // app holds one, else the session is over (a product admin handed over from the admin console).
+      const { restored } = await endImpersonation();
+      if (!restored) {
+        queryClient.clear();
+        await session.signOut().catch(() => undefined);
+        return { signedOut: true };
+      }
       await started();
       return { signedOut: false };
     } catch {
@@ -155,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await logout();
       return { signedOut: true };
     }
-  }, [started, logout]);
+  }, [started, logout, queryClient, session]);
 
   const refreshPermissions = useCallback(() => refresh(), [refresh]);
 

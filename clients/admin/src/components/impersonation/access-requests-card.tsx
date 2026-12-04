@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { handOffImpersonation } from "@trislabcompany/framework-ui";
 import { Eye, Send } from "lucide-react";
-import { listSentImpersonationRequests, type ImpersonationRequestDto } from "@/api/impersonation";
+import { listSentImpersonationRequests, startImpersonation, type ImpersonationRequestDto } from "@/api/impersonation";
+import { describeError } from "@/lib/api-client";
 import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +14,9 @@ import { IdentityPermissions } from "@/lib/permissions";
 import { IMPERSONATION_REQUEST_STATUS_KEYS, statusKey } from "@/lib/status-keys";
 
 const REFRESH_INTERVAL_MS = 10_000;
+
+/** The app an impersonation is handed to, as the BFF names it in `Bff:Impersonation:Targets`. */
+const DASHBOARD_TARGET = "dashboard";
 
 type BadgeVariant = "success" | "muted" | "outline" | "warning" | "danger";
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
@@ -57,6 +63,17 @@ function RequestRow({ request: r }: { request: ImpersonationRequestDto }) {
   const { t } = useTranslation("impersonation");
   const key = statusKey(IMPERSONATION_REQUEST_STATUS_KEYS, r.status);
 
+  // The BFF keeps the impersonation's token in its session and the browser never holds it (D-46): the start is
+  // recognised there, then the BFF hands the impersonation over to the dashboard's BFF with a one-time code, which this
+  // page posts to it in a form. The browser lands on the dashboard as the user, read only.
+  const start = useMutation({
+    mutationFn: async () => {
+      await startImpersonation({ requestId: r.id });
+      await handOffImpersonation(DASHBOARD_TARGET);
+    },
+    onError: (err) => toast.error(t("requests.toast.startFailed"), { description: describeError(err) }),
+  });
+
   return (
     <li className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -75,12 +92,9 @@ function RequestRow({ request: r }: { request: ImpersonationRequestDto }) {
       </div>
 
       {r.status === "Approved" && (
-        // The API answers a start with a token and no refresh token, which the BFF of framework v0.13.0 can't keep in
-        // its session, and the dashboard would need that token from this page: starting waits for the framework to
-        // hand an impersonation from this console's BFF to the dashboard's (D-46, no token in the browser).
-        <Button variant="signal" size="sm" disabled title={t("requests.startUnavailable")} className="shrink-0">
+        <Button variant="signal" size="sm" disabled={start.isPending} onClick={() => start.mutate()} className="shrink-0">
           <Eye className="mr-1 h-3.5 w-3.5" />
-          {t("requests.start")}
+          {start.isPending ? t("requests.starting") : t("requests.start")}
         </Button>
       )}
     </li>
