@@ -5,8 +5,9 @@ namespace Integration.Tests.Tests.Health;
 /// <summary>
 /// Loads the shipped <c>appsettings</c> of <c>src/Host/App.Api</c> the way the host does and pins what a
 /// deployment actually gets. An environment overlay cannot clear a JSON array (an empty <c>[]</c> writes no
-/// indices), so a dev origin in the base file would survive into Production: the dev origins live in
-/// <c>appsettings.Development.json</c> only. Needs no container.
+/// indices), so a dev origin in the base file would survive into a deployment: the dev origins live in
+/// <c>appsettings.Development.json</c> only. A deployed environment (the stamp's <c>Production</c>) has no file of its
+/// own: it gets <c>appsettings.json</c> and the stamp's variables (D-47). Needs no container.
 /// </summary>
 public sealed class ShippedConfigurationTests
 {
@@ -27,12 +28,19 @@ public sealed class ShippedConfigurationTests
         throw new InvalidOperationException("Could not locate src/Host/App.Api from the test output directory.");
     }
 
-    private static IConfigurationRoot LoadFor(string environment) =>
-        new ConfigurationBuilder()
+    // Development adds its overlay; every other environment is the base file alone.
+    private static IConfigurationRoot LoadFor(string environment)
+    {
+        var builder = new ConfigurationBuilder()
             .SetBasePath(HostDirectory())
-            .AddJsonFile("appsettings.json", optional: false)
-            .AddJsonFile($"appsettings.{environment}.json", optional: false)
-            .Build();
+            .AddJsonFile("appsettings.json", optional: false);
+        if (environment == "Development")
+        {
+            builder.AddJsonFile("appsettings.Development.json", optional: false);
+        }
+
+        return builder.Build();
+    }
 
     private static string[] ArrayOf(IConfiguration configuration, string section) =>
         configuration.GetSection(section).Get<string[]>() ?? [];

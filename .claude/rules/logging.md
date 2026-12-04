@@ -45,7 +45,7 @@ Secrets, tokens, keys, connection strings, passwords; request and response bodie
 
 ## The log contract in deployed environments (D-48)
 
-Every deployed environment writes JSON lines to the console, which the platform collects, with the environment and stamp, the tenant, the user id and the trace id. Today this product's `appsettings.Production.json` writes plain text and has an OpenTelemetry sink with an empty endpoint, and the framework's enricher adds the user's e-mail; step 38d fixes all three. Don't build on them.
+Every deployed environment writes JSON lines to the console, which the platform collects, with the environment and stamp, the tenant, the user id and the trace id. Today this product's API writes plain text (a Serilog console sink; there is no per-environment settings file any more, D-47), and the framework's enricher adds the user's e-mail; step 38d fixes both. Don't build on them.
 
 ## Metrics and traces per module (D-48)
 

@@ -74,7 +74,12 @@ services:
 
   api:
     build: { context: ., dockerfile: src/Host/App.Api/Dockerfile, secrets: [packages] }
-    environment: *api-settings
+    environment:
+      <<: *api-settings
+      # Required in every environment (D-47). A stamp derives them from PLATFORM_PUBLIC_URLS; locally the apps are on http://localhost.
+      FrontendOptions__DefaultOrigin: http://localhost:${WEB_PORT:-8090}
+      FrontendOptions__AllowedOrigins__0: http://localhost:${WEB_PORT:-8090}
+      FrontendOptions__AllowedOrigins__1: http://localhost:${ADMIN_PORT:-8091}
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       migrator: { condition: service_completed_successfully }

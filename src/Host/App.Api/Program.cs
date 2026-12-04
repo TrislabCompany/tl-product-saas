@@ -34,36 +34,6 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-if (builder.Environment.IsProduction())
-{
-    static void Require(IConfiguration config, string key, string setting)
-    {
-        if (string.IsNullOrWhiteSpace(config[key]))
-        {
-            throw new InvalidOperationException($"{setting} is not set. The stamp sets it; locally, .env sets it (docs/configuration.md).");
-        }
-    }
-
-    // Postgres and the JWT signing key are required. Every other service falls back to what needs
-    // no service: the in-memory cache without REDIS_URL, local disk without S3_ENDPOINT.
-    var config = builder.Configuration;
-    Require(config, "DatabaseOptions:ConnectionString", "DATABASE_URL");
-    Require(config, "JwtOptions:SigningKey", "JWT_SIGNING_KEY");
-
-    // Password-reset and confirmation links are built from FrontendOptions:DefaultOrigin when the request
-    // has no allowed Origin. The stamps don't set it yet (docs/upstream.md row 57), so it is optional here,
-    // and those flows answer 500 until it is set. When it is set, it must be an absolute http(s) URL:
-    // on Unix, Uri.TryCreate also accepts "/path" as a file:// URI.
-    var defaultOrigin = config["FrontendOptions:DefaultOrigin"];
-    if (!string.IsNullOrWhiteSpace(defaultOrigin)
-        && (!Uri.TryCreate(defaultOrigin, UriKind.Absolute, out Uri? origin)
-            || (origin.Scheme != Uri.UriSchemeHttp && origin.Scheme != Uri.UriSchemeHttps)))
-    {
-        throw new InvalidOperationException(
-            "FrontendOptions:DefaultOrigin must be an absolute http(s) URL, such as \"https://app.example.com\".");
-    }
-}
-
 builder.Services.AddMediator(o =>
 {
     o.ServiceLifetime = ServiceLifetime.Scoped;
