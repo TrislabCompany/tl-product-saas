@@ -1538,7 +1538,7 @@
         "prod"
       ],
       "external": true,
-      "description": "The minimum level of the Serilog console sink."
+      "description": "The minimum level of the log; the framework writes the console (JSON lines in a deployed environment, D-48)."
     },
     {
       "key": "SsoOptions:MaxTokenAge",

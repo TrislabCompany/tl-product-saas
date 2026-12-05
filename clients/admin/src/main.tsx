@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { env, loadRuntimeConfig } from "@/env";
 import { initI18n } from "@/i18n";
+import "@/lib/client-errors";
 import "@/styles/globals.css";
 
 // Runtime config must be in-memory BEFORE any module that reads env.*
