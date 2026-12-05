@@ -17,7 +17,8 @@ import { pathToFileURL } from 'node:url';
 
 // The parts, in the order they run, each with the commands it runs from the repository root.
 export const PARTS = {
-  api: ['dotnet test src/App.slnx'],
+  // The build first: `dotnet test` compiles only the test projects and what they reference, so App.AppHost would go unbuilt.
+  api: ['dotnet build src/App.slnx', 'dotnet test src/App.slnx'],
   // The committed OpenAPI document and the apps' generated types are what the API builds today.
   contract: ['node scripts/api-contract.mjs --check'],
   admin: ['bash scripts/test-clients.sh admin'],

@@ -61,7 +61,10 @@ var storageEndpoint = storage.GetEndpoint("api");
 // The front ends' dev servers. The dashboard proxies /storage, so presigned URLs use its origin.
 const int AdminPort = 5173;
 const int DashboardPort = 5174;
-var storagePublicEndpoint = $"http://localhost:{DashboardPort}";
+// A plain string: an interpolated int inside WithEnvironment binds to Aspire's ReferenceExpression overload (CS0315).
+var adminOrigin = $"http://localhost:{AdminPort}";
+var dashboardOrigin = $"http://localhost:{DashboardPort}";
+var storagePublicEndpoint = dashboardOrigin;
 
 // The platform's setting names (13-app-templates.md section 6.1), as a stamp sets them.
 // PlatformConfiguration.cs maps them onto the options; local values only.
@@ -107,9 +110,9 @@ var adminWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-admin-web", la
     .WithEnvironment("REDIS_URL", redisConnectionString)
     .WithEnvironment("CachingOptions__KeyPrefix", "admin")
     .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
-    .WithEnvironment("PUBLIC_DASHBOARD_URL", $"http://localhost:{DashboardPort}")
+    .WithEnvironment("PUBLIC_DASHBOARD_URL", dashboardOrigin)
     // The impersonation handoff to the dashboard's BFF (D-46); a stamp derives it from PLATFORM_PUBLIC_URLS.
-    .WithEnvironment("Bff__Impersonation__Targets__dashboard__RedeemUrl", $"http://localhost:{DashboardPort}/bff/impersonation/redeem")
+    .WithEnvironment("Bff__Impersonation__Targets__dashboard__RedeemUrl", dashboardOrigin + "/bff/impersonation/redeem")
     .WithEnvironment("Bff__Impersonation__Targets__dashboard__App", "dashboard");
 
 // Admin console (React + Vite). Vite passes /api, /bff, /storage and /config.json to its web app.
@@ -136,7 +139,7 @@ var dashboardWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-dashboard-
     .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
     .WithEnvironment("PUBLIC_DEMO_MODE", "true")
     // The pages of the admin console may post a handoff code to this BFF (D-46).
-    .WithEnvironment("Bff__Impersonation__AllowedOrigins__0", $"http://localhost:{AdminPort}");
+    .WithEnvironment("Bff__Impersonation__AllowedOrigins__0", adminOrigin);
 
 // Tenant-facing dashboard (React + Vite, with SSE live feed)
 builder.AddJavaScriptApp($"{appPrefix}-dashboard", "../../../clients/dashboard", "dev")
