@@ -134,7 +134,7 @@ Products send e-mail through Azure Communication Services (ACS) Email in the EU,
 
 ## 7. The settings manifest
 
-`src/Host/App.Api/config-manifest.json` lists every setting of the API: its key (sections separated by `:`), the platform variable that sets it (`env`), its type, its default, whether it is `required` or `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`) and in which environments, and a one-line description. A setting an options class doesn't read (the log level, the CORS lists, the seed) is `external`. The framework's package `Trislab.Framework.Testing` checks it (D-47); `ConfigManifestTests` runs the checks:
+`src/Host/App.Api/config-manifest.json` lists every setting of the API: its key (sections separated by `:`), the platform variable that sets it (`env`), its type, its default, whether it is `required` or `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`) and in which environments (`local`, `dev`, `test`, `prod`: the names the platform's stamps use; `test` stands for the whole release tier, test, staging, uat, perf and demo), and a one-line description. A setting an options class doesn't read (the log level, the CORS lists, the seed) is `external`. The framework's package `Trislab.Framework.Testing` checks it (D-47); `ConfigManifestTests` runs the checks:
 
 | Check | Fails when |
 | --- | --- |

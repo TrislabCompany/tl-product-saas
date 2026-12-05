@@ -64,8 +64,9 @@ public sealed class ConfigManifestTests(TrislabWebApplicationFactory factory)
     }
 
     [Theory]
-    [InlineData("sandbox")]
-    [InlineData("production")]
+    [InlineData("dev")]
+    [InlineData("test")]
+    [InlineData("prod")]
     public void Stamp_Should_GiveEveryRequiredSetting_When_ItSetsItsVariables(string environment)
     {
         // What a stamp sets on the API: the platform's variables and the secrets, as environment variables, over the
