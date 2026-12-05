@@ -24,7 +24,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The plan key a new tenant starts on."
     },
     {
       "key": "Billing:ExpiryNotificationLeadDays",
@@ -36,7 +37,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many days before a plan expires the daily scan starts sending expiry reminders."
     },
     {
       "key": "Billing:GracePeriodDays",
@@ -48,7 +50,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many days a tenant keeps access after its plan has expired."
     },
     {
       "key": "CachingOptions:DefaultExpiration",
@@ -60,7 +63,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long a cache entry lives when the caller sets no expiration."
     },
     {
       "key": "CachingOptions:DefaultLocalCacheExpiration",
@@ -72,7 +76,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long an entry stays in the per-replica memory layer before it is read from Redis again."
     },
     {
       "key": "CachingOptions:EnableSsl",
@@ -83,7 +88,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Whether the connection to Redis uses TLS; unset keeps the connection string's own setting."
     },
     {
       "key": "CachingOptions:KeyPrefix",
@@ -94,7 +100,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "A prefix for every key written to Redis (cache, Data Protection keys, locks, quota counters, the SignalR backplane), to share one Redis between apps or environments; changing it on a running app moves the Data Protection key ring."
     },
     {
       "key": "CachingOptions:MaximumKeyLength",
@@ -106,7 +113,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The longest cache key accepted, in characters."
     },
     {
       "key": "CachingOptions:MaximumPayloadBytes",
@@ -118,7 +126,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The largest value a cache entry may hold, in bytes."
     },
     {
       "key": "CachingOptions:Redis",
@@ -145,7 +154,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "Allows every origin, method and header; for local development only."
     },
     {
       "key": "CorsOptions:AllowedHeaders",
@@ -157,7 +167,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "The request headers a browser may send in a cross-origin call; appsettings.json lists the starter's headers."
     },
     {
       "key": "CorsOptions:AllowedMethods",
@@ -169,7 +180,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "The HTTP methods a browser may use in a cross-origin call; appsettings.json allows GET, POST, PUT, PATCH and DELETE."
     },
     {
       "key": "CorsOptions:AllowedOrigins",
@@ -181,7 +193,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "The origins a browser may call the API from."
     },
     {
       "key": "DatabaseOptions:ConnectionString",
@@ -208,7 +221,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The database engine; PostgreSQL is the one the platform provides."
     },
     {
       "key": "EventingOptions:EnableInbox",
@@ -220,7 +234,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Whether the inbox records handled events so a redelivered event runs once."
     },
     {
       "key": "EventingOptions:OutboxBatchSize",
@@ -232,7 +247,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many outbox rows one dispatch run publishes."
     },
     {
       "key": "EventingOptions:OutboxClaimLeaseSeconds",
@@ -244,7 +260,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long a replica holds the rows it claimed before another replica may claim them again."
     },
     {
       "key": "EventingOptions:OutboxDispatchIntervalSeconds",
@@ -256,7 +273,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How often the outbox dispatcher looks for events to publish, in seconds."
     },
     {
       "key": "EventingOptions:OutboxMaxRetries",
@@ -268,7 +286,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many times a failed publish is retried before the event is parked as failed."
     },
     {
       "key": "EventingOptions:OutboxRetryBaseDelaySeconds",
@@ -280,7 +299,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The first wait before a retry, in seconds; later retries wait longer."
     },
     {
       "key": "EventingOptions:OutboxRetryMaxDelaySeconds",
@@ -292,7 +312,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The longest wait between two retries, in seconds."
     },
     {
       "key": "EventingOptions:Provider",
@@ -305,7 +326,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The message transport: InMemory inside the replica, or RabbitMQ when the stamp has messaging."
     },
     {
       "key": "EventingOptions:RabbitMQ:Host",
@@ -402,7 +424,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Whether the API itself runs the outbox dispatcher as a background service."
     },
     {
       "key": "Files:Categories",
@@ -413,7 +436,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The file categories the module accepts, each with its allowed extensions and size cap."
     },
     {
       "key": "Files:DownloadUrlTtlMinutes",
@@ -425,7 +449,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long a signed download link stays valid, in minutes."
     },
     {
       "key": "Files:LegacyKeyMigrationBatchSize",
@@ -437,7 +462,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many rows each page of the legacy public-key migration job handles."
     },
     {
       "key": "Files:OrphanRetentionMinutes",
@@ -449,7 +475,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long an upload that was never completed is kept before the purge job deletes it, in minutes."
     },
     {
       "key": "Files:SoftDeleteRetentionDays",
@@ -461,7 +488,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many days a deleted file is kept before it is removed for good."
     },
     {
       "key": "Files:UploadUrlTtlMinutes",
@@ -473,7 +501,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long a signed upload link stays valid, in minutes."
     },
     {
       "key": "FrontendOptions:AllowedOrigins",
@@ -526,7 +555,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The path of the job dashboard."
     },
     {
       "key": "HangfireOptions:UserName",
@@ -538,7 +568,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The user name that signs in to the job dashboard."
     },
     {
       "key": "IdempotencyOptions:DefaultTtl",
@@ -550,7 +581,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long the stored answer of an idempotent request is kept."
     },
     {
       "key": "IdempotencyOptions:HeaderName",
@@ -562,7 +594,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The request header that carries the idempotency key."
     },
     {
       "key": "IdempotencyOptions:MaxKeyLength",
@@ -574,7 +607,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The longest idempotency key accepted, in characters."
     },
     {
       "key": "IdempotencyOptions:ReservationTtl",
@@ -586,7 +620,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long a key is reserved while its first request is still running."
     },
     {
       "key": "Identity:Invitations:LifetimeHours",
@@ -598,7 +633,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many hours an invitation link stays valid."
     },
     {
       "key": "Identity:SelfRegistration:MinimumResponseTime",
@@ -610,7 +646,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The least time a sign-up or password-reset request takes, so timing does not reveal whether an address has an account."
     },
     {
       "key": "JwtOptions:AccessTokenMinutes",
@@ -622,7 +659,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long an access token lives, in minutes."
     },
     {
       "key": "JwtOptions:Algorithm",
@@ -634,7 +672,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The algorithm that signs tokens."
     },
     {
       "key": "JwtOptions:Audience",
@@ -646,7 +685,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The audience claim of the tokens the API issues and accepts."
     },
     {
       "key": "JwtOptions:Issuer",
@@ -658,7 +698,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The issuer claim of the tokens the API issues and accepts."
     },
     {
       "key": "JwtOptions:KeyId",
@@ -669,7 +710,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The id of the current signing key, so tokens can name the key that signed them; required for RS256."
     },
     {
       "key": "JwtOptions:PreviousKeys",
@@ -681,7 +723,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Earlier signing keys that still verify tokens while the key is rotated; secret."
     },
     {
       "key": "JwtOptions:RefreshTokenDays",
@@ -693,7 +736,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many days a refresh token lives."
     },
     {
       "key": "JwtOptions:SigningKey",
@@ -708,7 +752,7 @@
         "test",
         "prod"
       ],
-      "description": "The key that signs access tokens (at least 32 characters)."
+      "description": "The key that signs access tokens: at least 32 characters for HS256, a PEM private key for RS256."
     },
     {
       "key": "Logging:LogLevel:Default",
@@ -734,7 +778,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The sender name shown on outgoing mail."
     },
     {
       "key": "MailOptions:From",
@@ -747,7 +792,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The sender address of outgoing mail; it must be on the verified sender domain."
     },
     {
       "key": "MailOptions:SendGrid:ApiKey",
@@ -759,7 +805,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The SendGrid API key; secret, used only when SendGrid is turned on."
     },
     {
       "key": "MailOptions:SendGrid:DisplayName",
@@ -771,7 +818,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The sender name when mail goes through SendGrid."
     },
     {
       "key": "MailOptions:SendGrid:From",
@@ -783,7 +831,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The sender address when mail goes through SendGrid."
     },
     {
       "key": "MailOptions:Smtp:Host",
@@ -796,7 +845,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The SMTP server that sends mail; the Azure Communication Services endpoint by default."
     },
     {
       "key": "MailOptions:Smtp:Password",
@@ -822,7 +872,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The SMTP server's port."
     },
     {
       "key": "MailOptions:Smtp:Security",
@@ -833,7 +884,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How the SMTP connection is secured, such as StartTls; empty uses the default."
     },
     {
       "key": "MailOptions:Smtp:UserName",
@@ -845,7 +897,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The SMTP user name; with no password, mail is logged and not sent."
     },
     {
       "key": "MailOptions:UseSendGrid",
@@ -857,7 +910,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Sends mail through SendGrid instead of SMTP."
     },
     {
       "key": "OpenApiOptions:Contact:Email",
@@ -868,7 +922,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The contact e-mail shown in the API document."
     },
     {
       "key": "OpenApiOptions:Contact:Name",
@@ -879,7 +934,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The contact name shown in the API document."
     },
     {
       "key": "OpenApiOptions:Contact:Url",
@@ -890,7 +946,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The contact address shown in the API document."
     },
     {
       "key": "OpenApiOptions:Description",
@@ -902,7 +959,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The description shown at the top of the API document."
     },
     {
       "key": "OpenApiOptions:License:Name",
@@ -914,7 +972,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The license name shown in the API document."
     },
     {
       "key": "OpenApiOptions:License:Url",
@@ -926,7 +985,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The license address shown in the API document."
     },
     {
       "key": "OpenApiOptions:Title",
@@ -938,7 +998,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The title shown in the API document."
     },
     {
       "key": "OpenApiOptions:Version",
@@ -950,7 +1011,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The version label shown in the API document."
     },
     {
       "key": "OpenApiOptions:Versions",
@@ -961,7 +1023,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The API versions that get their own document."
     },
     {
       "key": "OpenTelemetryOptions:Data:FilterEfStatements",
@@ -973,7 +1036,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Leaves the SQL text of database calls out of traces."
     },
     {
       "key": "OpenTelemetryOptions:Data:FilterRedisCommands",
@@ -985,7 +1049,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Leaves the Redis commands out of traces."
     },
     {
       "key": "OpenTelemetryOptions:Enabled",
@@ -997,7 +1062,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Turns telemetry (traces and metrics) on or off."
     },
     {
       "key": "OpenTelemetryOptions:Exporter:Otlp:Enabled",
@@ -1009,7 +1075,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Sends telemetry to an OTLP collector."
     },
     {
       "key": "OpenTelemetryOptions:Exporter:Otlp:Endpoint",
@@ -1020,7 +1087,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The address of the OTLP collector."
     },
     {
       "key": "OpenTelemetryOptions:Exporter:Otlp:Protocol",
@@ -1032,7 +1100,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The OTLP transport, grpc or http/protobuf."
     },
     {
       "key": "OpenTelemetryOptions:Http:Histograms:BucketBoundaries",
@@ -1043,7 +1112,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The bucket limits, in seconds, of the request duration histogram; empty uses the defaults."
     },
     {
       "key": "OpenTelemetryOptions:Http:Histograms:Enabled",
@@ -1055,7 +1125,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Records a histogram of request durations."
     },
     {
       "key": "OpenTelemetryOptions:Jobs:Enabled",
@@ -1067,7 +1138,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Traces and counts background jobs."
     },
     {
       "key": "OpenTelemetryOptions:Mediator:Enabled",
@@ -1079,7 +1151,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Traces commands, queries and events handled by the mediator."
     },
     {
       "key": "OpenTelemetryOptions:Metrics:Enabled",
@@ -1091,7 +1164,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Turns metrics on or off."
     },
     {
       "key": "OpenTelemetryOptions:Metrics:MeterNames",
@@ -1102,7 +1176,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Extra meters, by name, that are exported with the metrics."
     },
     {
       "key": "OpenTelemetryOptions:Tracing:Enabled",
@@ -1114,7 +1189,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Turns traces on or off."
     },
     {
       "key": "OriginOptions:OriginUrl",
@@ -1125,7 +1201,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The public address of the app that the API uses to build absolute links."
     },
     {
       "key": "PasswordPolicy:EnforcePasswordExpiry",
@@ -1137,7 +1214,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Makes passwords expire after the number of days set below."
     },
     {
       "key": "PasswordPolicy:PasswordExpiryDays",
@@ -1149,7 +1227,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many days a password stays valid."
     },
     {
       "key": "PasswordPolicy:PasswordExpiryWarningDays",
@@ -1161,7 +1240,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many days before expiry the user is warned to change the password."
     },
     {
       "key": "PasswordPolicy:PasswordHistoryCount",
@@ -1173,7 +1253,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many earlier passwords a user may not reuse."
     },
     {
       "key": "PermissionSyncOptions:RemoveRevoked",
@@ -1185,7 +1266,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Removes permissions that no module declares any more from the built-in roles; missing ones are always added."
     },
     {
       "key": "Platform:Environment",
@@ -1212,7 +1294,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The plan whose limits apply to a tenant with no plan of its own."
     },
     {
       "key": "QuotaOptions:Enabled",
@@ -1224,7 +1307,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Turns quota enforcement on or off."
     },
     {
       "key": "QuotaOptions:ExemptRootTenant",
@@ -1236,7 +1320,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Leaves the platform's root tenant out of quota enforcement."
     },
     {
       "key": "QuotaOptions:KeyPrefix",
@@ -1247,7 +1332,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "A prefix for the quota counters in Redis."
     },
     {
       "key": "QuotaOptions:Plans",
@@ -1258,7 +1344,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The plans and the limit of each quota in them."
     },
     {
       "key": "QuotaOptions:Redis",
@@ -1270,7 +1357,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The Redis connection for quota counters; secret. Unset keeps the counters in memory in each replica, fine only locally."
     },
     {
       "key": "RateLimitingOptions:Auth:PermitLimit",
@@ -1282,7 +1370,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests the sign-in endpoints allow per window and client."
     },
     {
       "key": "RateLimitingOptions:Auth:QueueLimit",
@@ -1294,7 +1383,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many sign-in requests wait when the limit is reached; 0 refuses at once."
     },
     {
       "key": "RateLimitingOptions:Auth:WindowSeconds",
@@ -1306,7 +1396,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The length of the sign-in rate-limit window, in seconds."
     },
     {
       "key": "RateLimitingOptions:Enabled",
@@ -1331,7 +1422,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests one IP address may make per window."
     },
     {
       "key": "RateLimitingOptions:Ip:QueueLimit",
@@ -1343,7 +1435,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests from one IP address wait when the limit is reached; 0 refuses at once."
     },
     {
       "key": "RateLimitingOptions:Ip:WindowSeconds",
@@ -1355,7 +1448,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The length of the per-IP rate-limit window, in seconds."
     },
     {
       "key": "RateLimitingOptions:Tenant:PermitLimit",
@@ -1367,7 +1461,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests one tenant may make per window."
     },
     {
       "key": "RateLimitingOptions:Tenant:QueueLimit",
@@ -1379,7 +1474,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests of one tenant wait when the limit is reached; 0 refuses at once."
     },
     {
       "key": "RateLimitingOptions:Tenant:WindowSeconds",
@@ -1391,7 +1487,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The length of the per-tenant rate-limit window, in seconds."
     },
     {
       "key": "RateLimitingOptions:User:PermitLimit",
@@ -1403,7 +1500,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests one signed-in user may make per window."
     },
     {
       "key": "RateLimitingOptions:User:QueueLimit",
@@ -1415,7 +1513,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How many requests of one user wait when the limit is reached; 0 refuses at once."
     },
     {
       "key": "RateLimitingOptions:User:WindowSeconds",
@@ -1427,7 +1526,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The length of the per-user rate-limit window, in seconds."
     },
     {
       "key": "SecurityHeadersOptions:AllowInlineStyles",
@@ -1439,7 +1539,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Lets the content security policy allow inline styles."
     },
     {
       "key": "SecurityHeadersOptions:Enabled",
@@ -1451,7 +1552,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Adds the security headers to every response."
     },
     {
       "key": "SecurityHeadersOptions:ExcludedPaths",
@@ -1462,7 +1564,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Paths that get no security headers; appsettings.json lists the API documentation, /scalar and /openapi."
     },
     {
       "key": "SecurityHeadersOptions:ScriptSources",
@@ -1473,7 +1576,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Extra script origins the content security policy allows."
     },
     {
       "key": "SecurityHeadersOptions:StyleSources",
@@ -1484,7 +1588,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Extra style origins the content security policy allows."
     },
     {
       "key": "Seed:DefaultAdminPassword",
@@ -1550,7 +1655,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The oldest an ID token from a single sign-on provider may be and still be accepted."
     },
     {
       "key": "SsoOptions:Providers",
@@ -1561,7 +1667,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The single sign-on providers the API trusts, each with its authority and client id."
     },
     {
       "key": "Storage:Provider",
@@ -1589,7 +1696,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The access key of the S3 storage."
     },
     {
       "key": "Storage:S3:Bucket",
@@ -1601,7 +1709,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The bucket that holds the files."
     },
     {
       "key": "Storage:S3:ForcePathStyle",
@@ -1613,7 +1722,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Addresses the bucket as a path, not as a host name; needed by MinIO and similar servers."
     },
     {
       "key": "Storage:S3:Prefix",
@@ -1624,7 +1734,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "A folder prefix put before every object key in the bucket."
     },
     {
       "key": "Storage:S3:PresignServiceUrl",
@@ -1636,7 +1747,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The address that signed links are built against, when it differs from the internal one."
     },
     {
       "key": "Storage:S3:PublicBaseUrl",
@@ -1648,7 +1760,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The public address browsers use to read public files."
     },
     {
       "key": "Storage:S3:PublicRead",
@@ -1660,7 +1773,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Treats stored files as publicly readable by address."
     },
     {
       "key": "Storage:S3:Region",
@@ -1671,7 +1785,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The region of the S3 storage."
     },
     {
       "key": "Storage:S3:SecretKey",
@@ -1684,7 +1799,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The secret key of the S3 storage."
     },
     {
       "key": "Storage:S3:ServiceUrl",
@@ -1696,7 +1812,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The internal address of the S3 service the API calls."
     },
     {
       "key": "TenancyOptions:Mode",
@@ -1708,7 +1825,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "Whether the host serves many tenants (Multitenant) or one (SingleTenant)."
     },
     {
       "key": "TenancyOptions:SingleTenant:AdminEmail",
@@ -1719,7 +1837,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The e-mail of the first admin of the single tenant."
     },
     {
       "key": "TenancyOptions:SingleTenant:Country",
@@ -1730,7 +1849,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The country code of the single tenant."
     },
     {
       "key": "TenancyOptions:SingleTenant:Id",
@@ -1741,7 +1861,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The id of the single tenant."
     },
     {
       "key": "TenancyOptions:SingleTenant:Name",
@@ -1752,7 +1873,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The display name of the single tenant."
     },
     {
       "key": "TrustedProxyOptions:ForwardLimit",
@@ -1765,7 +1887,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "How many proxies in front of the API may add to the forwarded headers."
     },
     {
       "key": "TrustedProxyOptions:KnownNetworks",
@@ -1777,7 +1900,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "The networks, in CIDR notation, whose forwarded headers the API trusts."
     },
     {
       "key": "TrustedProxyOptions:KnownProxies",
@@ -1789,7 +1913,8 @@
         "test",
         "prod"
       ],
-      "external": true
+      "external": true,
+      "description": "The proxy addresses whose forwarded headers the API trusts."
     },
     {
       "key": "TurnstileOptions:HeaderName",
@@ -1801,7 +1926,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The request header that carries the Turnstile token."
     },
     {
       "key": "TurnstileOptions:SecretKey",
@@ -1814,7 +1940,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The Cloudflare Turnstile secret; secret, without it a protected endpoint refuses every request."
     },
     {
       "key": "TurnstileOptions:Timeout",
@@ -1826,7 +1953,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "How long the API waits for Cloudflare to verify a token."
     },
     {
       "key": "TurnstileOptions:VerifyUrl",
@@ -1838,7 +1966,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The Cloudflare address that verifies Turnstile tokens."
     },
     {
       "key": "TwoFactorOptions:Issuer",
@@ -1850,7 +1979,8 @@
         "dev",
         "test",
         "prod"
-      ]
+      ],
+      "description": "The name an authenticator app shows for the account."
     }
   ]
 }
