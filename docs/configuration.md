@@ -113,7 +113,7 @@ A first sign-in links the provider's account to the user with its verified e-mai
 1. Add it to `apps[].env` of `api` in the stamp's `stamp.yaml`, in `tl-cloud-infrastructure` ([deployment.md](deployment.md)).
 2. Add a mapping to `PlatformConfiguration.cs`, from `FEATURE_X` to an option, and read the option where it is used.
 3. Add it with a local value to `.env.example`, to the `environment` of `migrator` in `docker-compose.yml`, which `api` shares, and to the API's settings in `AppHost.cs`.
-4. Add it to `src/Host/App.Api/config-manifest.json` ([section 7](#7-the-settings-manifest)).
+4. Add it to `src/Host/App.Api/config-manifest.json` with a one-line description ([section 7](#7-the-settings-manifest)), then regenerate the table with `UPDATE_CONFIG_DOCS=1 dotnet test src/Tests/Integration.Tests --filter ConfigManifestTests`.
 
 **A secret for the API**, such as a key for an outside service:
 
@@ -144,6 +144,8 @@ Products send e-mail through Azure Communication Services (ACS) Email in the EU,
 | `OptionsNotValidatedOnStart` | An options class is registered without `ValidateOnStart()` and a validator |
 | `MissingRequiredSettings` | A required setting has no value in a stamp's environment: the stamp's variables over `appsettings.json`, mapped by `PlatformConfiguration.cs` |
 | `DevelopmentValuesStayInDevelopment` | A settings file exists for a deployed environment (only `appsettings.Development.json` may), or `appsettings.json` has a value for a secret, for a required setting, or one that differs from the manifest's default |
+| `DocsTableMatchesManifest` | The generated table below (between the `api` markers) differs from the manifest |
+| `SettingsHaveDescriptions` | A setting has no description |
 
 The rules behind it:
 
@@ -166,14 +168,14 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `Billing:GracePeriodDays` | - | int | `7` | product | local, dev, test, prod | How many days a tenant keeps access after its plan has expired. |
 | `CachingOptions:DefaultExpiration` | - | duration | `01:00:00` | product | local, dev, test, prod | How long a cache entry lives when the caller sets no expiration. |
 | `CachingOptions:DefaultLocalCacheExpiration` | - | duration | `00:02:00` | product | local, dev, test, prod | How long an entry stays in the per-replica memory layer before it is read from Redis again. |
-| `CachingOptions:EnableSsl` | - | bool | - | product | local, dev, test, prod | Whether the connection to Redis uses TLS. |
-| `CachingOptions:KeyPrefix` | - | string | - | product | local, dev, test, prod | A prefix for every key written to Redis, to share one Redis between apps or Environments. |
+| `CachingOptions:EnableSsl` | - | bool | - | product | local, dev, test, prod | Whether the connection to Redis uses TLS; unset keeps the connection string's own setting. |
+| `CachingOptions:KeyPrefix` | - | string | - | product | local, dev, test, prod | A prefix for every key written to Redis (cache, Data Protection keys, locks, quota counters, the SignalR backplane), to share one Redis between apps or environments; changing it on a running app moves the Data Protection key ring. |
 | `CachingOptions:MaximumKeyLength` | - | int | `1024` | product | local, dev, test, prod | The longest cache key accepted, in characters. |
 | `CachingOptions:MaximumPayloadBytes` | - | int | `1048576` | product | local, dev, test, prod | The largest value a cache entry may hold, in bytes. |
 | `CachingOptions:Redis` | `REDIS_URL` | string (secret) | - | platform | local, dev, test, prod | The Redis connection; empty means an in-memory cache in each replica. |
 | `CorsOptions:AllowAll` | - | bool | `false` | product | local, dev, test, prod | Allows every origin, method and header; for local development only. |
-| `CorsOptions:AllowedHeaders` | - | string[] | - | product | local, dev, test, prod | The request headers a browser may send in a cross-origin call. |
-| `CorsOptions:AllowedMethods` | - | string[] | - | product | local, dev, test, prod | The HTTP methods a browser may use in a cross-origin call. |
+| `CorsOptions:AllowedHeaders` | - | string[] | - | product | local, dev, test, prod | The request headers a browser may send in a cross-origin call; appsettings.json lists the starter's headers. |
+| `CorsOptions:AllowedMethods` | - | string[] | - | product | local, dev, test, prod | The HTTP methods a browser may use in a cross-origin call; appsettings.json allows GET, POST, PUT, PATCH and DELETE. |
 | `CorsOptions:AllowedOrigins` | - | string[] | - | product | local, dev, test, prod | The origins a browser may call the API from. |
 | `DatabaseOptions:ConnectionString` | `DATABASE_URL` | string (secret) | required | platform | local, dev, test, prod | The Postgres connection string; the platform's DATABASE_URL, converted. |
 | `DatabaseOptions:Provider` | - | string | `POSTGRESQL` | product | local, dev, test, prod | The database engine; PostgreSQL is the one the platform provides. |
@@ -213,10 +215,10 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `JwtOptions:Algorithm` | - | string | `HS256` | product | local, dev, test, prod | The algorithm that signs tokens. |
 | `JwtOptions:Audience` | - | string | `tl.clients` | product | local, dev, test, prod | The audience claim of the tokens the API issues and accepts. |
 | `JwtOptions:Issuer` | - | string | `tl.local` | product | local, dev, test, prod | The issuer claim of the tokens the API issues and accepts. |
-| `JwtOptions:KeyId` | - | string | - | product | local, dev, test, prod | The id of the current signing key, so tokens can name the key that signed them. |
+| `JwtOptions:KeyId` | - | string | - | product | local, dev, test, prod | The id of the current signing key, so tokens can name the key that signed them; required for RS256. |
 | `JwtOptions:PreviousKeys` | - | object (secret) | - | product | local, dev, test, prod | Earlier signing keys that still verify tokens while the key is rotated; secret. |
 | `JwtOptions:RefreshTokenDays` | - | int | `7` | product | local, dev, test, prod | How many days a refresh token lives. |
-| `JwtOptions:SigningKey` | `JWT_SIGNING_KEY` | string (secret) | required | stamp | local, dev, test, prod | The key that signs access tokens (at least 32 characters). |
+| `JwtOptions:SigningKey` | `JWT_SIGNING_KEY` | string (secret) | required | stamp | local, dev, test, prod | The key that signs access tokens: at least 32 characters for HS256, a PEM private key for RS256. |
 | `Logging:LogLevel:Default` | - | string | `Information` | product | local, dev, test, prod | The default log level of the framework's logging. |
 | `MailOptions:DisplayName` | - | string | `App` | product | local, dev, test, prod | The sender name shown on outgoing mail. |
 | `MailOptions:From` | `MAIL_FROM` | string | `no-reply@example.com` | stamp | local, dev, test, prod | The sender address of outgoing mail; it must be on the verified sender domain. |
@@ -263,7 +265,7 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `QuotaOptions:ExemptRootTenant` | - | bool | `true` | product | local, dev, test, prod | Leaves the platform's root tenant out of quota enforcement. |
 | `QuotaOptions:KeyPrefix` | - | string | - | product | local, dev, test, prod | A prefix for the quota counters in Redis. |
 | `QuotaOptions:Plans` | - | object | - | product | local, dev, test, prod | The plans and the limit of each quota in them. |
-| `QuotaOptions:Redis` | - | string (secret) | - | product | local, dev, test, prod | The Redis connection for quota counters; secret, unset uses the shared cache. |
+| `QuotaOptions:Redis` | - | string (secret) | - | product | local, dev, test, prod | The Redis connection for quota counters; secret. Unset keeps the counters in memory in each replica, fine only locally. |
 | `RateLimitingOptions:Auth:PermitLimit` | - | int | `10` | product | local, dev, test, prod | How many requests the sign-in endpoints allow per window and client. |
 | `RateLimitingOptions:Auth:QueueLimit` | - | int | `0` | product | local, dev, test, prod | How many sign-in requests wait when the limit is reached; 0 refuses at once. |
 | `RateLimitingOptions:Auth:WindowSeconds` | - | int | `60` | product | local, dev, test, prod | The length of the sign-in rate-limit window, in seconds. |
@@ -279,7 +281,7 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `RateLimitingOptions:User:WindowSeconds` | - | int | `60` | product | local, dev, test, prod | The length of the per-user rate-limit window, in seconds. |
 | `SecurityHeadersOptions:AllowInlineStyles` | - | bool | `true` | product | local, dev, test, prod | Lets the content security policy allow inline styles. |
 | `SecurityHeadersOptions:Enabled` | - | bool | `true` | product | local, dev, test, prod | Adds the security headers to every response. |
-| `SecurityHeadersOptions:ExcludedPaths` | - | string[] | - | product | local, dev, test, prod | Paths that get no security headers, such as the API document. |
+| `SecurityHeadersOptions:ExcludedPaths` | - | string[] | - | product | local, dev, test, prod | Paths that get no security headers; appsettings.json lists the API documentation, /scalar and /openapi. |
 | `SecurityHeadersOptions:ScriptSources` | - | string[] | - | product | local, dev, test, prod | Extra script origins the content security policy allows. |
 | `SecurityHeadersOptions:StyleSources` | - | string[] | - | product | local, dev, test, prod | Extra style origins the content security policy allows. |
 | `Seed:DefaultAdminPassword` | `SEED_ADMIN_PASSWORD` | string (secret) | - | stamp | local, dev, test, prod | The password of the first product admin account. |

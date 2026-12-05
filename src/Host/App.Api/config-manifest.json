@@ -89,7 +89,7 @@
         "test",
         "prod"
       ],
-      "description": "Whether the connection to Redis uses TLS."
+      "description": "Whether the connection to Redis uses TLS; unset keeps the connection string's own setting."
     },
     {
       "key": "CachingOptions:KeyPrefix",
@@ -101,7 +101,7 @@
         "test",
         "prod"
       ],
-      "description": "A prefix for every key written to Redis, to share one Redis between apps or Environments."
+      "description": "A prefix for every key written to Redis (cache, Data Protection keys, locks, quota counters, the SignalR backplane), to share one Redis between apps or environments; changing it on a running app moves the Data Protection key ring."
     },
     {
       "key": "CachingOptions:MaximumKeyLength",
@@ -168,7 +168,7 @@
         "prod"
       ],
       "external": true,
-      "description": "The request headers a browser may send in a cross-origin call."
+      "description": "The request headers a browser may send in a cross-origin call; appsettings.json lists the starter's headers."
     },
     {
       "key": "CorsOptions:AllowedMethods",
@@ -181,7 +181,7 @@
         "prod"
       ],
       "external": true,
-      "description": "The HTTP methods a browser may use in a cross-origin call."
+      "description": "The HTTP methods a browser may use in a cross-origin call; appsettings.json allows GET, POST, PUT, PATCH and DELETE."
     },
     {
       "key": "CorsOptions:AllowedOrigins",
@@ -711,7 +711,7 @@
         "test",
         "prod"
       ],
-      "description": "The id of the current signing key, so tokens can name the key that signed them."
+      "description": "The id of the current signing key, so tokens can name the key that signed them; required for RS256."
     },
     {
       "key": "JwtOptions:PreviousKeys",
@@ -752,7 +752,7 @@
         "test",
         "prod"
       ],
-      "description": "The key that signs access tokens (at least 32 characters)."
+      "description": "The key that signs access tokens: at least 32 characters for HS256, a PEM private key for RS256."
     },
     {
       "key": "Logging:LogLevel:Default",
@@ -1358,7 +1358,7 @@
         "test",
         "prod"
       ],
-      "description": "The Redis connection for quota counters; secret, unset uses the shared cache."
+      "description": "The Redis connection for quota counters; secret. Unset keeps the counters in memory in each replica, fine only locally."
     },
     {
       "key": "RateLimitingOptions:Auth:PermitLimit",
@@ -1565,7 +1565,7 @@
         "test",
         "prod"
       ],
-      "description": "Paths that get no security headers, such as the API document."
+      "description": "Paths that get no security headers; appsettings.json lists the API documentation, /scalar and /openapi."
     },
     {
       "key": "SecurityHeadersOptions:ScriptSources",
