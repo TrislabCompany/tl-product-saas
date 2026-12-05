@@ -152,3 +152,164 @@ The rules behind it:
 - **A host registers only the options it uses.** The migrator calls `AddTrislabPlatform(o => o.EnableFrontendOrigins = false)`: it builds no link to a front end, so it needs no origin.
 - **Required today** (no default, no start without them): `DATABASE_URL`, `JWT_SIGNING_KEY` and `PLATFORM_PUBLIC_URLS` (for `FrontendOptions:DefaultOrigin`).
 - The manifest holds no secret value, only the names.
+
+### Every setting of the API
+
+The table is generated from `src/Host/App.Api/config-manifest.json`; never edit it by hand. Change the manifest (every setting needs a description), then run `UPDATE_CONFIG_DOCS=1 dotnet test src/Tests/Integration.Tests --filter ConfigManifestTests` to rewrite it. `ConfigManifestTests` fails when the table and the manifest differ.
+
+<!-- config-manifest:start api -->
+| Key | Variable | Type | Default | Set by | Environments | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| `AllowedHosts` | - | string | `*` | product | local, dev, test, prod | The host filter of ASP.NET Core. |
+| `Billing:DefaultPlanKey` | - | string | `free` | product | local, dev, test, prod | The plan key a new tenant starts on. |
+| `Billing:ExpiryNotificationLeadDays` | - | int | `7` | product | local, dev, test, prod | How many days before a plan expires the daily scan starts sending expiry reminders. |
+| `Billing:GracePeriodDays` | - | int | `7` | product | local, dev, test, prod | How many days a tenant keeps access after its plan has expired. |
+| `CachingOptions:DefaultExpiration` | - | duration | `01:00:00` | product | local, dev, test, prod | How long a cache entry lives when the caller sets no expiration. |
+| `CachingOptions:DefaultLocalCacheExpiration` | - | duration | `00:02:00` | product | local, dev, test, prod | How long an entry stays in the per-replica memory layer before it is read from Redis again. |
+| `CachingOptions:EnableSsl` | - | bool | - | product | local, dev, test, prod | Whether the connection to Redis uses TLS. |
+| `CachingOptions:KeyPrefix` | - | string | - | product | local, dev, test, prod | A prefix for every key written to Redis, to share one Redis between apps or Environments. |
+| `CachingOptions:MaximumKeyLength` | - | int | `1024` | product | local, dev, test, prod | The longest cache key accepted, in characters. |
+| `CachingOptions:MaximumPayloadBytes` | - | int | `1048576` | product | local, dev, test, prod | The largest value a cache entry may hold, in bytes. |
+| `CachingOptions:Redis` | `REDIS_URL` | string (secret) | - | platform | local, dev, test, prod | The Redis connection; empty means an in-memory cache in each replica. |
+| `CorsOptions:AllowAll` | - | bool | `false` | product | local, dev, test, prod | Allows every origin, method and header; for local development only. |
+| `CorsOptions:AllowedHeaders` | - | string[] | - | product | local, dev, test, prod | The request headers a browser may send in a cross-origin call. |
+| `CorsOptions:AllowedMethods` | - | string[] | - | product | local, dev, test, prod | The HTTP methods a browser may use in a cross-origin call. |
+| `CorsOptions:AllowedOrigins` | - | string[] | - | product | local, dev, test, prod | The origins a browser may call the API from. |
+| `DatabaseOptions:ConnectionString` | `DATABASE_URL` | string (secret) | required | platform | local, dev, test, prod | The Postgres connection string; the platform's DATABASE_URL, converted. |
+| `DatabaseOptions:Provider` | - | string | `POSTGRESQL` | product | local, dev, test, prod | The database engine; PostgreSQL is the one the platform provides. |
+| `EventingOptions:EnableInbox` | - | bool | `true` | product | local, dev, test, prod | Whether the inbox records handled events so a redelivered event runs once. |
+| `EventingOptions:OutboxBatchSize` | - | int | `100` | product | local, dev, test, prod | How many outbox rows one dispatch run publishes. |
+| `EventingOptions:OutboxClaimLeaseSeconds` | - | int | `300` | product | local, dev, test, prod | How long a replica holds the rows it claimed before another replica may claim them again. |
+| `EventingOptions:OutboxDispatchIntervalSeconds` | - | int | `10` | product | local, dev, test, prod | How often the outbox dispatcher looks for events to publish, in seconds. |
+| `EventingOptions:OutboxMaxRetries` | - | int | `5` | product | local, dev, test, prod | How many times a failed publish is retried before the event is parked as failed. |
+| `EventingOptions:OutboxRetryBaseDelaySeconds` | - | int | `30` | product | local, dev, test, prod | The first wait before a retry, in seconds; later retries wait longer. |
+| `EventingOptions:OutboxRetryMaxDelaySeconds` | - | int | `3600` | product | local, dev, test, prod | The longest wait between two retries, in seconds. |
+| `EventingOptions:Provider` | `MESSAGING_URL` | string | `InMemory` | platform | local, dev, test, prod | The message transport: InMemory inside the replica, or RabbitMQ when the stamp has messaging. |
+| `EventingOptions:RabbitMQ:Host` | `MESSAGING_URL` | string | - | platform | local, dev, test, prod | Set from the platform's MESSAGING_URL when it is set. |
+| `EventingOptions:RabbitMQ:Password` | `MESSAGING_URL` | string (secret) | - | platform | local, dev, test, prod | Set from the platform's MESSAGING_URL when it is set. |
+| `EventingOptions:RabbitMQ:Port` | `MESSAGING_URL` | int | - | platform | local, dev, test, prod | Set from the platform's MESSAGING_URL when it is set. |
+| `EventingOptions:RabbitMQ:UseSsl` | `MESSAGING_URL` | bool | - | platform | local, dev, test, prod | Set from the platform's MESSAGING_URL when it is set. |
+| `EventingOptions:RabbitMQ:UserName` | `MESSAGING_URL` | string | - | platform | local, dev, test, prod | Set from the platform's MESSAGING_URL when it is set. |
+| `EventingOptions:RabbitMQ:VirtualHost` | `MESSAGING_URL` | string | - | platform | local, dev, test, prod | Set from the platform's MESSAGING_URL when it is set. |
+| `EventingOptions:UseHostedServiceDispatcher` | - | bool | `true` | product | local, dev, test, prod | Whether the API itself runs the outbox dispatcher as a background service. |
+| `Files:Categories` | - | object | - | product | local, dev, test, prod | The file categories the module accepts, each with its allowed extensions and size cap. |
+| `Files:DownloadUrlTtlMinutes` | - | int | `60` | product | local, dev, test, prod | How long a signed download link stays valid, in minutes. |
+| `Files:LegacyKeyMigrationBatchSize` | - | int | `100` | product | local, dev, test, prod | How many rows each page of the legacy public-key migration job handles. |
+| `Files:OrphanRetentionMinutes` | - | int | `60` | product | local, dev, test, prod | How long an upload that was never completed is kept before the purge job deletes it, in minutes. |
+| `Files:SoftDeleteRetentionDays` | - | int | `30` | product | local, dev, test, prod | How many days a deleted file is kept before it is removed for good. |
+| `Files:UploadUrlTtlMinutes` | - | int | `15` | product | local, dev, test, prod | How long a signed upload link stays valid, in minutes. |
+| `FrontendOptions:AllowedOrigins` | `PLATFORM_PUBLIC_URLS` | string[] | - | platform | local, dev, test, prod | The origins of both front ends: the pages a self-service request may come from. |
+| `FrontendOptions:DefaultOrigin` | `PLATFORM_PUBLIC_URLS` | string | required | platform | local, dev, test, prod | The dashboard's origin, where invitation and password-reset links go. |
+| `HangfireOptions:Password` | `HANGFIRE_PASSWORD` | string (secret) | - | stamp | local, dev, test, prod | The password of the jobs dashboard; unset means no dashboard. |
+| `HangfireOptions:Route` | - | string | `/jobs` | product | local, dev, test, prod | The path of the job dashboard. |
+| `HangfireOptions:UserName` | - | string | `admin` | product | local, dev, test, prod | The user name that signs in to the job dashboard. |
+| `IdempotencyOptions:DefaultTtl` | - | duration | `1.00:00:00` | product | local, dev, test, prod | How long the stored answer of an idempotent request is kept. |
+| `IdempotencyOptions:HeaderName` | - | string | `Idempotency-Key` | product | local, dev, test, prod | The request header that carries the idempotency key. |
+| `IdempotencyOptions:MaxKeyLength` | - | int | `128` | product | local, dev, test, prod | The longest idempotency key accepted, in characters. |
+| `IdempotencyOptions:ReservationTtl` | - | duration | `00:01:00` | product | local, dev, test, prod | How long a key is reserved while its first request is still running. |
+| `Identity:Invitations:LifetimeHours` | - | int | `168` | product | local, dev, test, prod | How many hours an invitation link stays valid. |
+| `Identity:SelfRegistration:MinimumResponseTime` | - | duration | `00:00:01` | product | local, dev, test, prod | The least time a sign-up or password-reset request takes, so timing does not reveal whether an address has an account. |
+| `JwtOptions:AccessTokenMinutes` | - | int | `60` | product | local, dev, test, prod | How long an access token lives, in minutes. |
+| `JwtOptions:Algorithm` | - | string | `HS256` | product | local, dev, test, prod | The algorithm that signs tokens. |
+| `JwtOptions:Audience` | - | string | `tl.clients` | product | local, dev, test, prod | The audience claim of the tokens the API issues and accepts. |
+| `JwtOptions:Issuer` | - | string | `tl.local` | product | local, dev, test, prod | The issuer claim of the tokens the API issues and accepts. |
+| `JwtOptions:KeyId` | - | string | - | product | local, dev, test, prod | The id of the current signing key, so tokens can name the key that signed them. |
+| `JwtOptions:PreviousKeys` | - | object (secret) | - | product | local, dev, test, prod | Earlier signing keys that still verify tokens while the key is rotated; secret. |
+| `JwtOptions:RefreshTokenDays` | - | int | `7` | product | local, dev, test, prod | How many days a refresh token lives. |
+| `JwtOptions:SigningKey` | `JWT_SIGNING_KEY` | string (secret) | required | stamp | local, dev, test, prod | The key that signs access tokens (at least 32 characters). |
+| `Logging:LogLevel:Default` | - | string | `Information` | product | local, dev, test, prod | The default log level of the framework's logging. |
+| `MailOptions:DisplayName` | - | string | `App` | product | local, dev, test, prod | The sender name shown on outgoing mail. |
+| `MailOptions:From` | `MAIL_FROM` | string | `no-reply@example.com` | stamp | local, dev, test, prod | The sender address of outgoing mail; it must be on the verified sender domain. |
+| `MailOptions:SendGrid:ApiKey` | - | string (secret) | - | product | local, dev, test, prod | The SendGrid API key; secret, used only when SendGrid is turned on. |
+| `MailOptions:SendGrid:DisplayName` | - | string | `App` | product | local, dev, test, prod | The sender name when mail goes through SendGrid. |
+| `MailOptions:SendGrid:From` | - | string | `no-reply@example.com` | product | local, dev, test, prod | The sender address when mail goes through SendGrid. |
+| `MailOptions:Smtp:Host` | `SMTP_HOST` | string | `smtp.azurecomm.net` | stamp | local, dev, test, prod | The SMTP server that sends mail; the Azure Communication Services endpoint by default. |
+| `MailOptions:Smtp:Password` | `SMTP_PASSWORD` | string (secret) | - | stamp | local, dev, test, prod | The SMTP password; unset means mail is logged, not sent. |
+| `MailOptions:Smtp:Port` | - | int | `587` | product | local, dev, test, prod | The SMTP server's port. |
+| `MailOptions:Smtp:Security` | - | string | - | product | local, dev, test, prod | How the SMTP connection is secured, such as StartTls; empty uses the default. |
+| `MailOptions:Smtp:UserName` | `SMTP_USERNAME` | string | - | stamp | local, dev, test, prod | The SMTP user name; with no password, mail is logged and not sent. |
+| `MailOptions:UseSendGrid` | - | bool | `false` | product | local, dev, test, prod | Sends mail through SendGrid instead of SMTP. |
+| `OpenApiOptions:Contact:Email` | - | string | - | product | local, dev, test, prod | The contact e-mail shown in the API document. |
+| `OpenApiOptions:Contact:Name` | - | string | - | product | local, dev, test, prod | The contact name shown in the API document. |
+| `OpenApiOptions:Contact:Url` | - | url | - | product | local, dev, test, prod | The contact address shown in the API document. |
+| `OpenApiOptions:Description` | - | string | `The API of the app, a modular monolith built on tl-framework.` | product | local, dev, test, prod | The description shown at the top of the API document. |
+| `OpenApiOptions:License:Name` | - | string | `MIT License` | product | local, dev, test, prod | The license name shown in the API document. |
+| `OpenApiOptions:License:Url` | - | url | `https://opensource.org/licenses/MIT` | product | local, dev, test, prod | The license address shown in the API document. |
+| `OpenApiOptions:Title` | - | string | `App API` | product | local, dev, test, prod | The title shown in the API document. |
+| `OpenApiOptions:Version` | - | string | `v1` | product | local, dev, test, prod | The version label shown in the API document. |
+| `OpenApiOptions:Versions` | - | string[] | - | product | local, dev, test, prod | The API versions that get their own document. |
+| `OpenTelemetryOptions:Data:FilterEfStatements` | - | bool | `true` | product | local, dev, test, prod | Leaves the SQL text of database calls out of traces. |
+| `OpenTelemetryOptions:Data:FilterRedisCommands` | - | bool | `true` | product | local, dev, test, prod | Leaves the Redis commands out of traces. |
+| `OpenTelemetryOptions:Enabled` | - | bool | `true` | product | local, dev, test, prod | Turns telemetry (traces and metrics) on or off. |
+| `OpenTelemetryOptions:Exporter:Otlp:Enabled` | - | bool | `false` | product | local, dev, test, prod | Sends telemetry to an OTLP collector. |
+| `OpenTelemetryOptions:Exporter:Otlp:Endpoint` | - | string | - | product | local, dev, test, prod | The address of the OTLP collector. |
+| `OpenTelemetryOptions:Exporter:Otlp:Protocol` | - | string | `grpc` | product | local, dev, test, prod | The OTLP transport, grpc or http/protobuf. |
+| `OpenTelemetryOptions:Http:Histograms:BucketBoundaries` | - | double[] | - | product | local, dev, test, prod | The bucket limits, in seconds, of the request duration histogram; empty uses the defaults. |
+| `OpenTelemetryOptions:Http:Histograms:Enabled` | - | bool | `true` | product | local, dev, test, prod | Records a histogram of request durations. |
+| `OpenTelemetryOptions:Jobs:Enabled` | - | bool | `true` | product | local, dev, test, prod | Traces and counts background jobs. |
+| `OpenTelemetryOptions:Mediator:Enabled` | - | bool | `true` | product | local, dev, test, prod | Traces commands, queries and events handled by the mediator. |
+| `OpenTelemetryOptions:Metrics:Enabled` | - | bool | `true` | product | local, dev, test, prod | Turns metrics on or off. |
+| `OpenTelemetryOptions:Metrics:MeterNames` | - | string[] | - | product | local, dev, test, prod | Extra meters, by name, that are exported with the metrics. |
+| `OpenTelemetryOptions:Tracing:Enabled` | - | bool | `true` | product | local, dev, test, prod | Turns traces on or off. |
+| `OriginOptions:OriginUrl` | - | url | - | product | local, dev, test, prod | The public address of the app that the API uses to build absolute links. |
+| `PasswordPolicy:EnforcePasswordExpiry` | - | bool | `true` | product | local, dev, test, prod | Makes passwords expire after the number of days set below. |
+| `PasswordPolicy:PasswordExpiryDays` | - | int | `90` | product | local, dev, test, prod | How many days a password stays valid. |
+| `PasswordPolicy:PasswordExpiryWarningDays` | - | int | `14` | product | local, dev, test, prod | How many days before expiry the user is warned to change the password. |
+| `PasswordPolicy:PasswordHistoryCount` | - | int | `5` | product | local, dev, test, prod | How many earlier passwords a user may not reuse. |
+| `PermissionSyncOptions:RemoveRevoked` | - | bool | `true` | product | local, dev, test, prod | Removes permissions that no module declares any more from the built-in roles; missing ones are always added. |
+| `Platform:Environment` | `PLATFORM_ENVIRONMENT` | string | `local` | platform | local, dev, test, prod | The environment's name, shown in GET /api/health/info. |
+| `QuotaOptions:DefaultPlan` | - | string | `free` | product | local, dev, test, prod | The plan whose limits apply to a tenant with no plan of its own. |
+| `QuotaOptions:Enabled` | - | bool | `false` | product | local, dev, test, prod | Turns quota enforcement on or off. |
+| `QuotaOptions:ExemptRootTenant` | - | bool | `true` | product | local, dev, test, prod | Leaves the platform's root tenant out of quota enforcement. |
+| `QuotaOptions:KeyPrefix` | - | string | - | product | local, dev, test, prod | A prefix for the quota counters in Redis. |
+| `QuotaOptions:Plans` | - | object | - | product | local, dev, test, prod | The plans and the limit of each quota in them. |
+| `QuotaOptions:Redis` | - | string (secret) | - | product | local, dev, test, prod | The Redis connection for quota counters; secret, unset uses the shared cache. |
+| `RateLimitingOptions:Auth:PermitLimit` | - | int | `10` | product | local, dev, test, prod | How many requests the sign-in endpoints allow per window and client. |
+| `RateLimitingOptions:Auth:QueueLimit` | - | int | `0` | product | local, dev, test, prod | How many sign-in requests wait when the limit is reached; 0 refuses at once. |
+| `RateLimitingOptions:Auth:WindowSeconds` | - | int | `60` | product | local, dev, test, prod | The length of the sign-in rate-limit window, in seconds. |
+| `RateLimitingOptions:Enabled` | - | bool | `true` | product | local, dev, test, prod | Rate limiting is on in a deployment and off locally. |
+| `RateLimitingOptions:Ip:PermitLimit` | - | int | `300` | product | local, dev, test, prod | How many requests one IP address may make per window. |
+| `RateLimitingOptions:Ip:QueueLimit` | - | int | `0` | product | local, dev, test, prod | How many requests from one IP address wait when the limit is reached; 0 refuses at once. |
+| `RateLimitingOptions:Ip:WindowSeconds` | - | int | `60` | product | local, dev, test, prod | The length of the per-IP rate-limit window, in seconds. |
+| `RateLimitingOptions:Tenant:PermitLimit` | - | int | `1000` | product | local, dev, test, prod | How many requests one tenant may make per window. |
+| `RateLimitingOptions:Tenant:QueueLimit` | - | int | `0` | product | local, dev, test, prod | How many requests of one tenant wait when the limit is reached; 0 refuses at once. |
+| `RateLimitingOptions:Tenant:WindowSeconds` | - | int | `60` | product | local, dev, test, prod | The length of the per-tenant rate-limit window, in seconds. |
+| `RateLimitingOptions:User:PermitLimit` | - | int | `200` | product | local, dev, test, prod | How many requests one signed-in user may make per window. |
+| `RateLimitingOptions:User:QueueLimit` | - | int | `0` | product | local, dev, test, prod | How many requests of one user wait when the limit is reached; 0 refuses at once. |
+| `RateLimitingOptions:User:WindowSeconds` | - | int | `60` | product | local, dev, test, prod | The length of the per-user rate-limit window, in seconds. |
+| `SecurityHeadersOptions:AllowInlineStyles` | - | bool | `true` | product | local, dev, test, prod | Lets the content security policy allow inline styles. |
+| `SecurityHeadersOptions:Enabled` | - | bool | `true` | product | local, dev, test, prod | Adds the security headers to every response. |
+| `SecurityHeadersOptions:ExcludedPaths` | - | string[] | - | product | local, dev, test, prod | Paths that get no security headers, such as the API document. |
+| `SecurityHeadersOptions:ScriptSources` | - | string[] | - | product | local, dev, test, prod | Extra script origins the content security policy allows. |
+| `SecurityHeadersOptions:StyleSources` | - | string[] | - | product | local, dev, test, prod | Extra style origins the content security policy allows. |
+| `Seed:DefaultAdminPassword` | `SEED_ADMIN_PASSWORD` | string (secret) | - | stamp | local, dev, test, prod | The password of the first product admin account. |
+| `Seed:Demo` | `SEED_DEMO` | bool | - | stamp | local, dev, test, prod | Seeds the demo tenants; the migrator reads it. Never where real data is. |
+| `Seed:DemoPassword` | - | string (secret) | - | product | local | The public password of the demo accounts; a local value only. |
+| `Serilog:MinimumLevel:Default` | - | string | `Information` | product | local, dev, test, prod | The minimum level of the log; the framework writes the console (JSON lines in a deployed environment, D-48). |
+| `SsoOptions:MaxTokenAge` | - | duration | `00:10:00` | product | local, dev, test, prod | The oldest an ID token from a single sign-on provider may be and still be accepted. |
+| `SsoOptions:Providers` | - | object | - | product | local, dev, test, prod | The single sign-on providers the API trusts, each with its authority and client id. |
+| `Storage:Provider` | `S3_ENDPOINT` | string | `local` | platform | local, dev, test, prod | local (disk) or s3; the platform's S3_ENDPOINT switches it to s3. |
+| `Storage:S3:AccessKey` | `S3_ACCESS_KEY` | string (secret) | - | platform | local, dev, test, prod | The access key of the S3 storage. |
+| `Storage:S3:Bucket` | `S3_BUCKET` | string | - | platform | local, dev, test, prod | The bucket that holds the files. |
+| `Storage:S3:ForcePathStyle` | - | bool | `false` | product | local, dev, test, prod | Addresses the bucket as a path, not as a host name; needed by MinIO and similar servers. |
+| `Storage:S3:Prefix` | - | string | - | product | local, dev, test, prod | A folder prefix put before every object key in the bucket. |
+| `Storage:S3:PresignServiceUrl` | `S3_PUBLIC_ENDPOINT` | string | - | platform | local, dev, test, prod | The address that signed links are built against, when it differs from the internal one. |
+| `Storage:S3:PublicBaseUrl` | `S3_PUBLIC_ENDPOINT` | string | - | platform | local, dev, test, prod | The public address browsers use to read public files. |
+| `Storage:S3:PublicRead` | - | bool | `true` | product | local, dev, test, prod | Treats stored files as publicly readable by address. |
+| `Storage:S3:Region` | - | string | - | product | local, dev, test, prod | The region of the S3 storage. |
+| `Storage:S3:SecretKey` | `S3_SECRET_KEY` | string (secret) | - | platform | local, dev, test, prod | The secret key of the S3 storage. |
+| `Storage:S3:ServiceUrl` | `S3_ENDPOINT` | string | - | platform | local, dev, test, prod | The internal address of the S3 service the API calls. |
+| `TenancyOptions:Mode` | - | string | `Multitenant` | product | local, dev, test, prod | Whether the host serves many tenants (Multitenant) or one (SingleTenant). |
+| `TenancyOptions:SingleTenant:AdminEmail` | - | string | - | product | local, dev, test, prod | The e-mail of the first admin of the single tenant. |
+| `TenancyOptions:SingleTenant:Country` | - | string | - | product | local, dev, test, prod | The country code of the single tenant. |
+| `TenancyOptions:SingleTenant:Id` | - | string | - | product | local, dev, test, prod | The id of the single tenant. |
+| `TenancyOptions:SingleTenant:Name` | - | string | - | product | local, dev, test, prod | The display name of the single tenant. |
+| `TrustedProxyOptions:ForwardLimit` | - | int | `1` | product | local, dev, test, prod | How many proxies in front of the API may add to the forwarded headers. |
+| `TrustedProxyOptions:KnownNetworks` | - | string[] | - | product | local, dev, test, prod | The networks, in CIDR notation, whose forwarded headers the API trusts. |
+| `TrustedProxyOptions:KnownProxies` | - | string[] | - | product | local, dev, test, prod | The proxy addresses whose forwarded headers the API trusts. |
+| `TurnstileOptions:HeaderName` | - | string | `X-Turnstile-Token` | product | local, dev, test, prod | The request header that carries the Turnstile token. |
+| `TurnstileOptions:SecretKey` | `TURNSTILE_SECRET_KEY` | string (secret) | - | stamp | local, dev, test, prod | The Cloudflare Turnstile secret; secret, without it a protected endpoint refuses every request. |
+| `TurnstileOptions:Timeout` | - | duration | `00:00:10` | product | local, dev, test, prod | How long the API waits for Cloudflare to verify a token. |
+| `TurnstileOptions:VerifyUrl` | - | url | `https://challenges.cloudflare.com/turnstile/v0/siteverify` | product | local, dev, test, prod | The Cloudflare address that verifies Turnstile tokens. |
+| `TwoFactorOptions:Issuer` | - | string | `Trislab` | product | local, dev, test, prod | The name an authenticator app shows for the account. |
+<!-- config-manifest:end api -->

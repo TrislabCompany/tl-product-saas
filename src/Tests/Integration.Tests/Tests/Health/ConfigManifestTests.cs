@@ -30,6 +30,9 @@ public sealed class ConfigManifestTests(TrislabWebApplicationFactory factory)
         throw new InvalidOperationException("Could not locate src/Host/App.Api from the test output directory.");
     }
 
+    // src/Host/App.Api -> the repository root.
+    private static string RepositoryRoot() => Path.GetFullPath(Path.Combine(HostDirectory(), "..", "..", ".."));
+
     // Options classes whose section is not their type name and that have no SectionName constant.
     private static readonly Dictionary<string, string> SectionsByTypeName = new(StringComparer.Ordinal)
     {
@@ -49,6 +52,20 @@ public sealed class ConfigManifestTests(TrislabWebApplicationFactory factory)
             ConfigManifestChecks.RegisteredOptionsTypes(factory.HostServices!)
                 .Where(t => SectionsByTypeName.ContainsKey(t.Name))
                 .ToDictionary(t => t, t => SectionsByTypeName[t.Name])));
+    }
+
+    [Fact]
+    public void ConfigurationDocs_Should_HoldTheTableOfTheManifest()
+    {
+        // Run with UPDATE_CONFIG_DOCS=1 to rewrite the table between the markers.
+        ConfigManifestChecks.Assert(ConfigManifestChecks.DocsTableMatchesManifest(
+            Manifest(), Path.Combine(RepositoryRoot(), "docs", "configuration.md"), "api"));
+    }
+
+    [Fact]
+    public void Manifest_Should_DescribeEverySetting()
+    {
+        ConfigManifestChecks.Assert(ConfigManifestChecks.SettingsHaveDescriptions(Manifest()));
     }
 
     [Fact]
