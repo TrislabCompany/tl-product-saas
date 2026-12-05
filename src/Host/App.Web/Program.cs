@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Trislab.Framework.Bff;
 using Trislab.Framework.Caching;
+using Trislab.Framework.Web.Observability.Logging.Serilog;
 
 // The web app of one front end, the admin console or the dashboard: it serves the app's build and is its
 // backend-for-frontend (BFF, D-46 of tl-product-ideas). The browser talks only to this app, on one origin: the files,
@@ -13,6 +14,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // The platform's settings (PLATFORM_*, API_UPSTREAM, STORAGE_UPSTREAM, REDIS_URL) become the options below, and only here.
 builder.Configuration.AddWebPlatformSettings();
+
+// The log contract of the platform (D-48): JSON lines with the environment, stamp and trace id when PLATFORM_ENVIRONMENT is set,
+// personal data redacted. The BFF's own line for a front-end error (/bff/client-errors) needs it.
+builder.Services.AddHttpContextAccessor();
+builder.AddTrislabLogging();
 
 // The stamp's ingress ends TLS and sends the visitor's address and scheme in X-Forwarded-*. Only the private networks
 // are trusted with them, as in the API: the BFF builds the single sign-on callback's https address from them.

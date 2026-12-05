@@ -1,6 +1,9 @@
 import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router-dom";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { reportRenderError } from "@trislabcompany/framework-ui";
+import { clientErrorReporter } from "@/lib/client-errors";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -14,6 +17,11 @@ export function RouteError() {
   const { t } = useTranslation("common");
   const error = useRouteError();
   const navigate = useNavigate();
+
+  // A render error the router caught never reaches the window's error event: report it (D-48).
+  useEffect(() => {
+    if (!isRouteErrorResponse(error)) reportRenderError(clientErrorReporter)(error);
+  }, [error]);
   const { status, title, detail } = describe(error, t);
 
   return (
