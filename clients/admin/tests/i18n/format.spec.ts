@@ -2,11 +2,13 @@ import { expect, test } from "@playwright/test";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks, ADMIN_PERMS, paged } from "../helpers/shell-mocks";
 import { mockJsonResponse } from "../helpers/api-mocks";
+import * as intl from "../../src/lib/intl-format";
+import { openApp } from "../helpers/app-ready";
 
-// Task 11 — locale-aware Intl formatters (src/lib/format.ts). Exercised through the
-// real Vite module graph (dynamic import over the dev server) so the `@/i18n`
-// alias and i18n wiring match production. Explicit-locale calls assert
-// locale-correct grouping/currency; null/invalid inputs assert the fallbacks.
+// Task 11 — locale-aware Intl formatters (src/lib/format.ts). The formatting itself is in src/lib/intl-format.ts,
+// which imports nothing, so the first test calls it here in Node with explicit locales and checks the fallbacks.
+// The tests run the built app, which has no source modules to import in the page, so the active-locale path
+// (format.ts filling in i18n's language) is checked on rendered pages below.
 
 test.beforeEach(async ({ page }) => {
   await seedAuthedSession(page, { ...TEST_USER, permissions: [...ADMIN_PERMS] });
@@ -17,30 +19,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("format.ts", () => {
-  test("formatters render per explicit locale and fall back safely", async ({ page }) => {
-    await page.goto("/");
-    await expect(
-      page.getByRole("button", { name: /open profile menu/i }),
-    ).toBeVisible({ timeout: 10_000 });
-
-    const out = await page.evaluate(async () => {
-      // Resolved by the Vite dev server in the browser, not by the bundler or by
-      // tsc — a served URL, not a module specifier. Kept in a variable so the
-      // typechecker doesn't try (and fail) to resolve it from disk.
-      const formatModuleUrl = "/src/lib/format.ts";
-      const m = await import(/* @vite-ignore */ formatModuleUrl);
-      return {
-        curPt: m.formatCurrency(12345.5, "EUR", "sl-SI"),
-        curEn: m.formatCurrency(12345.5, "EUR", "en-US"),
-        numPt: m.formatNumber(1234567.89, "sl-SI"),
-        numEn: m.formatNumber(1234567.89, "en-US"),
-        datePt: m.formatDate("2026-01-15T12:00:00Z", "sl-SI"),
-        dateEn: m.formatDate("2026-01-15T12:00:00Z", "en-US"),
-        dateNull: m.formatDate(null),
-        dateBad: m.formatDate("not-a-date"),
-        curBad: m.formatCurrency(10, "NOTACUR", "en-US"),
-      };
-    });
+  test("formatters render per explicit locale and fall back safely", () => {
+    const out = {
+      curPt: intl.formatCurrency(12345.5, "EUR", "sl-SI"),
+      curEn: intl.formatCurrency(12345.5, "EUR", "en-US"),
+      numPt: intl.formatNumber(1234567.89, "sl-SI"),
+      numEn: intl.formatNumber(1234567.89, "en-US"),
+      datePt: intl.formatDate("2026-01-15T12:00:00Z", "sl-SI"),
+      dateEn: intl.formatDate("2026-01-15T12:00:00Z", "en-US"),
+      dateNull: intl.formatDate(null, "en-US"),
+      dateBad: intl.formatDate("not-a-date", "en-US"),
+      curBad: intl.formatCurrency(10, "NOTACUR", "en-US"),
+    };
 
     // Currency: EUR symbol + locale-specific grouping/decimal separators. The amount has five
     // integer digits because Slovenian does not group four-digit numbers (CLDR minimum grouping).
@@ -67,22 +57,40 @@ test.describe("format.ts", () => {
   // production call site actually takes — was never exercised: replacing it with `() => "en-US"`
   // kept the spec green while sl-SI users saw 1,234,567.89.
   test("formatters follow the active locale with no locale argument", async ({ page }) => {
-    await page.goto("/?culture=sl-SI");
+    // The invoices list formats the amount and the date without a locale argument, so a sl-SI page shows them only
+    // if format.ts reads the active language.
+    await mockJsonResponse(
+      page,
+      "**/api/v1/billing/invoices?*",
+      paged([
+        {
+          id: "inv-1",
+          tenantId: "acme",
+          invoiceNumber: "INV-2026-0001",
+          periodYear: 2026,
+          periodMonth: 1,
+          currency: "EUR",
+          subtotalAmount: 1234567.89,
+          status: "Draft",
+          createdAtUtc: "2026-01-15T12:00:00Z",
+          issuedAtUtc: null,
+          dueAtUtc: null,
+          paidAtUtc: null,
+          voidedAtUtc: null,
+          notes: null,
+          lineItems: [],
+        },
+      ]),
+    );
+
     // The profile-menu label is itself translated, so wait on something language-neutral.
-    await expect(page.locator("html")).toHaveAttribute("lang", "sl-SI");
+    await openApp(page, "/billing/invoices?culture=sl-SI", page.locator('html[lang="sl-SI"]'));
 
-    const out = await page.evaluate(async () => {
-      const formatModuleUrl = "/src/lib/format.ts";
-      const m = await import(/* @vite-ignore */ formatModuleUrl);
-      return {
-        num: m.formatNumber(1234567.89),
-        date: m.formatDate("2026-01-15T12:00:00Z"),
-      };
-    });
-
-    expect(out.num).toBe("1.234.567,89");
-    expect(out.date).toContain("2026");
-    expect(out.date).not.toMatch(/Jan\b/);
+    await expect(page.getByText("INV-2026-0001")).toBeVisible();
+    await expect(page.getByText(/1\.234\.567,89/).first()).toBeVisible();
+    // The date carries its year and no English month name.
+    await expect(page.getByText(/2026/).first()).toBeVisible();
+    await expect(page.getByText(/\bJan\b/)).toHaveCount(0);
   });
 
   test("a list count is grouped and pluralized by the locale, not by English rules", async ({ page }) => {
@@ -92,8 +100,7 @@ test.describe("format.ts", () => {
     // is not a word. Both are the catalog's job now, so both are asserted on the rendered chip.
     await mockJsonResponse(page, "**/api/v1/tenants**", paged([], { totalCount: 12345, pageSize: 20 }));
 
-    await page.goto("/tenants?culture=sl-SI");
-    await expect(page.locator("html")).toHaveAttribute("lang", "sl-SI");
+    await openApp(page, "/tenants?culture=sl-SI", page.locator('html[lang="sl-SI"]'));
 
     await expect(page.getByText("12.345 najemnikov", { exact: true })).toBeVisible();
     await expect(page.getByText("12.345 najemnikov, registriranih na tej instanci.")).toBeVisible();
@@ -160,7 +167,7 @@ test.describe("format.ts", () => {
       });
     });
 
-    await page.goto("/billing/invoices");
+    await openApp(page, "/billing/invoices");
 
     const main = page.getByRole("main");
     await expect(main.getByText("INV-2026-0001", { exact: true })).toBeVisible({ timeout: 10_000 });

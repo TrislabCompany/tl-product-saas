@@ -3,8 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Playwright config for the dashboard app.
  *
- * Tests run against a Vite dev server on port 5174 (the same port the
- * `dev` script uses), with API calls intercepted via `page.route()` so
+ * Tests run against the built app (`vite preview` on port 4174, the
+ * `preview` script's port), with API calls intercepted via `page.route()` so
  * tests don't need a running backend. This keeps the test loop fast
  * (~5s per test) and deterministic — no flaky network, no DB seeding.
  *
@@ -17,10 +17,12 @@ import { defineConfig, devices } from "@playwright/test";
  *   npm run test:e2e -- --headed   # see the browser drive
  *   npm run test:e2e -- auth.spec  # filter by file
  */
+// The port `vite preview` serves the built app on (webServer below).
+const port = Number(process.env.E2E_PORT ?? 4174);
+const baseURL = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: "./tests",
-  // One page load warms the dev server before the first test (tests/helpers/global-setup.ts).
-  globalSetup: "./tests/helpers/global-setup.ts",
   // Tests are deterministic (mocked APIs) so parallelism is safe and
   // dramatically faster. We still serialise within a file via test.serial
   // when state spans tests (e.g. password-reset multi-step flows).
@@ -33,7 +35,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
 
   use: {
-    baseURL: "http://localhost:5174",
+    baseURL,
     trace: "on-first-retry",
     // Disable animations + reduce flake from CSS keyframes / transitions
     // (we have a lot — parallax orbs, tl-enter staggers, btn-shimmer).
@@ -44,7 +46,7 @@ export default defineConfig({
 
   // Assertions get the same budget as actions. Left at the 5s default they were
   // the tightest deadline in the suite — every test ends in a toBeVisible, and
-  // under CPU contention (a second suite running, a loaded dev server) the first
+  // under CPU contention (a second suite running, a loaded machine) the first
   // paint of a lazy route lands past 5s while staying well inside the action and
   // navigation budgets. That asymmetry, not the specs, is what made runs flaky.
   expect: { timeout: 10_000 },
@@ -56,14 +58,17 @@ export default defineConfig({
     },
   ],
 
-  // Boot the Vite dev server before any test runs. `reuseExistingServer`
-  // means re-running the test suite picks up an already-running dev
-  // server (faster local iteration).
+  // The tests run against the built app, served by `vite preview` (`npm run e2e:serve`), not the dev server: the
+  // dev server sends every module unbundled, and with several workers booting the app at once a page took up to
+  // 15 s to load and the specs flaked. The build goes to node_modules/.e2e-dist, so it never replaces your dist/.
+  // It is built fresh for every run and never reused, so the tests always see the code in this worktree. Port
+  // 4174, or E2E_PORT: give each worktree that runs the tests at the same time its own port. A server already on
+  // the port fails the start instead of being tested by mistake.
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:5174",
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    command: `npm run e2e:serve -- --port ${port}`,
+    url: baseURL,
+    reuseExistingServer: false,
+    timeout: 300_000,
     stdout: "ignore",
     stderr: "pipe",
   },

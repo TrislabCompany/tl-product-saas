@@ -125,29 +125,13 @@ test.describe("admin login", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("DEV demo dialog lists the superadmin account and signs in on pick", async ({ page }) => {
-    await mockJsonResponse(page, "**/api/v1/identity/token/issue", TOKEN_RESPONSE);
+  test("the built app offers no demo sign-in", async ({ page }) => {
+    // The demo account picker is a dev-server convenience (import.meta.env.DEV in src/pages/login.tsx). The tests run
+    // the production build, so this checks what every deployment shows: no demo button, no demo dialog.
     await page.goto("/login");
 
-    // The dev server runs in DEV, so the demo affordance is rendered. It now
-    // opens a dialog account picker (the old inline "callout" was replaced).
-    await page.getByRole("button", { name: "Sign in with a demo account" }).click();
-
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("superadmin@root.com")).toBeVisible();
-
-    // Picking the account fills the creds and signs in instantly — assert the
-    // resulting token/issue POST carries the demo email.
-    const reqPromise = page.waitForRequest(
-      (r) =>
-        r.url().includes("/api/v1/identity/token/issue") && r.method() === "POST",
-      { timeout: 5_000 },
-    );
-    await dialog.getByRole("button", { name: /SuperAdmin/ }).click();
-    const req = await reqPromise;
-
-    const body = JSON.parse(req.postData() ?? "{}");
-    expect(body.email).toBe("superadmin@root.com");
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in with a demo account" })).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });

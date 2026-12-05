@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Lints each React app and runs its Playwright tests (ci / ci runs this). The tests start the app's Vite dev
-# server and answer every API call with page.route() mocks, so no backend runs. With CI set, playwright.config.ts
-# uses two workers and two retries.
+# Lints each React app and runs its Playwright tests (ci / ci runs this). The tests build the app, serve it with
+# vite preview (playwright.config.ts) and answer every API call with page.route() mocks, so no backend runs. With CI
+# set, playwright.config.ts uses two workers and two retries.
 #
 # Locally: bash scripts/test-clients.sh, with PACKAGES_TOKEN set for the framework packages (docs/getting-started.md).
 # With app names (bash scripts/test-clients.sh admin), only those; scripts/affected-tests.mjs passes the apps a change

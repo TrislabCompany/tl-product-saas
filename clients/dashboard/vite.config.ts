@@ -26,6 +26,12 @@ export default defineConfig(({ mode }) => {
       // `$initial`, so automatic chunking still handles them. See #1462.
       rolldownOptions: {
         output: {
+          // A language's lazy catalog chunks are named after it (assets/sl-SI-<namespace>-<hash>.js), so a
+          // network rule or a test can pick out one language's catalogs (tests/i18n/lazy-catalog.spec.ts).
+          chunkFileNames: (chunk) => {
+            const language = chunk.facadeModuleId?.match(/[\\/]locales[\\/]([^\\/]+)[\\/][^\\/?]+\.json(?:\?.*)?$/)?.[1];
+            return language ? `assets/${language}-[name]-[hash].js` : "assets/[name]-[hash].js";
+          },
           codeSplitting: {
             groups: [
               { name: "vendor", test: /node_modules[\\/]/, tags: ["$initial"], priority: 2 },
@@ -38,7 +44,8 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 600,
     },
     // Scan every source file for dependencies at start, not only the entry: a lazy route that imports a
-    // dependency the entry doesn't would otherwise make Vite bundle again and reload the page mid-test.
+    // dependency the entry doesn't would otherwise make the dev server bundle again and reload the page. The tests
+    // run the built app (playwright.config.ts), so this is for the dev server only.
     optimizeDeps: {
       entries: ["index.html", "src/**/*.{ts,tsx}", "!src/**/*.{test,spec}.{ts,tsx}"],
     },

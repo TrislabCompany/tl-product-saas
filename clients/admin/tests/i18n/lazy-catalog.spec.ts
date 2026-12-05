@@ -2,11 +2,13 @@ import { expect, test } from "@playwright/test";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks, ADMIN_PERMS, paged } from "../helpers/shell-mocks";
 import { mockJsonResponse } from "../helpers/api-mocks";
+import { APP_LOAD_TIMEOUT, openApp } from "../helpers/app-ready";
 
 // Only en-US ships in the main bundle; sl-SI is one lazy chunk per namespace (src/locales/sl-SI/<namespace>.json). That makes
 // two failure modes possible that a static import could not have: a sl-SI user seeing English
-// until the chunk lands, and a catalog that never arrives. In dev the "chunk" is the module request
-// for each src/locales/sl-SI/<namespace>.json.
+// until the chunk lands, and a catalog that never arrives. The tests run the built app, where each is
+// assets/sl-SI-<namespace>-<hash>.js (vite.config.ts names them); on the dev server it is the module request for each
+// src/locales/sl-SI/<namespace>.json.
 const PT_BR_CATALOG = /\/(src\/locales\/sl-SI|assets\/sl-SI-)/;
 
 test.describe("lazy sl-SI catalog", () => {
@@ -29,12 +31,12 @@ test.describe("lazy sl-SI catalog", () => {
 
     const profileReq = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/profile") && r.method() === "GET",
+      // The app sends it once it has booted.
+      { timeout: APP_LOAD_TIMEOUT },
     );
-    await page.goto("/?culture=sl-SI");
-
     // The text falls back to English, so the document, the API and the switcher must say so too:
     // a sl-SI lang over English text misleads screen readers and asks the API for Slovenian.
-    await expect(page.getByRole("button", { name: /open profile menu/i })).toBeVisible();
+    await openApp(page, "/?culture=sl-SI");
     await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     expect((await profileReq).headers()["accept-language"]).toBe("en-US");
   });
@@ -51,7 +53,7 @@ test.describe("lazy sl-SI catalog", () => {
       }).observe(document, { childList: true, subtree: true, characterData: true });
     });
     // A slow catalog is what turns a missing await into a visible English first paint; on a fast
-    // local dev server the lazy route chunk alone can hide it.
+    // machine the lazy route chunk alone can hide it.
     await page.route(PT_BR_CATALOG, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 750));
       await route.continue();
@@ -89,7 +91,7 @@ test.describe("lazy sl-SI catalog", () => {
     });
     await page.route(PT_BR_CATALOG, (route) => route.abort());
 
-    await page.goto("/?culture=en-US");
+    await openApp(page, "/?culture=en-US");
     await page.getByRole("button", { name: /open profile menu/i }).click();
     await page.getByRole("menuitem", { name: "Slovenščina" }).click();
 

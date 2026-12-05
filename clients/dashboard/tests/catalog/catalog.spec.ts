@@ -2,7 +2,7 @@
 // and product detail. All catalog API calls are mocked via page.route; the
 // authed session is seeded into localStorage and the global shell calls are
 // stubbed by installShellMocks. Browser: chromium only, run against the
-// already-running Vite dev server.
+// built app (playwright.config.ts).
 //
 // Gotcha note: the list pages render BOTH a hidden mobile card and a desktop
 // row, so the same text matches twice. Row assertions therefore scope to a

@@ -2,8 +2,8 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { env } from "@/env";
@@ -73,9 +73,10 @@ export function SseProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<SseEvent[]>([]);
   const [eventCount, setEventCount] = useState(0);
 
-  // We keep the running connection in refs so re-renders don't restart it.
-  const abortRef = useRef<AbortController | null>(null);
-  const stoppedRef = useRef(false);
+  // The stream follows the session: it opens once the auth provider has filled the store (in an effect React runs
+  // after this one) and opens again for a new user or tenant.
+  const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
+
 
   const appendEvent = useCallback((ev: { type: string; data: string; id?: string }) => {
     const entry: SseEvent = {
@@ -93,14 +94,19 @@ export function SseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    stoppedRef.current = false;
+    // Signed out: nothing to open. The status is already idle (the initial state, or the previous run's cleanup).
+    if (!session) return;
+    // Each run owns its flag and its connection, so a previous run's loop that wakes up later (after a token
+    // request or a backoff) stops instead of opening a second stream.
+    let stopped = false;
+    let controller: AbortController | null = null;
     let backoff = INITIAL_BACKOFF_MS;
 
     const connect = async () => {
       // The stream's token is short-lived and single-use: the server checks it only when the stream opens, and the
       // BFF adds the session to the request that asks for it (issueSseToken) as to every /api call. When the server or
       // the network closes the stream, the loop asks for a fresh one.
-      while (!stoppedRef.current) {
+      while (!stopped) {
         if (!sessionStore.isSignedIn()) {
           setStatus("idle");
           return;
@@ -110,8 +116,8 @@ export function SseProvider({ children }: { children: ReactNode }) {
 
         try {
           const { token } = await issueSseToken();
-          const controller = new AbortController();
-          abortRef.current = controller;
+          if (stopped) return;
+          controller = new AbortController();
 
           const url = `${env.apiBase}/api/v1/sse/stream?token=${encodeURIComponent(token)}`;
 
@@ -136,12 +142,12 @@ export function SseProvider({ children }: { children: ReactNode }) {
 
           // Stream ended cleanly — loop will retry unless stopped.
         } catch (err) {
-          if (stoppedRef.current) return;
+          if (stopped) return;
           if (err instanceof DOMException && err.name === "AbortError") return;
           setStatus("error");
         }
 
-        if (stoppedRef.current) return;
+        if (stopped) return;
         setStatus("reconnecting");
         await new Promise((r) => setTimeout(r, backoff));
         backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
@@ -151,11 +157,11 @@ export function SseProvider({ children }: { children: ReactNode }) {
     void connect();
 
     return () => {
-      stoppedRef.current = true;
-      abortRef.current?.abort();
+      stopped = true;
+      controller?.abort();
       setStatus("idle");
     };
-  }, [appendEvent]);
+  }, [appendEvent, session]);
 
   const statusValue = useMemo<SseStatusValue>(
     () => ({ status, eventCount }),
