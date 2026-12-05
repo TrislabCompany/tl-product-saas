@@ -58,7 +58,7 @@ with the `PLATFORM_*` and `PUBLIC_*` settings only, and `PUBLIC_SSO_PROVIDERS`; 
 |---|---|
 | `PUBLIC_DEFAULT_TENANT` | Default tenant for unauthenticated calls (`root` when unset) |
 | `PUBLIC_DEFAULT_LANGUAGE` | The UI language when the user has chosen none and the browser asks for none we have: `en-US` (when unset) or `sl-SI` |
-| `PUBLIC_DASHBOARD_URL` | The dashboard's origin, for the impersonation hand-off once it comes back through the BFF |
+| `PUBLIC_DASHBOARD_URL` | The dashboard's origin (unused by the impersonation hand-off, which the BFF names) |
 | `PUBLIC_INACTIVITY_IDLE_MS`, `PUBLIC_INACTIVITY_WARNING_MS` | Idle sign-out timing |
 | `PUBLIC_SSO_PROVIDERS` | Written by the web app: the single sign-on providers its BFF offers, comma-separated |
 

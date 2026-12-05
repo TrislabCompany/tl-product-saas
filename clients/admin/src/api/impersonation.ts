@@ -7,8 +7,9 @@ type Schemas = components["schemas"];
 //   1. the operator requests access to one user, with a reason (`requestImpersonation`);
 //   2. the user approves or denies it in the dashboard;
 //   3. the operator starts the approved request once (`startImpersonation`). The API answers a short-lived,
-//      read-only token, which no page may hold now that the BFF keeps the session (D-46), so the console doesn't
-//      start one until the framework hands an impersonation from its BFF to the dashboard's.
+//      read-only token, which no page holds: the console's BFF recognises the start and keeps the token in its
+//      session, then `handOffImpersonation("dashboard")` (framework-ui) hands it to the dashboard's BFF with a
+//      one-time code, so the browser lands on the dashboard as the user (D-46).
 // The user can deny the request at any time, which also ends the impersonation it started.
 //
 // The admin never holds an impersonation session itself, so ending one from here is revoking its grant
@@ -48,8 +49,9 @@ export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 export function startImpersonation(input: {
   requestId: string;
   durationMinutes?: number;
-}): Promise<ImpersonationResponse> {
-  return apiFetch<ImpersonationResponse>(`/api/v1/identity/impersonation/start`, {
+}): Promise<void> {
+  // The BFF keeps the token the API answers and gives the page none: there is nothing to read from the answer.
+  return apiFetch<void>(`/api/v1/identity/impersonation/start`, {
     method: "POST",
     body: JSON.stringify({
       requestId: input.requestId,

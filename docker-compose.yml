@@ -91,6 +91,9 @@ services:
       STORAGE_UPSTREAM: http://storage:9000
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
       PUBLIC_DASHBOARD_URL: ${PUBLIC_DASHBOARD_URL}
+      # The impersonation handoff to the dashboard's BFF (D-46); a stamp derives it from PLATFORM_PUBLIC_URLS.
+      Bff__Impersonation__Targets__dashboard__RedeemUrl: http://localhost:${WEB_PORT:-8090}/bff/impersonation/redeem
+      Bff__Impersonation__Targets__dashboard__App: dashboard
     ports:
       - "127.0.0.1:${ADMIN_PORT:-8091}:8080"
     depends_on:
@@ -103,6 +106,8 @@ services:
       STORAGE_UPSTREAM: http://storage:9000
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
       PUBLIC_DEMO_MODE: ${SEED_DEMO}
+      # The pages of the admin console may post a handoff code to this BFF (D-46).
+      Bff__Impersonation__AllowedOrigins__0: http://localhost:${ADMIN_PORT:-8091}
     ports:
       - "127.0.0.1:${WEB_PORT:-8090}:8080"
     depends_on:

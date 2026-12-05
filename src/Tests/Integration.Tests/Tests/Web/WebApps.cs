@@ -68,7 +68,9 @@ internal static class WebApps
 }
 
 /// <summary>The web app with its BFF calling the test API in memory, a single sign-on provider and test files.</summary>
-internal sealed class WebAppFactory(TrislabWebApplicationFactory api, string webRoot, string? app) : WebApplicationFactory<web::Program>
+internal sealed class WebAppFactory(
+    TrislabWebApplicationFactory api, string webRoot, string? app, IReadOnlyDictionary<string, string?>? settings = null)
+    : WebApplicationFactory<web::Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder.UseEnvironment("Production")
@@ -82,7 +84,7 @@ internal sealed class WebAppFactory(TrislabWebApplicationFactory api, string web
                 ["Bff:Sso:entra:ClientSecret"] = "test-client-secret",
                 ["PUBLIC_DEFAULT_LANGUAGE"] = "sl-SI",
                 ["JWT_SIGNING_KEY"] = "never-in-config-json",
-            }))
+            }).AddInMemoryCollection(settings ?? new Dictionary<string, string?>()))
             .ConfigureServices(services =>
                 services.AddSingleton(new BffApiChannel(api.Server.CreateHandler(), new Uri("http://localhost/"))));
 }

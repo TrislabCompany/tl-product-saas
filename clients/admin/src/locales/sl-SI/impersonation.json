@@ -91,9 +91,9 @@
   "requests.duration": "Trajanje seje",
   "requests.minutes": "{{minutes}} min",
   "requests.start": "Začni samo branje",
-  "requests.startUnavailable": "Začetek predstavljanja še ni na voljo: vrne se, ko ga bosta spletni aplikaciji predali v svojih sejah",
   "requests.starting": "Začenjanje …",
   "requests.toast.started": "Prevzem identitete samo za branje se je začel · {{minutes}} min",
   "requests.toast.startedDesc": "Nadzorna plošča je odprta kot {{name}}. Končajte ga na zavihku nadzorne plošče.",
-  "requests.toast.startFailed": "Prevzema identitete ni bilo mogoče začeti"
+  "requests.toast.startFailed": "Prevzema identitete ni bilo mogoče začeti",
+  "requests.toast.handoffFailed": "Prevzem identitete se je začel, a predaja nadzorni plošči ni uspela ({{reason}}). Končajte ga med aktivnimi sejami najemnika in zaprosite za novo odobritev."
 }

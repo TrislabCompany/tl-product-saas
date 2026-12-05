@@ -38,7 +38,7 @@ Users, a user, roles, groups, the tenant's sessions, the sign-in policy, the acc
 
 ## Impersonation
 
-`AuthProvider` derives `ImpersonationInfo` from `impersonation` of `GET /identity/me` and exposes `stopImpersonation` (`POST /impersonation/end`, a token route of the BFF). **Starting is off for now** (`.claude/rules/security.md`): the API's answer to a start carries a token the BFF can't keep yet, and the dashboard no longer reads a token from the admin console's handoff. The request to look in on a user's page is module-identity's, with the framework item that brings impersonation through the BFF.
+`AuthProvider` derives `ImpersonationInfo` from `impersonation` of `GET /identity/me` and exposes `stopImpersonation` (`POST /impersonation/end`, which the BFF answers with `{restored}`: false ends the session, as for a product admin handed over from the admin console). An impersonation reaches the dashboard through the BFF's redeem route (`.claude/rules/security.md`); the page never reads a token. The request to look in on a user's page is module-identity's.
 
 Impersonation only reads and needs the user's approval (D-44): the framework refuses every write of an impersonation token except ending it (403 `Identity.ImpersonationReadOnly`), and the banner says so. `AccessRequestsNotice` (`components/layout/`, under the top bar) shows every request to impersonate the signed-in user (`GET /identity/impersonation/requests/mine`, `Impersonation.Respond`, a Basic grant): approve, deny, or take an approval back, which also ends the impersonation it started. It is hidden while impersonating.
 

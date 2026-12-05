@@ -155,8 +155,11 @@ export type GroupMemberDto = Schemas["GroupMemberDto"];
 // The API's types come from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
 export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 
-/** Ending an impersonation returns the operator's own token pair again. */
-export type EndImpersonationResponse = Schemas["TokenResponse"];
+/**
+ * What the BFF answers to an end (D-46): no token. `restored` says the impersonator's own session in this app is back;
+ * false when there is none (a product admin handed over from the admin console), and the session has ended.
+ */
+export type EndImpersonationResponse = { restored: boolean };
 
 // Impersonation only reads and needs the user's approval (the framework's D-44 rule): the actor requests access
 // with a reason, the user approves or denies it here, and only an approved request starts, once. The user can
