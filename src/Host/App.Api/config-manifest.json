@@ -7,8 +7,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "The host filter of ASP.NET Core."
@@ -20,8 +21,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -31,8 +33,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -42,8 +45,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -53,8 +57,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -64,8 +69,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -74,8 +80,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -84,8 +91,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -95,8 +103,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -106,8 +115,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -118,8 +128,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The Redis connection; empty means an in-memory cache in each replica."
     },
@@ -130,8 +141,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -141,8 +153,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -152,8 +165,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -163,8 +177,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -177,8 +192,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The Postgres connection string; the platform's DATABASE_URL, converted."
     },
@@ -189,8 +205,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -200,8 +217,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -211,8 +229,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -222,8 +241,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -233,8 +253,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -244,8 +265,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -255,8 +277,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -266,8 +289,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -278,8 +302,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -289,8 +314,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Set from the platform's MESSAGING_URL when it is set."
@@ -303,8 +329,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Set from the platform's MESSAGING_URL when it is set."
@@ -316,8 +343,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Set from the platform's MESSAGING_URL when it is set."
@@ -329,8 +357,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Set from the platform's MESSAGING_URL when it is set."
@@ -342,8 +371,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Set from the platform's MESSAGING_URL when it is set."
@@ -355,8 +385,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Set from the platform's MESSAGING_URL when it is set."
@@ -368,8 +399,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -378,8 +410,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -389,8 +422,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -400,8 +434,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -411,8 +446,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -422,8 +458,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -433,8 +470,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -444,8 +482,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The origins of both front ends: the pages a self-service request may come from."
     },
@@ -457,8 +496,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The dashboard's origin, where invitation and password-reset links go."
     },
@@ -470,8 +510,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The password of the jobs dashboard; unset means no dashboard."
     },
@@ -482,8 +523,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -493,8 +535,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -504,8 +547,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -515,8 +559,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -526,8 +571,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -537,8 +583,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -548,8 +595,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -559,8 +607,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -570,8 +619,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -581,8 +631,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -592,8 +643,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -603,8 +655,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -613,8 +666,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -624,8 +678,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -635,8 +690,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -648,8 +704,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The key that signs access tokens (at least 32 characters)."
     },
@@ -660,8 +717,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "The default log level of the framework's logging."
@@ -673,8 +731,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -685,8 +744,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -696,8 +756,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -707,8 +768,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -718,8 +780,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -730,8 +793,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -742,8 +806,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "The SMTP password; unset means mail is logged, not sent."
     },
@@ -754,8 +819,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -764,8 +830,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -775,8 +842,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -786,8 +854,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -796,8 +865,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -806,8 +876,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -816,8 +887,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -827,8 +899,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -838,8 +911,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -849,8 +923,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -860,8 +935,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -871,8 +947,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -881,8 +958,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -892,8 +970,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -903,8 +982,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -914,8 +994,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -925,8 +1006,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -935,8 +1017,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -946,8 +1029,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -956,8 +1040,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -967,8 +1052,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -978,8 +1064,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -989,8 +1076,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1000,8 +1088,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1010,8 +1099,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1021,8 +1111,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1031,8 +1122,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1042,8 +1134,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1053,8 +1146,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1064,8 +1158,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1075,8 +1170,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1086,8 +1182,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1098,8 +1195,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "The environment's name, shown in GET /api/health/info."
@@ -1111,8 +1209,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1122,8 +1221,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1133,8 +1233,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1143,8 +1244,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1153,8 +1255,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1164,8 +1267,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1175,8 +1279,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1186,8 +1291,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1197,8 +1303,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1208,8 +1315,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "description": "Rate limiting is on in a deployment and off locally."
     },
@@ -1220,8 +1328,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1231,8 +1340,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1242,8 +1352,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1253,8 +1364,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1264,8 +1376,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1275,8 +1388,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1286,8 +1400,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1297,8 +1412,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1308,8 +1424,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1319,8 +1436,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1330,8 +1448,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1340,8 +1459,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1350,8 +1470,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1360,8 +1481,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1372,8 +1494,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "The password of the first product admin account."
@@ -1385,8 +1508,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "Seeds the demo tenants; the migrator reads it. Never where real data is."
@@ -1409,8 +1533,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "The minimum level of the Serilog console sink."
@@ -1422,8 +1547,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1432,8 +1558,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1444,8 +1571,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true,
       "description": "local (disk) or s3; the platform's S3_ENDPOINT switches it to s3."
@@ -1458,8 +1586,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1469,8 +1598,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1480,8 +1610,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1490,8 +1621,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1501,8 +1633,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1512,8 +1645,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1523,8 +1657,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1533,8 +1668,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1545,8 +1681,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1556,8 +1693,9 @@
       "setBy": "platform",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1567,8 +1705,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1577,8 +1716,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1587,8 +1727,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1597,8 +1738,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1607,8 +1749,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1618,8 +1761,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -1629,8 +1773,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -1640,8 +1785,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ],
       "external": true
     },
@@ -1652,8 +1798,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1664,8 +1811,9 @@
       "setBy": "stamp",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1675,8 +1823,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1686,8 +1835,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     },
     {
@@ -1697,8 +1847,9 @@
       "setBy": "product",
       "environments": [
         "local",
-        "sandbox",
-        "production"
+        "dev",
+        "test",
+        "prod"
       ]
     }
   ]
