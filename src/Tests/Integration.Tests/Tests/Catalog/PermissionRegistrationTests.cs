@@ -99,7 +99,7 @@ public sealed class PermissionRegistrationTests
         permSet.ShouldContain(AuditingPermissions.AuditTrails.View);
         permSet.ShouldContain(SystemPermissions.Dashboard.View);
 
-        // Tenants permissions are root-only — admin@root.com on the root tenant gets them.
+        // Tenants permissions are root-only — saas@trislab.com on the root tenant gets them.
         permSet.ShouldContain(MultitenancyPermissions.Tenants.View);
     }
 

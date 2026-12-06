@@ -90,9 +90,8 @@ Both runs seed the demo data (`SEED_DEMO=true`):
 
 | Account | Tenant | Password | Where |
 | --- | --- | --- | --- |
-| `admin@root.com` | `root` | `SEED_ADMIN_PASSWORD`: `123Pa$$word!` with the AppHost, `.env` with Compose | admin |
-| `admin@acme.com`, `admin@globex.com` and the other demo users | `acme`, `globex` | `Password123!` | dashboard, also through its demo sign-in |
-| `superadmin@root.com` | `root` | `Password123!` | admin |
+| `saas@trislab.com`, the product admin | `root` | `123qweASD1qasw2#ED`: the demo seed sets it; without `SEED_DEMO`, `SEED_ADMIN_PASSWORD` | admin |
+| `admin@trislab.com`, `user@trislab.com` and the other demo users of `trislab`, each named for their role (`manager@`, `support@`, `developer@`, …); `admin@example.com` and `user@example.com` | `trislab`, `example` | `123qweASD1qasw2#ED` | dashboard, also through its demo sign-in |
 
 Sign in with the e-mail and password only. Users are global: the server opens the account's tenant, and an account in several tenants with no default picks one after the password (and switches from the profile menu). A product admin always opens `root`, in the admin app only.
 

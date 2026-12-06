@@ -182,9 +182,10 @@ test.describe("login — demo account picker", () => {
     await expect(dialog.getByText(/live demo/i)).toBeVisible();
     // Tenant rail — scope to the nav so we don't collide with user rows.
     const rail = dialog.getByRole("navigation", { name: /demo tenants/i });
-    await expect(rail.getByRole("button", { name: /root/i })).toBeVisible();
-    await expect(rail.getByRole("button", { name: /acme corp/i })).toBeVisible();
-    await expect(rail.getByRole("button", { name: /globex/i })).toBeVisible();
+    await expect(rail.getByRole("button", { name: /trislab/i })).toBeVisible();
+    await expect(rail.getByRole("button", { name: /example/i })).toBeVisible();
+    // The product admin signs in to the admin console only, so the root tenant is not offered here.
+    await expect(rail.getByRole("button", { name: /root/i })).toHaveCount(0);
   });
 
   test("switching tenant swaps the user list", async ({ page }) => {
@@ -194,10 +195,10 @@ test.describe("login — demo account picker", () => {
     const dialog = page.getByRole("dialog");
     const rail = dialog.getByRole("navigation", { name: /demo tenants/i });
 
-    // Root is active first → its single admin shows.
-    await expect(dialog.getByText("admin@root.com")).toBeVisible();
-    await rail.getByRole("button", { name: /acme corp/i }).click();
-    await expect(dialog.getByText("admin@acme.com")).toBeVisible();
+    // Trislab is active first → its default member shows.
+    await expect(dialog.getByText("user@trislab.com")).toBeVisible();
+    await rail.getByRole("button", { name: /example/i }).click();
+    await expect(dialog.getByText("admin@example.com")).toBeVisible();
   });
 
   test("tapping a demo user signs in instantly with that account's tenant", async ({ page }) => {
@@ -208,15 +209,15 @@ test.describe("login — demo account picker", () => {
     const dialog = page.getByRole("dialog");
     const rail = dialog.getByRole("navigation", { name: /demo tenants/i });
 
-    await rail.getByRole("button", { name: /acme corp/i }).click();
+    await rail.getByRole("button", { name: /trislab/i }).click();
 
     const reqPromise = page.waitForRequest(
       (r) => r.url().includes("/api/v1/identity/token/issue") && r.method() === "POST",
     );
-    await dialog.getByRole("button", { name: /admin@acme\.com/i }).click();
+    await dialog.getByRole("button", { name: /admin@trislab\.com/i }).click();
     const req = await reqPromise;
 
-    expect(req.headers().tenant).toBe("acme");
-    expect(JSON.parse(req.postData() ?? "{}")).toMatchObject({ email: "admin@acme.com" });
+    expect(req.headers().tenant).toBe("trislab");
+    expect(JSON.parse(req.postData() ?? "{}")).toMatchObject({ email: "admin@trislab.com" });
   });
 });

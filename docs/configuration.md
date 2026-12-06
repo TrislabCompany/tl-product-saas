@@ -48,7 +48,7 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 | `S3_*` | `Storage:Provider` = `s3`, and `Storage:S3:*` | `local`: files on the replica's disk, lost on restart |
 | `JWT_SIGNING_KEY` | `JwtOptions:SigningKey` | The API doesn't start |
 | `HANGFIRE_PASSWORD` | `HangfireOptions:Password` | No Hangfire dashboard at `/jobs`; the jobs still run |
-| `SEED_ADMIN_PASSWORD` | `Seed:DefaultAdminPassword` | No first product admin account, `admin@root.com` |
+| `SEED_ADMIN_PASSWORD` | `Seed:DefaultAdminPassword` | No first product admin account, `saas@trislab.com` |
 | `SMTP_PASSWORD` | `MailOptions:Smtp:Password` | Mail is off: each mail is logged, not sent |
 | `SMTP_USERNAME` | `MailOptions:Smtp:UserName` | No sign-in to the SMTP server |
 | `MAIL_FROM` | `MailOptions:From` | `no-reply@example.com` from `appsettings.json` |
@@ -60,7 +60,7 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 
 **A Redis shared with another app or Environment.** Everything the API writes to Redis (cache entries, the Data Protection key ring, idempotency locks, quota counters, the SignalR channel) is unprefixed by default. When two apps, or two Environments of one product, use the same Redis, set `CachingOptions__KeyPrefix` in `apps[].env` of both the `api` and the `migrator`, with a different value for each app and Environment, such as `my-product:prod`. A `defaultDatabase` index is not enough, because Redis pub/sub ignores it. To turn the prefix on where data already exists, copy the key ring first (`COPY DataProtection-Keys <prefix>:DataProtection-Keys`); without it, sign-in cookies, reset links and the stored webhook signing secrets can't be read. Expect a cold cache after the change.
 
-`SEED_DEMO` seeds the demo tenants `acme` and `globex`, and the account `superadmin@root.com`, all with the public password `Password123!`. Set it only in an Environment with no real data, such as a sandbox's `dev` or a `demo`.
+`SEED_DEMO` seeds the demo tenants `trislab` and `example`, all with the public password `123qweASD1qasw2#ED`, and sets the same password for the product admin `saas@trislab.com`. Set it only in an Environment with no real data, such as a sandbox's `dev` or a `demo`.
 
 ## 2a. Tenancy mode
 
