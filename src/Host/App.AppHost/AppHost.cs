@@ -153,4 +153,17 @@ builder.AddJavaScriptApp($"{appPrefix}-dashboard", "../../../clients/dashboard",
     .WithExternalHttpEndpoints()
     .WithEnvironment("WEB_UPSTREAM", dashboardWeb.GetEndpoint("http"));
 
+// A persistent container gets a fixed name with the app's prefix (app-postgres, app-redis, …). Aspire would otherwise
+// suffix it with a hash of the AppHost's folder, so the main clone and each worktree would start their own set on
+// the same host ports, and only the first set could start. With a fixed name every checkout reuses the same
+// containers, as it already reuses the same volumes.
+foreach (var container in builder.Resources.OfType<ContainerResource>())
+{
+    if (container.TryGetLastAnnotation<ContainerLifetimeAnnotation>(out var lifetime)
+        && lifetime.Lifetime == ContainerLifetime.Persistent)
+    {
+        container.Annotations.Add(new ContainerNameAnnotation { Name = $"{appPrefix}-{container.Name}" });
+    }
+}
+
 await builder.Build().RunAsync();

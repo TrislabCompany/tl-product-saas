@@ -9,15 +9,27 @@
 FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS front-end
 WORKDIR /app
 COPY clients/admin/package.json clients/admin/package-lock.json clients/admin/.npmrc ./
-RUN --mount=type=secret,id=packages PACKAGES_TOKEN="$(cat /run/secrets/packages)" npm ci
+RUN --mount=type=secret,id=packages --mount=type=cache,id=npm,target=/root/.npm \
+PACKAGES_TOKEN="$(cat /run/secrets/packages)" npm ci
 COPY clients/admin/ ./
 RUN npm run build
+
+# Only the files dotnet restore reads, at their paths. This stage runs on every change, but its result changes
+# only when a project or props file does, so the restore layer of the build stage stays cached.
+FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:2794448a07118a6eaf00f29ab5d2bf44928517ce5ff86505a63a69230374f599 AS projects
+WORKDIR /repo
+COPY src/ src/
+RUN find src -type f ! -name '*.csproj' ! -name '*.props' ! -name '*.targets' -delete
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:2794448a07118a6eaf00f29ab5d2bf44928517ce5ff86505a63a69230374f599 AS build
 WORKDIR /repo
 COPY global.json nuget.config ./
+COPY --from=projects /repo/src src/
+# The NuGet download cache is a BuildKit cache mount: it outlives the layers, so a changed project file
+# downloads only the packages that changed. The packages themselves stay in the layer.
+RUN --mount=type=secret,id=packages --mount=type=cache,id=nuget-http,target=/nuget-http \
+NUGET_HTTP_CACHE_PATH=/nuget-http PACKAGES_TOKEN="$(cat /run/secrets/packages)" dotnet restore src/Host/App.Web/App.Web.csproj
 COPY src/ src/
-RUN --mount=type=secret,id=packages PACKAGES_TOKEN="$(cat /run/secrets/packages)" dotnet restore src/Host/App.Web/App.Web.csproj
 RUN dotnet publish src/Host/App.Web/App.Web.csproj --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled@sha256:045ba65412b8edcc2f70a779163bf4353d450f72535a0dddf6188d6d945bfaef
