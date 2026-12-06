@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
+import { installAdminShellMocks } from "../helpers/shell-mocks";
 
 const TENANT_ID = "acme";
 
@@ -73,6 +74,7 @@ const THEME_DEFAULT = {
 
 test.beforeEach(async ({ page }) => {
   await seedAuthedSession(page, { ...TEST_USER, permissions: ROOT_PERMS });
+  await installAdminShellMocks(page, ROOT_PERMS);
   await mockJsonResponse(page, "**/api/v1/identity/profile", {
     id: TEST_USER.sub,
     email: TEST_USER.email,
