@@ -120,6 +120,7 @@ Read the relevant file before you work (`.claude/rules/`, each scoped with `path
 | Caching, background jobs, outbound HTTP, files and storage, security, realtime | `caching.md`, `jobs.md`, `resilience.md`, `storage.md`, `security.md`, `realtime.md` |
 | Logging, the log contract, metrics and traces, audit or log; localization | `logging.md`, `localization.md` |
 | Unit and integration tests, how agents run tests | `testing.md`, `integration-testing.md` |
+| Docker: building images, the AppHost's containers, volumes, cleaning up | `docker.md` |
 | A sample's quirks | `modules/catalog.md`, `modules/tickets.md`, `modules/chat.md` |
 
 ### Frontend
