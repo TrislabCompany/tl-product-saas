@@ -46,7 +46,7 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 | `src/Host/App.Api` | The host. `Program.cs` registers tenancy (`AddTrislabTenancy(t => t.UseMultitenant())`, `UseTrislabTenancy()`) and every module. `Platform/PlatformConfiguration.cs` maps the platform's settings onto options. |
 | `src/Host/App.AppHost` | .NET Aspire orchestrator: Postgres, Valkey, rustfs storage, the migrator, the API and both React apps. |
 | `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF, D-46), so the browser holds no token. Both front ends' images run it, each with its own `Bff:App`. |
-| `src/Host/App.DbMigrator` | One-shot migrate/seed runner, the init container of `api`. `seed-demo` provisions the demo tenants `acme` and `globex`. The API never migrates at startup. |
+| `src/Host/App.DbMigrator` | One-shot migrate/seed runner, the init container of `api`. `seed-demo` provisions the demo tenants `trislab` and `example`. The API never migrates at startup. |
 | `src/Samples/{Name}` | The samples Catalog, Tickets and Chat, each a runtime project, its `.Contracts` and its tests: patterns to copy. They are modules of this host like any other. |
 | `src/Tests/` | `Architecture.Tests` (NetArchTest) and `Integration.Tests` (Testcontainers, needs Docker). |
 | `clients/admin`, `clients/dashboard` | The two React apps, each with its Dockerfile, which builds the app and the web app with the repository root as context. |

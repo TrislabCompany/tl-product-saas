@@ -33,7 +33,7 @@ namespace App.DbMigrator.DemoSeed;
 
 /// <summary>
 /// Owns the "rich demo content" that the dev environment needs to feel lived-in:
-/// the <c>acme</c> and <c>globex</c> tenants, their demo users, custom roles,
+/// the <c>trislab</c> and <c>example</c> tenants, their demo users, custom roles,
 /// catalog content, tickets, and chat. Invoked by the migrator's
 /// <c>seed-demo</c> verb — never by the API runtime.
 ///
@@ -52,20 +52,22 @@ internal sealed class DemoSeeder
     private readonly ILogger<DemoSeeder> _logger;
     private string _sharedPassword = string.Empty;
 
-    private const string DefaultDemoPassword = "Password123!";
+#pragma warning disable S2068 // Justification: the public demo password, shown on the dashboard's demo sign-in; SEED_DEMO never runs where real data is.
+    private const string DefaultDemoPassword = "123qweASD1qasw2#ED";
+#pragma warning restore S2068
 
-    public static readonly DemoTenant Acme = new(
-        Id: "acme",
-        Name: "Acme Corp",
-        AdminEmail: "admin@acme.com",
-        Issuer: "tl.demo.acme",
+    public static readonly DemoTenant Trislab = new(
+        Id: "trislab",
+        Name: "Trislab",
+        AdminEmail: "admin@trislab.com",
+        Issuer: "tl.demo.trislab",
         PlanKey: "pro-annual");
 
-    public static readonly DemoTenant Globex = new(
-        Id: "globex",
-        Name: "Globex",
-        AdminEmail: "admin@globex.com",
-        Issuer: "tl.demo.globex",
+    public static readonly DemoTenant Example = new(
+        Id: "example",
+        Name: "Example",
+        AdminEmail: "admin@example.com",
+        Issuer: "tl.demo.example",
         PlanKey: "free");
 
     public DemoSeeder(IServiceProvider services, IConfiguration config, ILogger<DemoSeeder> logger)
@@ -83,9 +85,9 @@ internal sealed class DemoSeeder
         _sharedPassword = _config["Seed:DemoPassword"] ?? DefaultDemoPassword;
 
         await EnsureDemoTenantsExistAsync(cancellationToken).ConfigureAwait(false);
-        await SeedRootSuperAdminAsync(cancellationToken).ConfigureAwait(false);
+        await SeedRootAdminAsync(cancellationToken).ConfigureAwait(false);
 
-        foreach (var demo in new[] { Acme, Globex })
+        foreach (var demo in new[] { Trislab, Example })
         {
             await SeedTenantSubscriptionAsync(demo, cancellationToken).ConfigureAwait(false); // [module:SubscriptionsUsage]
             await SeedCatalogPlanLimitAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Catalog]
@@ -98,8 +100,8 @@ internal sealed class DemoSeeder
         if (_logger.IsEnabled(LogLevel.Information))
         {
             _logger.LogInformation(
-                "[demo-seed] complete · root superadmin + {Acme} + {Globex} populated with users / catalog / tickets / chat",
-                Acme.Id, Globex.Id);
+                "[demo-seed] complete · root admin + {Trislab} + {Example} populated with users / catalog / tickets / chat",
+                Trislab.Id, Example.Id);
         }
     }
 
@@ -119,7 +121,7 @@ internal sealed class DemoSeeder
         var tenantService = scope.ServiceProvider.GetRequiredService<ITenantService>();
         var tenantDb = scope.ServiceProvider.GetRequiredService<TenantDbContext>();
 
-        foreach (var demo in new[] { Acme, Globex })
+        foreach (var demo in new[] { Trislab, Example })
         {
             var existing = await tenantStore.GetAsync(demo.Id, cancellationToken).ConfigureAwait(false);
             if (existing is null)
@@ -313,7 +315,7 @@ internal sealed class DemoSeeder
 
     // ─── Users + roles ─────────────────────────────────────────────────
 
-    private async Task SeedRootSuperAdminAsync(CancellationToken cancellationToken)
+    private async Task SeedRootAdminAsync(CancellationToken cancellationToken)
     {
         var rootTenant = new AppTenantInfo(
             id: MultitenancyConstants.Root.Id,
@@ -332,8 +334,8 @@ internal sealed class DemoSeeder
         var tenant = await tenantStore.GetAsync(demo.Id, cancellationToken).ConfigureAwait(false);
         if (tenant is null) return;
 
-        var users = demo.Id == Acme.Id ? BuildAcmeUsers() : BuildGlobexUsers();
-        var customRoles = demo.Id == Acme.Id ? BuildAcmeCustomRoles() : Array.Empty<DemoRole>();
+        var users = demo.Id == Trislab.Id ? BuildTrislabUsers() : BuildExampleUsers();
+        var customRoles = demo.Id == Trislab.Id ? BuildTrislabCustomRoles() : Array.Empty<DemoRole>();
         await SeedUsersInTenantAsync(tenant, users, customRoles, cancellationToken).ConfigureAwait(false);
     }
 
@@ -563,8 +565,8 @@ internal sealed class DemoSeeder
             usersByEmail.TryGetValue(email, out var id) ? id : null;
 
         IReadOnlyList<TicketScenario> scenarios;
-        if (demo.Id == Acme.Id) scenarios = AcmeTicketScenarios(UserId);
-        else if (demo.Id == Globex.Id) scenarios = GlobexTicketScenarios(UserId);
+        if (demo.Id == Trislab.Id) scenarios = TrislabTicketScenarios(UserId);
+        else if (demo.Id == Example.Id) scenarios = ExampleTicketScenarios(UserId);
         else scenarios = [];
 
         int number = 1;
@@ -634,63 +636,63 @@ internal sealed class DemoSeeder
         int channelCount = 0;
         int messageCount = 0;
 
-        if (demo.Id == Acme.Id)
+        if (demo.Id == Trislab.Id)
         {
             var general = await SeedChannelAsync(
                 dbContext,
-                creator: UserId("admin@acme.com"),
+                creator: UserId("admin@trislab.com"),
                 name: "general",
                 description: "Company-wide announcements and watercooler chatter.",
                 isPrivate: false,
                 additionalMembers: usersByEmail.Values
-                    .Where(id => id != UserId("admin@acme.com"))
+                    .Where(id => id != UserId("admin@trislab.com"))
                     .ToList(),
                 messages:
                 [
-                    (UserId("admin@acme.com"), "Welcome to Acme! 👋 This channel is for company-wide announcements."),
-                    (UserId("manager@acme.com"), "Glad to have everyone here. Standups Mondays 10am sharp."),
-                    (UserId("alice@acme.com"), "👋"),
-                    (UserId("bob@acme.com"), "Coffee chat in 10?"),
+                    (UserId("admin@trislab.com"), "Welcome to Trislab! 👋 This channel is for company-wide announcements."),
+                    (UserId("manager@trislab.com"), "Glad to have everyone here. Standups Mondays 10am sharp."),
+                    (UserId("user@trislab.com"), "👋"),
+                    (UserId("developer@trislab.com"), "Coffee chat in 10?"),
                 ],
                 cancellationToken);
             if (general is not null) { channelCount++; messageCount += 4; }
 
             var engineering = await SeedChannelAsync(
                 dbContext,
-                creator: UserId("manager@acme.com"),
+                creator: UserId("manager@trislab.com"),
                 name: "engineering",
                 description: "Eng-only. Tickets, deploys, post-mortems.",
                 isPrivate: true,
-                additionalMembers: [UserId("alice@acme.com"), UserId("bob@acme.com"), UserId("carol@acme.com")],
+                additionalMembers: [UserId("user@trislab.com"), UserId("developer@trislab.com"), UserId("designer@trislab.com")],
                 messages:
                 [
-                    (UserId("manager@acme.com"), "What's everyone shipping this week?"),
-                    (UserId("alice@acme.com"), "Login redesign — code review out tomorrow."),
-                    (UserId("bob@acme.com"), "Mobile hydration fix, then a perf pass on /reports."),
+                    (UserId("manager@trislab.com"), "What's everyone shipping this week?"),
+                    (UserId("user@trislab.com"), "Login redesign — code review out tomorrow."),
+                    (UserId("developer@trislab.com"), "Mobile hydration fix, then a perf pass on /reports."),
                 ],
                 cancellationToken);
             if (engineering is not null) { channelCount++; messageCount += 3; }
 
             var random = await SeedChannelAsync(
                 dbContext,
-                creator: UserId("admin@acme.com"),
+                creator: UserId("admin@trislab.com"),
                 name: "random",
                 description: "Off-topic. Memes, weekend plans, dog photos.",
                 isPrivate: false,
                 additionalMembers: usersByEmail.Values
-                    .Where(id => id != UserId("admin@acme.com"))
+                    .Where(id => id != UserId("admin@trislab.com"))
                     .ToList(),
                 messages:
                 [
-                    (UserId("gina@acme.com"), "Anyone tried the new ramen place on 5th?"),
-                    (UserId("henry@acme.com"), "Two thumbs up. The tonkotsu is worth the wait."),
+                    (UserId("finance@trislab.com"), "Anyone tried the new ramen place on 5th?"),
+                    (UserId("hr@trislab.com"), "Two thumbs up. The tonkotsu is worth the wait."),
                 ],
                 cancellationToken);
             if (random is not null) { channelCount++; messageCount += 2; }
 
             // DM between alice + bob
-            var aliceId = UserId("alice@acme.com");
-            var bobId = UserId("bob@acme.com");
+            var aliceId = UserId("user@trislab.com");
+            var bobId = UserId("developer@trislab.com");
             if (aliceId is not null && bobId is not null)
             {
                 var dm = ChatChannel.CreateDirect(aliceId, bobId);
@@ -704,18 +706,18 @@ internal sealed class DemoSeeder
                 channelCount++; messageCount += 2;
             }
         }
-        else if (demo.Id == Globex.Id)
+        else if (demo.Id == Example.Id)
         {
             var general = await SeedChannelAsync(
                 dbContext,
-                creator: UserId("admin@globex.com"),
+                creator: UserId("admin@example.com"),
                 name: "general",
                 description: "Company-wide channel.",
                 isPrivate: false,
-                additionalMembers: [UserId("dave@globex.com")],
+                additionalMembers: [UserId("user@example.com")],
                 messages:
                 [
-                    (UserId("admin@globex.com"), "Welcome to Globex. Ping me here if you need anything."),
+                    (UserId("admin@example.com"), "Welcome to Example. Ping me here if you need anything."),
                 ],
                 cancellationToken);
             if (general is not null) { channelCount++; messageCount += 1; }
@@ -789,35 +791,35 @@ internal sealed class DemoSeeder
         string? ResolutionNote);
 
     // [module:Tickets:end]
-    private static IReadOnlyList<DemoUser> BuildRootUsers() =>
+    // The root tenant has one user, its administrator (MultitenancyConstants.Root.EmailAddress), whom the
+    // framework seeds; the demo seed only realigns that administrator's password.
+    private static IReadOnlyList<DemoUser> BuildRootUsers() => [];
+
+    // Each demo user is named for their role or function; the tenant admin (admin@<tenant>) is seeded by the framework.
+    private static IReadOnlyList<DemoUser> BuildTrislabUsers() =>
     [
-        new("superadmin", "superadmin@root.com", "Super", "Admin", [RoleConstants.Admin]),
+        new("trislab.manager",   "manager@trislab.com",   "Manager",   "Trislab", ["Manager"]),
+        new("trislab.support",   "support@trislab.com",   "Support",   "Trislab", ["Support"]),
+        new("trislab.user",      "user@trislab.com",      "User",      "Trislab", [RoleConstants.Basic]),
+        new("trislab.developer", "developer@trislab.com", "Developer", "Trislab", [RoleConstants.Basic]),
+        new("trislab.designer",  "designer@trislab.com",  "Designer",  "Trislab", [RoleConstants.Basic]),
+        new("trislab.tester",    "tester@trislab.com",    "Tester",    "Trislab", [RoleConstants.Basic]),
+        new("trislab.sales",     "sales@trislab.com",     "Sales",     "Trislab", [RoleConstants.Basic]),
+        new("trislab.marketing", "marketing@trislab.com", "Marketing", "Trislab", [RoleConstants.Basic]),
+        new("trislab.finance",   "finance@trislab.com",   "Finance",   "Trislab", [RoleConstants.Basic]),
+        new("trislab.hr",        "hr@trislab.com",        "HR",        "Trislab", [RoleConstants.Basic]),
     ];
 
-    private static IReadOnlyList<DemoUser> BuildAcmeUsers() =>
+    private static IReadOnlyList<DemoUser> BuildExampleUsers() =>
     [
-        new("acme.manager",  "manager@acme.com",  "Maya",   "Lin",      ["Manager"]),
-        new("acme.support",  "support@acme.com",  "Sam",    "Rivera",   ["Support"]),
-        new("acme.alice",    "alice@acme.com",    "Alice",  "Nguyen",   [RoleConstants.Basic]),
-        new("acme.bob",      "bob@acme.com",      "Bob",    "Patel",    [RoleConstants.Basic]),
-        new("acme.carol",    "carol@acme.com",    "Carol",  "Smith",    [RoleConstants.Basic]),
-        new("acme.dan",      "dan@acme.com",      "Dan",    "Mueller",  [RoleConstants.Basic]),
-        new("acme.erin",     "erin@acme.com",     "Erin",   "Okafor",   [RoleConstants.Basic]),
-        new("acme.frank",    "frank@acme.com",    "Frank",  "Tanaka",   [RoleConstants.Basic]),
-        new("acme.gina",     "gina@acme.com",     "Gina",   "Kowalski", [RoleConstants.Basic]),
-        new("acme.henry",    "henry@acme.com",    "Henry",  "Park",     [RoleConstants.Basic]),
-    ];
-
-    private static IReadOnlyList<DemoUser> BuildGlobexUsers() =>
-    [
-        new("globex.dave",   "dave@globex.com",   "Dave",   "Hartwell", [RoleConstants.Basic]),
+        new("example.user",      "user@example.com",      "User",      "Example", [RoleConstants.Basic]),
     ];
 
     // Permission claims reference the module contracts constants — never raw strings.
     // A hand-typed name that doesn't match a registry entry (e.g. the old
     // "Permissions.Brands.View" vs the real "Permissions.Catalog.Brands.View")
     // is a claim that grants nothing, silently.
-    private static IReadOnlyList<DemoRole> BuildAcmeCustomRoles() =>
+    private static IReadOnlyList<DemoRole> BuildTrislabCustomRoles() =>
     [
         new(
             "Manager",
@@ -863,15 +865,15 @@ internal sealed class DemoSeeder
     ];
 
     // [module:Tickets:begin]
-    private static IReadOnlyList<TicketScenario> AcmeTicketScenarios(Func<string, Guid?> uid) =>
+    private static IReadOnlyList<TicketScenario> TrislabTicketScenarios(Func<string, Guid?> uid) =>
     [
         new("Login button broken on mobile",
             "Tapping login on iOS Safari does nothing on first tap. Have to double-tap.",
             TicketPriority.High,
-            uid("alice@acme.com"),
-            uid("support@acme.com"),
+            uid("user@trislab.com"),
+            uid("support@trislab.com"),
             [
-                (uid("support@acme.com"),
+                (uid("support@trislab.com"),
                  "Confirmed on iPhone 15 Safari. Looks like a hydration race on the auth button. Looking now."),
             ],
             Resolve: false,
@@ -880,8 +882,8 @@ internal sealed class DemoSeeder
         new("Add dark mode to the dashboard",
             "Several customers have asked. Let's match the system preference by default.",
             TicketPriority.Medium,
-            uid("bob@acme.com"),
-            uid("manager@acme.com"),
+            uid("developer@trislab.com"),
+            uid("manager@trislab.com"),
             [],
             Resolve: false,
             ResolutionNote: null),
@@ -889,11 +891,11 @@ internal sealed class DemoSeeder
         new("Slow page load on /reports",
             "Initial render takes 6-8s with the full quarter view. Need to chunk the query or add a loader.",
             TicketPriority.High,
-            uid("carol@acme.com"),
-            uid("manager@acme.com"),
+            uid("designer@trislab.com"),
+            uid("manager@trislab.com"),
             [
-                (uid("manager@acme.com"), "Profiling now — the join against audits is the culprit."),
-                (uid("carol@acme.com"),   "Thanks. Let me know if you need a repro account."),
+                (uid("manager@trislab.com"), "Profiling now — the join against audits is the culprit."),
+                (uid("designer@trislab.com"),   "Thanks. Let me know if you need a repro account."),
             ],
             Resolve: false,
             ResolutionNote: null),
@@ -901,8 +903,8 @@ internal sealed class DemoSeeder
         new("Update copyright year in footer",
             "Footer still says © 2024. Tiny fix, just flagging.",
             TicketPriority.Low,
-            uid("dan@acme.com"),
-            uid("support@acme.com"),
+            uid("tester@trislab.com"),
+            uid("support@trislab.com"),
             [],
             Resolve: true,
             ResolutionNote: "Bumped to 2026 and added a year() helper so we don't have to chase it again."),
@@ -910,31 +912,31 @@ internal sealed class DemoSeeder
         new("Email notifications missing tenant logo",
             "Notification emails render the default placeholder instead of the tenant brand mark.",
             TicketPriority.Medium,
-            uid("erin@acme.com"),
-            uid("manager@acme.com"),
+            uid("sales@trislab.com"),
+            uid("manager@trislab.com"),
             [
-                (uid("manager@acme.com"),
+                (uid("manager@trislab.com"),
                  "Template was hardcoded to /assets/default.png — switched to tenant.theme.logoUrl."),
             ],
             Resolve: true,
-            ResolutionNote: "Released in 1.4.2. Verified across acme and globex."),
+            ResolutionNote: "Released in 1.4.2. Verified across trislab and example."),
 
         new("Onboarding survey wording feels stiff",
             "Step 3 copy is robotic. Could we soften it?",
             TicketPriority.Low,
-            uid("frank@acme.com"),
+            uid("marketing@trislab.com"),
             null,
             [],
             Resolve: false,
             ResolutionNote: null),
     ];
 
-    private static IReadOnlyList<TicketScenario> GlobexTicketScenarios(Func<string, Guid?> uid) =>
+    private static IReadOnlyList<TicketScenario> ExampleTicketScenarios(Func<string, Guid?> uid) =>
     [
         new("Need help wiring our Salesforce integration",
             "We're trying to set up the inbound webhook but it keeps returning 401. Maybe a tenant header thing?",
             TicketPriority.Medium,
-            uid("dave@globex.com"),
+            uid("user@example.com"),
             null,
             [],
             Resolve: false,
@@ -943,7 +945,7 @@ internal sealed class DemoSeeder
         new("Export to CSV truncates long descriptions",
             "Product descriptions over ~500 chars get cut off in the CSV download.",
             TicketPriority.Low,
-            uid("dave@globex.com"),
+            uid("user@example.com"),
             null,
             [],
             Resolve: false,

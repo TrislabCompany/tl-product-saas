@@ -77,15 +77,15 @@ token_of() { # tenant email password
   printf '%s' "$body" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p'
 }
 
-for who in "acme admin@acme.com Password123!" "globex admin@globex.com Password123!"; do
+for who in "trislab admin@trislab.com 123qweASD1qasw2#ED" "example admin@example.com 123qweASD1qasw2#ED"; do
   set -- $who
   [ -n "$(token_of "$1" "$2" "$3")" ] || fail "$2 could not sign in to tenant $1"
   echo "smoke-test: $2 signed in"
 done
 
-acme_token=$(token_of acme admin@acme.com 'Password123!')
-auth=(-H "Authorization: Bearer $acme_token" -H "tenant: acme")
-curl -fsS "${auth[@]}" "$base/api/v1/catalog/products?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo products in the Catalog of acme" # [module:Catalog]
-curl -fsS "${auth[@]}" "$base/api/v1/tickets?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo tickets of acme" # [module:Tickets]
+trislab_token=$(token_of trislab admin@trislab.com '123qweASD1qasw2#ED')
+auth=(-H "Authorization: Bearer $trislab_token" -H "tenant: trislab")
+curl -fsS "${auth[@]}" "$base/api/v1/catalog/products?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo products in the Catalog of trislab" # [module:Catalog]
+curl -fsS "${auth[@]}" "$base/api/v1/tickets?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo tickets of trislab" # [module:Tickets]
 
 echo "smoke-test: OK (migrated, seeded and started in multi-tenant mode)"

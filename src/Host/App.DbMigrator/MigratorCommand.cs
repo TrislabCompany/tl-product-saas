@@ -66,7 +66,7 @@ internal sealed record MigratorCommand(
         Verbs:
           apply           Apply pending migrations (default). Use --seed to also run SeedAsync.
           seed            Run only the SeedAsync step per tenant.
-          seed-demo       Provision the demo tenants (acme, globex) with users, catalog,
+          seed-demo       Provision the demo tenants (trislab, example) with users, catalog,
                           tickets, and chat. `apply` does this too where SEED_DEMO is
                           true. Never in an Environment with real data. Multi-tenant
                           mode only.
