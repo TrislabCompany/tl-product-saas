@@ -65,16 +65,24 @@ test.describe("session restore at start", () => {
 
   test("after a single sign-on, asks for the authenticator code and sends it to the BFF", async ({ page }) => {
     await mockConfig(page);
+    // The session answers as the BFF does: it asks for the code until the code is accepted, then it is signed in.
+    // A fixed answer would send the app back to /login as soon as it re-reads the session after the code.
+    let signedIn = false;
     await page.route("**/bff/session", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ isSignedIn: false, tenantSelection: null, twoFactorRequired: true }),
+        body: JSON.stringify(
+          signedIn
+            ? { isSignedIn: true, tenantSelection: null, twoFactorRequired: false }
+            : { isSignedIn: false, tenantSelection: null, twoFactorRequired: true },
+        ),
       }),
     );
-    await page.route("**/bff/sso/two-factor", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ isSignedIn: true }) }),
-    );
+    await page.route("**/bff/sso/two-factor", (route) => {
+      signedIn = true;
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ isSignedIn: true }) });
+    });
     await page.route("**/api/v1/**", (route) =>
       route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: "{}" }),
     );
