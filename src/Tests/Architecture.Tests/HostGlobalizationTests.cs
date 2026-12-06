@@ -27,6 +27,19 @@ public class HostGlobalizationTests
         }
     }
 
+    [Fact]
+    public void Built_host_runtime_config_is_invariant_and_allows_named_cultures()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "App.Api.runtimeconfig.json");
+        File.Exists(path).ShouldBeTrue(path);
+
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        var config = doc.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties");
+
+        config.GetProperty("System.Globalization.Invariant").GetBoolean().ShouldBeTrue();
+        config.GetProperty("System.Globalization.PredefinedCulturesOnly").GetBoolean().ShouldBeFalse();
+    }
+
     private static string FindHostDirectory()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
