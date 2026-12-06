@@ -9,7 +9,7 @@
   its security events through Auditing (it does not start without it). Every other module is optional:
 
     framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations
-    samples             Catalog (needs Files), Tickets, Chat (needs Files and Notifications)
+    samples             Catalog (needs Files and SubscriptionsUsage), Tickets, Chat (needs Files and Notifications)
 
   A module that is not kept is removed at creation, so the product never carries code it does not use:
     - the lines tagged `[module:<Name>]` and the blocks between `[module:<Name>:begin]` and `[module:<Name>:end]`
@@ -69,7 +69,7 @@ $modules = [ordered]@{
   Notifications = @{ Kind = 'framework'; Requires = @() }
   Webhooks      = @{ Kind = 'framework'; Requires = @() }
   Translations  = @{ Kind = 'framework'; Requires = @() }
-  Catalog       = @{ Kind = 'sample'; Requires = @('Files') }
+  Catalog       = @{ Kind = 'sample'; Requires = @('Files', 'SubscriptionsUsage') }
   Tickets       = @{ Kind = 'sample'; Requires = @() }
   Chat          = @{ Kind = 'sample'; Requires = @('Files', 'Notifications') }
 }

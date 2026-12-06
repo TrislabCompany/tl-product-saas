@@ -13,6 +13,7 @@
 		<PackageReference Include="Trislab.Framework.Web" />
 		<ProjectReference Include="..\Modules.Catalog.Contracts\Modules.Catalog.Contracts.csproj" />
 		<PackageReference Include="Trislab.Modules.Files.Contracts" />
+		<PackageReference Include="Trislab.Modules.SubscriptionsUsage.Contracts" />
 	</ItemGroup>
 
 </Project>

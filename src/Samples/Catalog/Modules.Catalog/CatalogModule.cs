@@ -8,6 +8,7 @@ using Trislab.Modules.Catalog.Authorization;
 using Trislab.Modules.Catalog.Contracts.Authorization;
 using Trislab.Modules.Catalog.Data;
 using Trislab.Modules.Files.Contracts;
+using Trislab.Modules.SubscriptionsUsage.Contracts.Limits;
 using Trislab.Modules.Catalog.Features.v1.Brands.CreateBrand;
 using Trislab.Modules.Catalog.Features.v1.Brands.DeleteBrand;
 using Trislab.Modules.Catalog.Features.v1.Brands.GetBrandById;
@@ -49,8 +50,8 @@ namespace Trislab.Modules.Catalog;
 
 public sealed class CatalogModule : IModule
 {
-    /// <summary>Works with and without a tenant catalog; data is stamped with the tenant in both modes.</summary>
-    public TenancyModes SupportedTenancyModes => TenancyModes.All;
+    /// <summary>Multi-tenant only: the product limit of a plan comes from SubscriptionsUsage, which needs the tenant catalog.</summary>
+    public TenancyModes SupportedTenancyModes => TenancyModes.Multitenant;
 
     public void ConfigureServices(IHostApplicationBuilder builder)
     {
@@ -60,6 +61,9 @@ public sealed class CatalogModule : IModule
 
         builder.Services.AddTrislabDbContext<CatalogDbContext>(CatalogDbContext.Schema);
         builder.Services.AddScoped<IDbInitializer, CatalogDbInitializer>();
+
+        // The usage meter plans put a limit on: how many products a tenant has (a gauge, see CatalogProductsMeter).
+        builder.Services.AddScoped<IUsageMeter, CatalogProductsMeter>();
 
         // OwnerType=Product policy for Files module attachments (product images).
         builder.Services.AddScoped<IFileAccessPolicy, ProductFileAccessPolicy>();

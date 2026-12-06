@@ -119,3 +119,10 @@ export async function downloadInvoicePdf(id: string, invoiceNumber: string): Pro
     window.URL.revokeObjectURL(objectUrl);
   }
 }
+
+export type UsageLimitStatusDto = Schemas["UsageLimitStatusDto"];
+
+/** The tenant's usage of every meter the product declared, against its plan's limits. */
+export function getMyUsageLimits() {
+  return apiFetch<UsageLimitStatusDto[]>("/api/v1/billing/limits/me");
+}

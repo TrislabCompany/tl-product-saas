@@ -29,6 +29,18 @@
   "usage.emptyTitle": "No usage captured yet",
   "usage.emptyBody": "Consumption will appear here as snapshots are recorded for this period.",
 
+  "limits.title": "Plan limits",
+  "limits.description": "What your plan allows for each thing the product counts, and how much you have used.",
+  "limits.loadError": "Couldn't load your limits. Try refreshing.",
+  "limits.emptyTitle": "No limits to show",
+  "limits.emptyBody": "This product doesn't count anything against your plan yet.",
+  "limits.unlimited": "unlimited",
+  "limits.reached": "Limit reached",
+  "limits.extra": "+{{units}} extra",
+  "limits.mode.hardLimit": "Stops at the limit.",
+  "limits.mode.extraUsage": "Use beyond the limit is charged extra.",
+  "limits.mode.extraUsagePriced": "Use beyond the limit costs {{price}} per extra unit.",
+
   "recent.title": "Recent invoices",
   "recent.description": "Your five most recent invoices.",
   "recent.seeAll": "See all",

@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Pencil, Plus, Tag } from "lucide-react";
+import { Gauge, Pencil, Plus, Tag } from "lucide-react";
 import { getPlans, planTermPrice, type BillingPlanDto } from "@/api/billing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatStrip, Stat, SettingsSection } from "@/components/list";
 import { PlanFormDialog } from "@/components/billing/plan-form-dialog";
+import { PlanLimitsDialog } from "@/components/billing/plan-limits-dialog";
 import { ApiRequestError } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/format";
 import { useAuth } from "@/auth/use-auth";
@@ -37,6 +38,8 @@ export function PlansListPage() {
   const [editingPlan, setEditingPlan] = useState<BillingPlanDto | undefined>(undefined);
   const { user: currentUser } = useAuth();
   const canManageBilling = (currentUser?.permissions ?? []).includes(BillingPermissions.Manage);
+
+  const [limitsPlan, setLimitsPlan] = useState<BillingPlanDto | undefined>(undefined);
 
   const openCreate = () => {
     setEditingPlan(undefined);
@@ -174,14 +177,24 @@ export function PlansListPage() {
                     </div>
                   </div>
                   {canManageBilling && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("plans.editAria", { name: plan.name })}
-                      onClick={() => openEdit(plan)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
+                    <div className="flex items-center">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("plans.limitsAria", { name: plan.name })}
+                        onClick={() => setLimitsPlan(plan)}
+                      >
+                        <Gauge className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("plans.editAria", { name: plan.name })}
+                        onClick={() => openEdit(plan)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    </div>
                   )}
                 </div>
               </li>
@@ -191,6 +204,13 @@ export function PlansListPage() {
       </SettingsSection>
 
       <PlanFormDialog open={dialogOpen} onOpenChange={setDialogOpen} plan={editingPlan} />
+      <PlanLimitsDialog
+        open={limitsPlan !== undefined}
+        onOpenChange={(next) => {
+          if (!next) setLimitsPlan(undefined);
+        }}
+        plan={limitsPlan}
+      />
     </div>
   );
 }

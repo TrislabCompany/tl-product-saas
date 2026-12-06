@@ -7,6 +7,7 @@ using Trislab.Framework.Shared.Multitenancy;
 using Trislab.Modules.SubscriptionsUsage.Contracts; // [module:SubscriptionsUsage]
 using Trislab.Modules.SubscriptionsUsage.Data; // [module:SubscriptionsUsage]
 using Trislab.Modules.SubscriptionsUsage.Domain; // [module:SubscriptionsUsage]
+using Trislab.Modules.Catalog; // [module:Catalog]
 using Trislab.Modules.Catalog.Contracts.Authorization; // [module:Catalog]
 using Trislab.Modules.Catalog.Data; // [module:Catalog]
 using Trislab.Modules.Catalog.Domain; // [module:Catalog]
@@ -87,6 +88,7 @@ internal sealed class DemoSeeder
         foreach (var demo in new[] { Acme, Globex })
         {
             await SeedTenantSubscriptionAsync(demo, cancellationToken).ConfigureAwait(false); // [module:SubscriptionsUsage]
+            await SeedCatalogPlanLimitAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Catalog]
             await SeedTenantUsersAsync(demo, cancellationToken).ConfigureAwait(false);
             await SeedTenantCatalogAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Catalog]
             await SeedTenantTicketsAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Tickets]
@@ -270,6 +272,45 @@ internal sealed class DemoSeeder
     }
 
     // [module:SubscriptionsUsage:end]
+
+    // [module:Catalog:begin]
+    // ─── Plan limits of the sample meter ────────────────────────────────
+
+    /// <summary>The demo limit of catalog products per demo plan: the free plan stops soon, the paid ones later.</summary>
+    private static readonly Dictionary<string, long> CatalogProductLimits = new(StringComparer.Ordinal)
+    {
+        ["free"] = 12,
+        ["pro"] = 50,
+        ["pro-annual"] = 100,
+    };
+
+    /// <summary>
+    /// Gives the demo plans a limit for the Catalog sample's meter (<see cref="CatalogProductsMeter"/>), so the dashboard's
+    /// plan limits show something and a demo tenant can reach its limit. Plans are shared, so the limit is set once per
+    /// plan; a plan that already has a limit for the meter (root changed it) keeps it. Idempotent.
+    /// </summary>
+    private async Task SeedCatalogPlanLimitAsync(DemoTenant demo, CancellationToken cancellationToken)
+    {
+        if (!CatalogProductLimits.TryGetValue(demo.PlanKey, out var limit)) return;
+
+        using var scope = _services.CreateScope();
+        var billingDb = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
+
+        var plan = await billingDb.Plans
+            .FirstOrDefaultAsync(p => p.Key == demo.PlanKey && p.IsActive, cancellationToken)
+            .ConfigureAwait(false);
+        if (plan is null || plan.FindLimit(CatalogProductsMeter.MeterKey) is not null) return;
+
+        plan.SetLimits([.. plan.Limits, new PlanLimit(CatalogProductsMeter.MeterKey, limit, null)]);
+        await billingDb.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "[demo-seed] plan '{PlanKey}' limited to {Limit} catalog products", plan.Key, limit);
+        }
+    }
+    // [module:Catalog:end]
+
     // ─── Users + roles ─────────────────────────────────────────────────
 
     private async Task SeedRootSuperAdminAsync(CancellationToken cancellationToken)

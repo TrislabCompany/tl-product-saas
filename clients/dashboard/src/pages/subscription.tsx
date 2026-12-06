@@ -14,6 +14,7 @@ import {
   getMyInvoices,
   getMyStatus,
   getMySubscription,
+  getMyUsageLimits,
   getUsageSnapshots,
   type InvoiceDto,
   type InvoiceStatus,
@@ -33,6 +34,7 @@ import {
   type EntityStatusTone,
 } from "@/components/list";
 import { describe, formatDate, formatMoney, formatNumber } from "@/lib/list-helpers";
+import { UsageLimitsBody } from "@/components/billing/usage-limits-body";
 import { cn } from "@/lib/cn";
 
 // ────────────────────────────────────────────────────────────────────
@@ -129,6 +131,12 @@ export function SubscriptionPage() {
     staleTime: 60_000,
   });
 
+  const limits = useQuery({
+    queryKey: ["billing", "limits", "me"],
+    queryFn: () => getMyUsageLimits(),
+    staleTime: 60_000,
+  });
+
   const invoices = useQuery({
     queryKey: ["billing", "invoices", "me", { pageNumber: 1, pageSize: 5 }],
     queryFn: () => getMyInvoices({ pageNumber: 1, pageSize: 5 }),
@@ -184,6 +192,18 @@ export function SubscriptionPage() {
 
         {/* Right column — usage + invoices */}
         <div className="w-full min-w-0 flex-1 space-y-4">
+          <EntityDetailSection
+            title={t("limits.title")}
+            icon={Gauge}
+            description={t("limits.description")}
+          >
+            <UsageLimitsBody
+              rows={limits.data ?? []}
+              loading={limits.isLoading}
+              isError={limits.isError}
+            />
+          </EntityDetailSection>
+
           <EntityDetailSection
             title={t("usage.title")}
             icon={Gauge}

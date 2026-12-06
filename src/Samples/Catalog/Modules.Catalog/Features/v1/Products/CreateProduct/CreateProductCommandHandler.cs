@@ -5,12 +5,13 @@ using Trislab.Modules.Catalog.Contracts.v1.Products;
 using Trislab.Modules.Catalog.Data;
 using Trislab.Modules.Catalog.Domain;
 using Trislab.Modules.Catalog.Localization;
+using Trislab.Modules.SubscriptionsUsage.Contracts.Limits;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Trislab.Modules.Catalog.Features.v1.Products.CreateProduct;
 
-public sealed class CreateProductCommandHandler(CatalogDbContext dbContext)
+public sealed class CreateProductCommandHandler(CatalogDbContext dbContext, IUsageLimits usageLimits)
     : ICommandHandler<CreateProductCommand, Guid>
 {
     public async ValueTask<Guid> Handle(CreateProductCommand command, CancellationToken cancellationToken)
@@ -67,6 +68,10 @@ public sealed class CreateProductCommandHandler(CatalogDbContext dbContext)
                 HttpStatusCode.Conflict)
                 .Localized<CatalogResources>("Catalog.ProductNameAlreadyExists", command.Name);
         }
+
+        // A gauge is checked before the save, so concurrent creates can overshoot a little; the framework accepts that (only counters are atomic).
+        // The plan's limit of products: a 409 Billing.LimitReached, with the message in the caller's language.
+        await usageLimits.EnsureWithinLimitAsync(CatalogProductsMeter.MeterKey, 1, cancellationToken).ConfigureAwait(false);
 
         dbContext.Products.Add(product);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
