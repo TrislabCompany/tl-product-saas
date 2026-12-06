@@ -1,0 +1,14 @@
+<Project>
+	<!-- Keep the repository-wide settings of src/Directory.Build.props. -->
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+	<PropertyGroup>
+		<!-- The chiseled runtime image has no ICU, so every host that runs in an image (API, migrator, web apps) runs in
+		     globalization-invariant mode. Tests are not hosts and keep the machine's cultures. -->
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<!-- Without ICU only the invariant culture may be created by default, and the framework's localization creates named
+		     cultures such as en-US (LocalizationOptions:Languages), so a host would not start. Resource lookup goes by name
+		     and formatting is pinned to InvariantCulture by design (see UseTrislabLocalization). -->
+		<PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+	</PropertyGroup>
+</Project>
