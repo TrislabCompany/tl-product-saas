@@ -7,7 +7,7 @@ Content-Type: application/json
 tenant: {{tenant}}
 
 {
-  "email": "admin@root.com",
-  "password": "Password123!"
+  "email": "saas@trislab.com",
+  "password": "123qweASD1qasw2#ED"
 }
 

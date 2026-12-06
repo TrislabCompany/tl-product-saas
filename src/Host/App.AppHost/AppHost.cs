@@ -16,6 +16,8 @@ var postgresServer = builder.AddPostgres("postgres")
     .WithDataVolume($"{appPrefix}-postgres-data")
     .WithLifetime(ContainerLifetime.Persistent)
     .WithPgAdmin(pa => pa
+        // Aspire's default tag trails pgAdmin's releases, and pgAdmin then shows "a newer version is available".
+        .WithImageTag("9.19.0")
         .WithHostPort(5050)
         .WithLifetime(ContainerLifetime.Persistent));
 
@@ -36,7 +38,8 @@ var redisConnectionString = ReferenceExpression.Create(
     $"{redisEndpoint.Property(EndpointProperty.HostAndPort)}");
 
 // RedisInsight cache browser (dev-only) sidecar; RI_REDIS_* pre-registers the Valkey connection via the container-network alias "redis".
-builder.AddContainer("redis-insight", "redis/redisinsight", "latest")
+// A pinned tag, as for every other image here: "latest" changes under a persistent container without notice.
+builder.AddContainer("redis-insight", "redis/redisinsight", "3.10.2")
     .WithHttpEndpoint(port: 5540, targetPort: 5540, name: "http")
     .WithEnvironment("RI_REDIS_HOST0", "redis")
     .WithEnvironment("RI_REDIS_PORT0", "6379")
@@ -75,14 +78,14 @@ void AddPlatformSettings(IResourceBuilder<ProjectResource> project) => project
     .WithEnvironment("S3_ACCESS_KEY", storageUser)
     .WithEnvironment("S3_SECRET_KEY", storagePassword);
 
-// DB migrator: applies pending migrations, seeds the root admin (admin@root.com) and the demo tenants, then
+// DB migrator: applies pending migrations, seeds the root admin (saas@trislab.com) and the demo tenants, then
 // exits; the API waits for its completion so it never starts against an unmigrated DB. Dev-only passwords.
 var migrator = builder.AddProject<Projects.App_DbMigrator>($"{appPrefix}-db-migrator")
     .WithReference(postgres)
     .WaitFor(postgres)
     .WaitFor(storage)
     .WithEnvironment("DATABASE_URL", postgres.Resource.ConnectionStringExpression)
-    .WithEnvironment("SEED_ADMIN_PASSWORD", "123Pa$$word!")
+    .WithEnvironment("SEED_ADMIN_PASSWORD", "123qweASD1qasw2#ED")
     .WithEnvironment("SEED_DEMO", "true")
     .WithArgs("apply", "--seed");
 AddPlatformSettings(migrator);

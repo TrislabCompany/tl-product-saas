@@ -584,7 +584,7 @@ public abstract class ProductsEndpointTestsBase
     /// Returns a brand id + category id usable as foreign keys for product
     /// creation. As of 2026-05-17 the framework no longer auto-seeds catalog
     /// data per tenant (demo content lives only in the DbMigrator's
-    /// <c>seed-demo</c> verb and only applies to acme / globex), so each test
+    /// <c>seed-demo</c> verb and only applies to trislab / example), so each test
     /// creates its own. Names are unique per call so two parallel tests
     /// don't collide on the unique-per-tenant index.
     /// </summary>

@@ -3,7 +3,7 @@
 public static class TestConstants
 {
     public const string RootTenantId = "root";
-    public const string RootAdminEmail = "admin@root.com";
+    public const string RootAdminEmail = "saas@trislab.com";
     public const string DefaultPassword = "123Pa$$word!";
 
     // Documentation IP ranges (RFC 5737) so the trusted-proxy fixture never collides with a real host.

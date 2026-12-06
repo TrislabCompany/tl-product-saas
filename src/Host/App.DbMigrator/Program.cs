@@ -316,12 +316,12 @@ try
     }
 
     // ── Step 3 — demo seed (verb: `seed-demo`, or `apply` where SEED_DEMO is true) ──
-    // Provisions acme + globex with rich demo content, with the public demo password.
+    // Provisions trislab + example with rich demo content, with the public demo password.
     // Only where SEED_DEMO is true: never in an Environment with real data.
     if (cli.Command == "seed-demo"
         || (cli.Command == "apply" && builder.Configuration.GetValue<bool>("Seed:Demo")))
     {
-        await Console.Out.WriteLineAsync("[demo-seed] provisioning acme + globex with demo content…")
+        await Console.Out.WriteLineAsync("[demo-seed] provisioning trislab + example with demo content…")
             .ConfigureAwait(false);
         using var scope = host.Services.CreateScope();
         var seeder = scope.ServiceProvider.GetRequiredService<DemoSeeder>();

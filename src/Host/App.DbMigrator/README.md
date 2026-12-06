@@ -10,7 +10,7 @@ It reads the same settings as the API, through `src/Host/App.Api/Platform/Platfo
 apply           Apply pending migrations (default). With --seed, also seed each tenant.
                 Where SEED_DEMO is true, also seeds the demo tenants.
 seed            Run only the seed step per tenant.
-seed-demo       Seed the demo tenants (acme, globex) with users, catalog, tickets and chat.
+seed-demo       Seed the demo tenants (trislab, example) with users, catalog, tickets and chat.
 list-pending    Print pending migrations without applying anything.
 
 --tenant <id>   Restrict to one tenant.
@@ -29,4 +29,4 @@ DATABASE_URL=postgresql://app:app@localhost:5434/trislab_saas dotnet run --proje
 
 ## Demo data
 
-`DemoSeed/DemoSeeder.cs` is idempotent: each step checks before it writes. Its accounts share the public password `Password123!` (`Seed:DemoPassword` overrides it), which the dashboard's demo sign-in shows, so `SEED_DEMO` is only ever true in an Environment with no real data.
+`DemoSeed/DemoSeeder.cs` is idempotent: each step checks before it writes. Its accounts share the public password `123qweASD1qasw2#ED` (`Seed:DemoPassword` overrides it), which the dashboard's demo sign-in shows, so `SEED_DEMO` is only ever true in an Environment with no real data.

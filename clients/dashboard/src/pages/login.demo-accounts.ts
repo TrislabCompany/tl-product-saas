@@ -1,4 +1,4 @@
-// Mirrors src/Host/App.Api/DevSeeding/DevDataSeeder.cs (keep in sync).
+// Mirrors src/Host/App.DbMigrator/DemoSeed/DemoSeeder.cs (keep in sync).
 // Static — no API call — because the login page is unauthenticated and the
 // API can't safely advertise demo credentials anyway. The shape is hand-
 // curated; if you add a demo account on the backend, add it here too.
@@ -18,53 +18,37 @@ export type DemoAccount = {
   persona: string;
 };
 
-export const DEMO_PASSWORD = "Password123!";
+export const DEMO_PASSWORD = "123qweASD1qasw2#ED";
 
-// In the Aspire dev stack the demo seeder (`seed-demo`) runs after `apply --seed`
-// and realigns every tenant admin — including root's admin@root.com — to the
-// shared demo password, so in dev the root account signs in with the same
-// Password123! as the Acme/Globex demo users. (A production deploy that skips
-// seed-demo keeps whatever Seed:DefaultAdminPassword is configured.)
-export const ROOT_PASSWORD = DEMO_PASSWORD;
-
-const acme = (
+// Each demo user is named for their role or function. The product admin
+// (saas@trislab.com) signs in to the admin console only, so it is not listed here.
+const member = (
+  tenant: string,
+  tenantLabel: string,
   email: string,
   firstName: string,
-  lastName: string,
   tier: DemoTier,
   persona: string,
 ): DemoAccount => ({
   email,
   password: DEMO_PASSWORD,
-  tenant: "acme",
-  tenantLabel: "Acme Corp",
+  tenant,
+  tenantLabel,
   firstName,
-  lastName,
+  lastName: tenantLabel,
   tier,
   persona,
 });
 
-const globex = (
-  email: string,
-  firstName: string,
-  lastName: string,
-  tier: DemoTier,
-  persona: string,
-): DemoAccount => ({
-  email,
-  password: DEMO_PASSWORD,
-  tenant: "globex",
-  tenantLabel: "Globex",
-  firstName,
-  lastName,
-  tier,
-  persona,
-});
+const trislab = (email: string, firstName: string, tier: DemoTier, persona: string) =>
+  member("trislab", "Trislab", email, firstName, tier, persona);
+
+const example = (email: string, firstName: string, tier: DemoTier, persona: string) =>
+  member("example", "Example", email, firstName, tier, persona);
 
 /**
- * Group accounts by tenant for the panel renderer. Order matters — Root
- * sits at the top because it's the platform owner / super-tenant. Acme
- * follows since it's the populated demo where most flows make sense.
+ * Group accounts by tenant for the panel renderer. Trislab comes first: it is
+ * the populated demo where most flows make sense.
  */
 export const DEMO_ACCOUNT_GROUPS: Array<{
   tenant: string;
@@ -73,41 +57,23 @@ export const DEMO_ACCOUNT_GROUPS: Array<{
   accounts: DemoAccount[];
 }> = [
   {
-    tenant: "root",
-    tenantLabel: "Root",
-    blurb: "platform owner · super-tenant",
-    accounts: [
-      {
-        email: "admin@root.com",
-        password: ROOT_PASSWORD,
-        tenant: "root",
-        tenantLabel: "Root",
-        firstName: "Root",
-        lastName: "Admin",
-        tier: "tenant-admin",
-        persona: "Platform owner — manages tenants, all permissions",
-      },
-    ],
-  },
-  {
-    tenant: "acme",
-    tenantLabel: "Acme Corp",
+    tenant: "trislab",
+    tenantLabel: "Trislab",
     blurb: "operations · populated catalog",
     accounts: [
-      acme("admin@acme.com", "Acme", "Admin", "tenant-admin", "Tenant administrator — full access"),
-      acme("manager@acme.com", "Maya", "Lin", "manager", "Catalog + tickets, read-only users"),
-      acme("support@acme.com", "Sam", "Rivera", "support", "Tickets only — support agent"),
-      acme("alice@acme.com", "Alice", "Nguyen", "basic", "Default member"),
-      acme("bob@acme.com", "Bob", "Patel", "basic", "Default member"),
+      trislab("user@trislab.com", "User", "basic", "Default member"),
+      trislab("admin@trislab.com", "Admin", "tenant-admin", "Tenant administrator — full access"),
+      trislab("manager@trislab.com", "Manager", "manager", "Catalog + tickets, read-only users"),
+      trislab("support@trislab.com", "Support", "support", "Tickets only — support agent"),
     ],
   },
   {
-    tenant: "globex",
-    tenantLabel: "Globex",
+    tenant: "example",
+    tenantLabel: "Example",
     blurb: "onboarding · sparse data",
     accounts: [
-      globex("admin@globex.com", "Globex", "Admin", "tenant-admin", "Tenant administrator — full access"),
-      globex("dave@globex.com", "Dave", "Hartwell", "basic", "Default member"),
+      example("admin@example.com", "Admin", "tenant-admin", "Tenant administrator — full access"),
+      example("user@example.com", "User", "basic", "Default member"),
     ],
   },
 ];
