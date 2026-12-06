@@ -29,6 +29,18 @@
   "usage.emptyTitle": "Poraba še ni zabeležena",
   "usage.emptyBody": "Poraba se bo prikazala tukaj, ko bodo za to obdobje zabeleženi posnetki.",
 
+  "limits.title": "Omejitve paketa",
+  "limits.description": "Kaj vaš paket dovoljuje pri vsaki stvari, ki jo izdelek šteje, in koliko ste že porabili.",
+  "limits.loadError": "Omejitev ni bilo mogoče naložiti. Poskusite osvežiti.",
+  "limits.emptyTitle": "Ni omejitev za prikaz",
+  "limits.emptyBody": "Izdelek za zdaj ne šteje ničesar glede na vaš paket.",
+  "limits.unlimited": "neomejeno",
+  "limits.reached": "Omejitev dosežena",
+  "limits.extra": "+{{units}} dodatno",
+  "limits.mode.hardLimit": "Pri omejitvi se ustavi.",
+  "limits.mode.extraUsage": "Poraba čez omejitev se doplača.",
+  "limits.mode.extraUsagePriced": "Poraba čez omejitev stane {{price}} na dodatno enoto.",
+
   "recent.title": "Zadnji računi",
   "recent.description": "Vaših pet najnovejših računov.",
   "recent.seeAll": "Prikaži vse",

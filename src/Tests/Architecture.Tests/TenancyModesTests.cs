@@ -15,8 +15,8 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class TenancyModesTests
 {
-    /// <summary>The modules that need a tenant catalog. Adding to this list is a design decision: say why in the PR.</summary>
-    private static readonly string[] MultitenantOnly = ["MultitenancyModule", "SubscriptionsUsageModule"];
+    /// <summary>The modules that need a tenant catalog, or a module that does (the Catalog sample limits its products by plan). Adding to this list is a design decision: say why in the PR.</summary>
+    private static readonly string[] MultitenantOnly = ["CatalogModule", "MultitenancyModule", "SubscriptionsUsageModule"];
 
     private static readonly string[] MultitenantOnlyAssemblies =
         ["Trislab.Modules.Multitenancy", "Trislab.Modules.Multitenancy.Contracts"];
@@ -60,7 +60,7 @@ public sealed class TenancyModesTests
     }
 
     [Fact]
-    public void OnlyTheTenantCatalogAndSubscriptionsUsage_Should_BeMultitenantOnly()
+    public void OnlyTheTenantCatalog_SubscriptionsUsage_AndTheCatalogSample_Should_BeMultitenantOnly()
     {
         var multitenantOnly = Modules()
             .Where(m => !m.Module.SupportedTenancyModes.Supports(TenancyMode.SingleTenant))

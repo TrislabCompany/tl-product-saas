@@ -205,6 +205,42 @@ test.describe("catalog/products", () => {
     await expect(dialog.getByLabel(/^name/i)).toBeVisible();
     await expect(dialog.getByLabel(/^sku/i)).toBeVisible();
   });
+
+  test("shows the server's Billing.LimitReached message when the plan's product limit is reached", async ({ page }) => {
+    await mockProductsPage(page, [PRODUCT_TENT]);
+    // POST only: the products list glob above answers the GETs.
+    await page.route("**/api/v1/catalog/products", async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.fallback();
+        return;
+      }
+      await route.fulfill({
+        status: 409,
+        headers: { "Content-Type": "application/problem+json" },
+        body: JSON.stringify({
+          title: "Conflict",
+          status: 409,
+          detail: "The plan allows 12 of Catalog products, and 12 are used. Upgrade the plan or remove some first.",
+          code: "Billing.LimitReached",
+        }),
+      });
+    });
+
+    await page.goto("/catalog/products");
+    await page.getByRole("button", { name: /new product/i }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel(/^sku/i).fill("GLX-NEW-001");
+    await dialog.getByLabel(/^name/i).fill("Overflow product");
+    await dialog.locator("#product-brand").click();
+    await page.getByRole("menuitemradio", { name: "Globex Gadgets" }).click();
+    await dialog.locator("#product-category").click();
+    await page.getByRole("menuitemradio", { name: "Outdoor Gear" }).click();
+    await dialog.getByRole("button", { name: /add product/i }).click();
+
+    await expect(page.getByText("Create failed")).toBeVisible();
+    await expect(page.getByText("The plan allows 12 of Catalog products, and 12 are used. Upgrade the plan or remove some first.")).toBeVisible();
+  });
 });
 
 // ─── Product detail ──────────────────────────────────────────────────

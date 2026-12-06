@@ -204,3 +204,27 @@ export function voidInvoice(invoiceId: string, reason: string | null): Promise<s
     body: JSON.stringify({ reason }),
   });
 }
+
+// ─── usage limits ────────────────────────────────────────────────────
+
+export type UsageMeterDto = Schemas["UsageMeterDto"];
+
+export type PlanLimitDto = Schemas["PlanLimitDto"];
+
+/** A meter's limit on a plan: `limit` null is unlimited; a meter left out of the list falls back to its default. */
+export type PlanLimitInput = {
+  meterKey: string;
+  limit: number | null;
+  extraUnitPrice: number | null;
+};
+
+export function getUsageMeters(): Promise<UsageMeterDto[]> {
+  return apiFetch<UsageMeterDto[]>(`/api/v1/billing/meters`);
+}
+
+export function setPlanLimits(planId: string, limits: PlanLimitInput[]): Promise<string> {
+  return apiFetch<string>(`/api/v1/billing/plans/${encodeURIComponent(planId)}/limits`, {
+    method: "PUT",
+    body: JSON.stringify({ planId, limits }),
+  });
+}

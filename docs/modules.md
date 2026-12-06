@@ -14,15 +14,19 @@ The **framework modules** come from the packages `Trislab.Modules.<Name>` and `T
 | Multitenancy | The tenant catalog, sign-up and a tenant's provisioning, activation and plan, its theme, and the tenant-expiry e-mails | Always: this host is multi-tenant through it |
 | Auditing | An append-only audit trail: entity changes, security events, exceptions and HTTP activity | Always: Identity writes its security events through it |
 | Files | Uploads and downloads with presigned URLs, used by Catalog's images, Chat's attachments and the users' avatars | While a module uses files |
-| SubscriptionsUsage | Plans, subscriptions, usage, and monthly invoices, marked paid by hand: there is no payment provider | When the product bills its tenants |
+| SubscriptionsUsage | Plans, subscriptions, usage, usage limits per plan, and monthly invoices, marked paid by hand: there is no payment provider | When the product bills its tenants |
 | Notifications | Each user's in-app inbox, pushed live over SignalR. Any module adds to it by publishing `UserNotificationRequestedIntegrationEvent` | Optional |
 | Webhooks | A tenant's outgoing webhooks, signed and retried | Optional |
 | Translations | Texts the root product admin changes without a release, by language, namespace and key, for the API's messages and both front ends (`admin.<ns>`, `dashboard.<ns>`). The same for every tenant; cached by the API and, with an ETag, by the browser | Recommended |
-| Catalog | Sample: products, categories and brands, with images, search and a trash. Needs Files | A pattern to copy |
+| Catalog | Sample: products, categories and brands, with images, search and a trash. Declares the usage meter `catalog-products`, a limit per plan. Needs Files and SubscriptionsUsage | A pattern to copy |
 | Tickets | Sample: support tickets with comments | A pattern to copy |
 | Chat | Sample: direct messages, channels, threads, reactions, mentions. Needs Files and Notifications | A pattern to copy |
 
 Every module registered here supports multi-tenant mode. `init-product` keeps the modules a new product chooses ([section 3](#3-delete-a-module)).
+
+### Usage limits per plan
+
+A product counts what a plan limits, and the plan decides how much. A module declares a meter in its `ConfigureServices`, the way Catalog does with `CatalogProductsMeter`: `AddScoped<IUsageMeter, CatalogProductsMeter>()`. A meter that counts what exists (products, members) is a gauge (`IUsageGauge`): call `IUsageLimits.EnsureWithinLimitAsync` before adding one, and a plan that is full answers 409 `Billing.LimitReached` with a message in the caller's language. A meter that counts a period's use calls `ConsumeAsync` instead. Root sets each plan's limit per meter in the admin app (the plans page, the limits button of a plan); a meter a plan leaves on Default uses the meter's `DefaultLimit`. The tenant sees its usage against its limits on the dashboard's subscription page. The root tenant is never limited. `seed-demo` gives the demo plans a product limit: `free` 12, `pro` 50, `pro-annual` 100. Each run of `seed-demo` sets a demo limit again when the plan has none, so a limit that root reset to Default comes back.
 
 ## 2. Add a module
 
