@@ -11656,21 +11656,6 @@
           }
         }
       },
-      "CreatedApiKeyDto": {
-        "required": [
-          "key",
-          "secret"
-        ],
-        "type": "object",
-        "properties": {
-          "key": {
-            "$ref": "#/components/schemas/ApiKeyDto"
-          },
-          "secret": {
-            "type": "string"
-          }
-        }
-      },
       "CreateGroupCommand": {
         "required": [
           "name",
@@ -11966,6 +11951,21 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "CreatedApiKeyDto": {
+        "required": [
+          "key",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ApiKeyDto"
+          },
+          "secret": {
+            "type": "string"
           }
         }
       },
