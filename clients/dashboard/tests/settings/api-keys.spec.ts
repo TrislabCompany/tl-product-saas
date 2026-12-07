@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockJsonResponse } from "../helpers/api-mocks";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
-import { grantPermissions, installShellMocks } from "../helpers/shell-mocks";
+import { grantPermissions, installShellMocks, paged } from "../helpers/shell-mocks";
 
 // The API keys settings tab: the tenant's service accounts and their keys (D-46). A key's secret is shown once,
 // right after it is created; the page keeps it nowhere else.
@@ -62,10 +62,10 @@ test("without ServiceAccounts.View the tab is gone and the page is refused", asy
 });
 
 test("creates a service account with the chosen roles", async ({ page }) => {
-  await mockJsonResponse(page, "**/api/v1/identity/roles", [
+  await mockJsonResponse(page, "**/api/v1/identity/roles?*", paged([
     { id: "r1", name: "Basic", description: null, permissions: null },
     { id: "r2", name: "Admin", description: null, permissions: null },
-  ]);
+  ]));
   await openApiKeys(page, [VIEW, MANAGE, MANAGE_ROLES], []);
   const created: unknown[] = [];
   await page.route("**/api/v1/identity/service-accounts", async (route) => {

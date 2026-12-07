@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import { fetchAllPages } from "./paged";
 import type { components } from "./generated/schema";
 
 type Schemas = components["schemas"];
@@ -29,11 +30,8 @@ export type UpdateRolePermissionsInput = {
 const ROOT = "/api/v1/identity";
 
 export async function listRoles(): Promise<RoleDto[]> {
-  // The endpoint is paged (`PagedResponse<RoleDto>` → `{ items, … }`), but every
-  // caller here wants the flat list. Unwrap defensively so a bare array still works.
-  const result = await apiFetch<RoleDto[] | { items?: RoleDto[] }>(`${ROOT}/roles`);
-  if (Array.isArray(result)) return result;
-  return result.items ?? [];
+  // The endpoint is paged, but every caller here wants the flat list: read every page.
+  return fetchAllPages<RoleDto>(`${ROOT}/roles`);
 }
 
 export function getRole(id: string): Promise<RoleDto> {

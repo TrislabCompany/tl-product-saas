@@ -31,7 +31,7 @@ test("the users page is module-identity's, under the dashboard's shell, with no 
   const withToken = await signIn(page, ADMIN);
   await mockJsonResponse(page, "**/api/v1/identity/users/search**", paged([]));
   await mockJsonResponse(page, "**/api/v1/identity/invitations", []);
-  await mockJsonResponse(page, "**/api/v1/identity/roles", []);
+  await mockJsonResponse(page, "**/api/v1/identity/roles?*", paged([]));
   const searched = page.waitForRequest((r) => r.url().includes("/api/v1/identity/users/search"));
 
   await page.goto("/identity/users");
@@ -46,7 +46,7 @@ test("the users page is module-identity's, under the dashboard's shell, with no 
 
 test("the roles and groups pages are mounted", async ({ page }) => {
   await signIn(page, ADMIN);
-  await mockJsonResponse(page, "**/api/v1/identity/roles", []);
+  await mockJsonResponse(page, "**/api/v1/identity/roles?*", paged([]));
   await mockJsonResponse(page, "**/api/v1/identity/groups**", []);
 
   await page.goto("/identity/roles");

@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import { fetchAllPages } from "./paged";
 import type { components } from "./generated/schema";
 
 type Schemas = components["schemas"];
@@ -111,9 +112,8 @@ export async function lookupUser(id: string): Promise<UserDto | null> {
 // -----------------------------
 
 export async function listRoles(): Promise<RoleDto[]> {
-  const result = await apiFetch<RoleDto[] | { items?: RoleDto[] }>(`/api/v1/identity/roles`);
-  if (Array.isArray(result)) return result;
-  return result.items ?? [];
+  // The endpoint is paged, but every caller wants the flat list: read every page.
+  return fetchAllPages<RoleDto>(`/api/v1/identity/roles`);
 }
 
 // One row in the host's permission catalog. Mirrors
