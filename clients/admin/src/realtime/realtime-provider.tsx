@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { HubConnection } from "@microsoft/signalr";
 import { env } from "@/env";
+import { CSRF_HEADER } from "@trislabcompany/framework-ui";
 import { sessionStore } from "@/auth/session-store";
 import { RealtimeContext, type RealtimeContextValue, type RealtimeStatus } from "@/realtime/realtime-context";
 
@@ -47,6 +48,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       const url = `${env.apiBase || ""}/api/v1/realtime/hub`;
       return new sr.HubConnectionBuilder()
         .withUrl(url, {
+          // The BFF refuses an unsafe request (the negotiate POST, long-polling sends) without X-CSRF.
+          headers: { [CSRF_HEADER]: "1" },
           transport:
             sr.HttpTransportType.WebSockets |
             sr.HttpTransportType.ServerSentEvents |
