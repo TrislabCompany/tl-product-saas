@@ -11,6 +11,7 @@ const MAX_PAGES = 20;
  * Every item of a paged list endpoint, read page by page at the largest page size. `path` is under /api/v1 and may
  * carry its own query; `PageNumber` and `PageSize` are added to it.
  */
+// The framework's module-identity has the same helper; use a shared export when framework-ui offers one.
 export async function fetchAllPages<T>(path: string): Promise<T[]> {
   const items: T[] = [];
   const joiner = path.includes("?") ? "&" : "?";
@@ -19,7 +20,8 @@ export async function fetchAllPages<T>(path: string): Promise<T[]> {
       `${path}${joiner}PageNumber=${pageNumber}&PageSize=${MAX_PAGE_SIZE}`,
     );
     items.push(...page.items);
-    if (!page.hasNext) break;
+    if (!page.hasNext) return items;
   }
+  console.warn(`fetchAllPages: stopped at the ${MAX_PAGES}-page cap for ${path.split("?")[0]}; the list is longer.`);
   return items;
 }

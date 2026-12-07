@@ -4,7 +4,7 @@ const JSON_HEADERS = { "Content-Type": "application/json" } as const;
 
 export async function mockJsonResponse<T>(
   page: Page,
-  urlGlob: string,
+  urlGlob: string | RegExp,
   body: T,
   options: { method?: string; status?: number } = {},
 ) {

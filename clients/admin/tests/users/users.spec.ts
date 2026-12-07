@@ -35,8 +35,8 @@ test.beforeEach(async ({ page }) => {
   await seedAuthedSession(page, { ...TEST_USER, permissions: [...ADMIN_PERMS] });
   await installAdminShellMocks(page);
   // Role filter dropdown source — page-specific, registered after shell.
-  // The roles endpoint is paged (`PagedResponse<RoleDto>`); listRoles unwraps `.items`.
-  await mockJsonResponse(page, "**/api/v1/identity/roles?*", paged(ROLES));
+  // The roles endpoint is paged (`PagedResponse<RoleDto>`); listRoles reads every page.
+  await mockJsonResponse(page, /\/api\/v1\/identity\/roles(\?|$)/, paged(ROLES));
 });
 
 test.describe("users directory list", () => {
@@ -120,7 +120,7 @@ test.describe("users invite form", () => {
   });
 
   test("the dialog asks for the address and names, never a password", async ({ page }) => {
-    await mockJsonResponse(page, "**/api/v1/identity/invitations**", paged([]));
+    await mockJsonResponse(page, /\/api\/v1\/identity\/invitations(\?|$)/, paged([]));
     await page.goto("/users");
     await page.getByRole("button", { name: "Invite operator", exact: true }).click();
 
@@ -135,7 +135,7 @@ test.describe("users invite form", () => {
 
   test("submitting POSTs the invitation", async ({ page }) => {
     const invited: unknown[] = [];
-    await page.route("**/api/v1/identity/invitations**", async (route) => {
+    await page.route(/\/api\/v1\/identity\/invitations(\?|$)/, async (route) => {
       if (route.request().method() === "POST") {
         invited.push(route.request().postDataJSON());
         await route.fulfill({ status: 202, headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -157,7 +157,7 @@ test.describe("users invite form", () => {
 
   test("an invalid address is blocked before any request", async ({ page }) => {
     let posted = false;
-    await page.route("**/api/v1/identity/invitations**", async (route) => {
+    await page.route(/\/api\/v1\/identity\/invitations(\?|$)/, async (route) => {
       if (route.request().method() === "POST") posted = true;
       await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(paged([])) });
     });
@@ -188,7 +188,7 @@ test.describe("users invite form", () => {
       createdOnUtc: "2026-11-20T10:00:00Z",
       expiresOnUtc: "2026-11-27T10:00:00Z",
     };
-    await page.route("**/api/v1/identity/invitations?PageNumber=*", async (route) => {
+    await page.route(/\/api\/v1\/identity\/invitations(\?|$)/, async (route) => {
       const pageNumber = Number(new URL(route.request().url()).searchParams.get("PageNumber"));
       const body =
         pageNumber === 1
@@ -277,5 +277,28 @@ test.describe("user detail page", () => {
     await page.goto(`/users/${USER.id}`);
 
     await expect(page.getByText(/User not found\./i)).toBeVisible({ timeout: 10_000 });
+  });
+});
+
+test.describe("a list that never ends", () => {
+  test("is read up to the 20-page cap, then warned about", async ({ page }) => {
+    const warnings: string[] = [];
+    page.on("console", (m) => m.type() === "warning" && m.text().includes("fetchAllPages") && warnings.push(m.text()));
+    const pages: number[] = [];
+    await page.route(/\/api\/v1\/identity\/invitations(\?|$)/, async (route) => {
+      const pageNumber = Number(new URL(route.request().url()).searchParams.get("PageNumber"));
+      pages.push(pageNumber);
+      const body = paged([], { pageNumber, pageSize: 100, totalCount: 100_000, totalPages: 1000 });
+      await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    });
+    await mockJsonResponse(page, "**/api/v1/identity/users/search**", paged(USERS, { pageSize: 12, totalCount: 2 }));
+
+    await page.goto("/users");
+
+    await expect.poll(() => warnings.length, { timeout: 15_000 }).toBeGreaterThan(0);
+    expect(pages).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(warnings[0]).toContain("/api/v1/identity/invitations");
+    expect(warnings[0]).toContain("20-page cap");
+    expect(warnings[0]).not.toContain("PageNumber");
   });
 });
