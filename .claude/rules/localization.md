@@ -19,6 +19,8 @@ paths:
 
 `SupportedCultures.Tags` is **specific tags only**, no neutrals. A request asking for a bare `sl`, or for an unsupported variant like `en-GB`, resolves to the configured default rather than being served a language it was not translated into. The React apps canonicalize variants onto supported tags (`CANON` in `clients/*/src/i18n.ts`) before calling the API, so app traffic is unaffected; a hand-rolled client sending bare `sl` gets the default. A product offers a language by listing it in `LocalizationOptions:Languages` (en-US always among them), adding a `Localization/{tag}/<Marker>.json` per catalog of its own modules and the samples, and its JSON catalogs to both apps; the framework's own catalogs ship en-US and sl-SI.
 
+**Hosts run globalization-invariant.** The chiseled image has no ICU, so hosts under `src/Host` set `InvariantGlobalization` and `PredefinedCulturesOnly=false` (needed for tags such as `en-US` in `LocalizationOptions:Languages`); server-side culture-sensitive sorting and formatting is invariant. See `docker.md` for the `-chiseled-extra` alternative.
+
 ## Catalogs — hybrid, one marker per catalog
 
 - **Core (`SharedResources`)** — generic / cross-cutting messages: ProblemDetails titles (`Error.*`), cross-module errors (`Error.TenantContextRequired`, `Error.NoCurrentUser`, …), and shared validation (`Validation.*`).

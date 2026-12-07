@@ -3718,10 +3718,6 @@ export interface components {
             description: null | string;
             isPrivate: boolean;
         };
-        CreatedApiKeyDto: {
-            key: components["schemas"]["ApiKeyDto"];
-            secret: string;
-        };
         CreateGroupCommand: {
             name: string;
             description: null | string;
@@ -3789,6 +3785,10 @@ export interface components {
             url: string;
             events: string[];
             secret: null | string;
+        };
+        CreatedApiKeyDto: {
+            key: components["schemas"]["ApiKeyDto"];
+            secret: string;
         };
         DisableTwoFactorCommand: {
             currentPassword: string;

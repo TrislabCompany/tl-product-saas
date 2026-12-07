@@ -25,6 +25,12 @@ behind stays on the disk of everyone who works here.
   the task ends. Never build a one-off image under the app's own names (`tl-product-saas-*`): they belong to the copy
   the user runs.
 
+- The runtime image is `aspnet:...-chiseled`: no ICU. Every host under `src/Host` therefore runs with `InvariantGlobalization`
+  and `PredefinedCulturesOnly=false` (`src/Host/Directory.Build.props`; `HostGlobalizationTests` guards it). The second
+  setting is needed so `LocalizationOptions:Languages` tags such as `en-US` can be created; without it the migrator exits at startup.
+- Server-side sorting and formatting are consequently invariant. If server-side Slovenian collation or formatting is ever
+  needed, switch the runtime image to `-chiseled-extra` (it ships ICU) and drop `InvariantGlobalization`.
+
 ## Containers
 
 - Start the local infrastructure with the AppHost (`dotnet run --project src/Host/App.AppHost`) or the compose project,
