@@ -62,7 +62,7 @@ test("without ServiceAccounts.View the tab is gone and the page is refused", asy
 });
 
 test("creates a service account with the chosen roles", async ({ page }) => {
-  await mockJsonResponse(page, "**/api/v1/identity/roles?*", paged([
+  await mockJsonResponse(page, /\/api\/v1\/identity\/roles(\?|$)/, paged([
     { id: "r1", name: "Basic", description: null, permissions: null },
     { id: "r2", name: "Admin", description: null, permissions: null },
   ]));
