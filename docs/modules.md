@@ -30,7 +30,9 @@ A product counts what a plan limits, and the plan decides how much. A module dec
 
 ## 2. Add a module
 
-`.agents/skills/add-module/SKILL.md` is the step-by-step recipe. In short:
+A product's own module is one command: `node scripts/add-module.mjs <Name>` ([the add-module skill](../.agents/skills/add-module/SKILL.md)). It creates `src/Modules/<Name>` with its own schema, a first migration and tests, and registers it in the host and the migrator, with module order 1000 and up. `ci / ci` runs the same script on a throw-away sample (`node scripts/add-module.mjs Sample --verify`) for every change to `src/`.
+
+The skill is also the step-by-step recipe, by hand. In short:
 
 1. Create `src/Modules/<Name>/Modules.<Name>` and `Modules.<Name>.Contracts`, with a class that implements `IModule` (`SupportedTenancyModes` is `TenancyModes.All` or `Multitenant`) and the attribute `[assembly: TrislabModule(typeof(<Name>Module), <order>)]`, and add both projects to `src/App.slnx`. Copy a sample's two `.csproj` files: they show the package references a module needs.
 2. Reference the runtime project from `App.Api` and `App.DbMigrator`.
@@ -57,7 +59,7 @@ Deleting a module leaves its tables in an existing database: a later migration i
 
 | Area | Rules |
 | --- | --- |
-| Module boundaries | A module depends on another only through its `.Contracts`; no module depends on a host; no cycles between modules or projects |
+| Module boundaries | A module depends on another only through its `.Contracts`; no module depends on a host; no cycles between modules or projects. `ModuleBoundaryTests` runs the framework's `ModuleBoundaryChecks` (`Trislab.Framework.Testing`, D-45) on every module the host references: a module uses another's `.Contracts` only, owns the schema in the `const string Schema` of its DbContext, shares it with no other module, and has no SQL on another module's schema |
 | Contracts | No `DbContext`, repository, EF Core, FluentValidation or Hangfire types, and no dependency on any module's runtime |
 | Features | Each feature is in a versioned folder (`Features/v1/…`); a version never depends on a newer one; commands and queries are records or sealed |
 | Handlers and validators | Every command handler, and every query handler with paging, has a validator for its command or query |

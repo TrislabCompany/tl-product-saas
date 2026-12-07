@@ -10,9 +10,9 @@ test('documentation alone runs no test', () => {
 });
 
 test('a change to the API or a sample runs the .NET tests, the contract check and the smoke test', () => {
-  assert.deepEqual(parts('src/Host/App.Api/Program.cs'), ['api', 'contract', 'smoke']);
-  assert.deepEqual(parts('src/Samples/Catalog/Catalog.cs'), ['api', 'contract', 'smoke']);
-  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Host/App.Api/Program.cs'), ['api', 'addmodule', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Samples/Catalog/Catalog.cs'), ['api', 'addmodule', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'addmodule', 'contract', 'smoke']);
 });
 
 test('a change to the contract checks it, and runs the app whose types changed', () => {
@@ -32,6 +32,7 @@ test('a change to one React app runs only its tests', () => {
 test('the parts run in PARTS order', () => {
   assert.deepEqual(parts('clients/dashboard/src/a.ts', 'src/Host/App.Api/Program.cs', 'clients/admin/src/a.ts'), [
     'api',
+    'addmodule',
     'contract',
     'admin',
     'dashboard',
