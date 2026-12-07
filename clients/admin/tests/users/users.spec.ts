@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
   await installAdminShellMocks(page);
   // Role filter dropdown source — page-specific, registered after shell.
   // The roles endpoint is paged (`PagedResponse<RoleDto>`); listRoles unwraps `.items`.
-  await mockJsonResponse(page, "**/api/v1/identity/roles", paged(ROLES));
+  await mockJsonResponse(page, "**/api/v1/identity/roles?*", paged(ROLES));
 });
 
 test.describe("users directory list", () => {
@@ -120,7 +120,7 @@ test.describe("users invite form", () => {
   });
 
   test("the dialog asks for the address and names, never a password", async ({ page }) => {
-    await mockJsonResponse(page, "**/api/v1/identity/invitations", []);
+    await mockJsonResponse(page, "**/api/v1/identity/invitations**", paged([]));
     await page.goto("/users");
     await page.getByRole("button", { name: "Invite operator", exact: true }).click();
 
@@ -135,13 +135,13 @@ test.describe("users invite form", () => {
 
   test("submitting POSTs the invitation", async ({ page }) => {
     const invited: unknown[] = [];
-    await page.route("**/api/v1/identity/invitations", async (route) => {
+    await page.route("**/api/v1/identity/invitations**", async (route) => {
       if (route.request().method() === "POST") {
         invited.push(route.request().postDataJSON());
         await route.fulfill({ status: 202, headers: { "Content-Type": "application/json" }, body: "{}" });
         return;
       }
-      await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: "[]" });
+      await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(paged([])) });
     });
 
     await page.goto("/users");
@@ -157,9 +157,9 @@ test.describe("users invite form", () => {
 
   test("an invalid address is blocked before any request", async ({ page }) => {
     let posted = false;
-    await page.route("**/api/v1/identity/invitations", async (route) => {
+    await page.route("**/api/v1/identity/invitations**", async (route) => {
       if (route.request().method() === "POST") posted = true;
-      await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: "[]" });
+      await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(paged([])) });
     });
 
     await page.goto("/users");
@@ -173,15 +173,29 @@ test.describe("users invite form", () => {
   });
 
   test("pending invitations are listed and can be revoked", async ({ page }) => {
-    await mockJsonResponse(page, "**/api/v1/identity/invitations", [
-      {
-        id: "33333333-3333-3333-3333-333333333333",
-        email: "pending@root.com",
-        status: "Pending",
-        createdOnUtc: "2026-11-20T10:00:00Z",
-        expiresOnUtc: "2026-11-27T10:00:00Z",
-      },
-    ]);
+    // The list is paged and newest first with every status: the pending one sits on page 2.
+    const accepted = Array.from({ length: 100 }, (_, i) => ({
+      id: `44444444-4444-4444-4444-${String(i).padStart(12, "0")}`,
+      email: `accepted${i}@root.com`,
+      status: "Accepted",
+      createdOnUtc: "2026-11-21T10:00:00Z",
+      expiresOnUtc: "2026-11-28T10:00:00Z",
+    }));
+    const pendingInvitation = {
+      id: "33333333-3333-3333-3333-333333333333",
+      email: "pending@root.com",
+      status: "Pending",
+      createdOnUtc: "2026-11-20T10:00:00Z",
+      expiresOnUtc: "2026-11-27T10:00:00Z",
+    };
+    await page.route("**/api/v1/identity/invitations?PageNumber=*", async (route) => {
+      const pageNumber = Number(new URL(route.request().url()).searchParams.get("PageNumber"));
+      const body =
+        pageNumber === 1
+          ? paged(accepted, { pageSize: 100, totalCount: 101, totalPages: 2 })
+          : paged([pendingInvitation], { pageNumber: 2, pageSize: 100, totalCount: 101, totalPages: 2 });
+      await route.fulfill({ status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    });
     await page.route("**/api/v1/identity/invitations/*", (route) => route.fulfill({ status: 204 }));
     const revoke = page.waitForRequest((r) => r.url().includes("/invitations/33333333") && r.method() === "DELETE");
 

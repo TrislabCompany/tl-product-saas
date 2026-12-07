@@ -1,4 +1,5 @@
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
+import { fetchAllPages } from "./paged";
 import type { PagedResponse } from "@/lib/api-types";
 import type { components } from "./generated/schema";
 
@@ -167,7 +168,8 @@ export async function inviteUser(input: InviteUserInput): Promise<void> {
 }
 
 export async function listInvitations(): Promise<InvitationDto[]> {
-  return (await apiFetch<InvitationDto[] | null>(`${IDENTITY}/invitations`)) ?? [];
+  // Paged, newest first, every status: a pending invitation can sit past the first page.
+  return fetchAllPages<InvitationDto>(`${IDENTITY}/invitations`);
 }
 
 export async function revokeInvitation(id: string): Promise<void> {
