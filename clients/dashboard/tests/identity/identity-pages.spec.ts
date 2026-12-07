@@ -30,8 +30,7 @@ async function signIn(page: Page, perms: string[]) {
 test("the users page is module-identity's, under the dashboard's shell, with no token", async ({ page }) => {
   const withToken = await signIn(page, ADMIN);
   await mockJsonResponse(page, "**/api/v1/identity/users/search**", paged([]));
-  // module-identity 0.18.0 still reads the list as an array; with the framework fix (tl-framework #85) it is paged([]).
-  await mockJsonResponse(page, /\/api\/v1\/identity\/invitations(\?|$)/, []);
+  await mockJsonResponse(page, /\/api\/v1\/identity\/invitations(\?|$)/, paged([]));
   await mockJsonResponse(page, /\/api\/v1\/identity\/roles(\?|$)/, paged([]));
   const searched = page.waitForRequest((r) => r.url().includes("/api/v1/identity/users/search"));
 
