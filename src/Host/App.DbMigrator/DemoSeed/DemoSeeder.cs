@@ -881,6 +881,7 @@ internal sealed class DemoSeeder
                 PartiesPermissions.Parties.Create, // [module:Parties]
                 PartiesPermissions.Parties.Update, // [module:Parties]
                 PartiesPermissions.Parties.Delete, // [module:Parties]
+                PartiesPermissions.Parties.Contact, // [module:Parties]
             ]),
 
         new(

@@ -31,7 +31,7 @@ const lazyCatalogs = {
   // module-identity's pages (users, roles, groups, sessions, the sign-in policy, the account's security, the
   // invitation link): its own namespaces, all starting with `identity`, cached like the app's.
   ...identityTranslations["en-US"],
-  // module-parties' namespace `parties`, cached like the app's.
+  // module-parties' namespace `parties`, cached like the app's. // [module:Parties]
   ...partiesTranslations["en-US"], // [module:Parties]
   overview: () => import("@/locales/en-US/overview.json"),
   subscription: () => import("@/locales/en-US/subscription.json"),

@@ -108,8 +108,6 @@ const TrashPage = lazyNamed(() => import("@/pages/system/trash"), "TrashPage", [
 // The identity pages are module-identity's (D-46): the package's page and its texts load together, as for the
 // app's own pages. The app mounts them under /identity, behind its own layout and gates; the account's security is
 // the settings tab, the invitation link is public, and the audit log stays the app's own (it covers every module).
-const PartiesPage = partiesPage("parties"); // [module:Parties]
-const PartyDetailPage = partiesPage("party"); // [module:Parties]
 const SessionsPage = identityPage("sessions");
 const UsersPage = identityPage("users");
 const UserDetailPage = identityPage("user");
@@ -118,6 +116,10 @@ const RoleDetailPage = identityPage("role");
 const GroupsPage = identityPage("groups");
 const GroupDetailPage = identityPage("group");
 const SignInPolicyPage = identityPage("signInPolicy");
+// module-parties' pages: the register of the tenant's people and organizations. [module:Parties:begin]
+const PartiesPage = partiesPage("parties");
+const PartyDetailPage = partiesPage("party");
+// [module:Parties:end]
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage", ["files"]);
 const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat"]); // [module:Chat]
 
