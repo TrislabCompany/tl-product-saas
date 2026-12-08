@@ -30,7 +30,7 @@ A product counts what a plan limits, and the plan decides how much. A module dec
 
 ## 2. Add a module
 
-A product's own module is one command: `node scripts/add-module.mjs <Name>` ([the add-module skill](../.agents/skills/add-module/SKILL.md)). It creates `src/Modules/<Name>` with its own schema, a first migration and tests, and registers it in the host and the migrator, with module order 1000 and up. `ci / ci` runs the same script on a throw-away sample (`node scripts/add-module.mjs Sample --verify`) for every change to `src/`.
+A product's own module is one command: `node scripts/add-module.mjs <Name>` ([the add-module skill](../.agents/skills/add-module/SKILL.md)). It creates `src/Modules/<Name>` with its own schema, a first migration, tests and a tenant isolation integration test (`src/Tests/Integration.Tests/Tests/<Name>/`), and registers it in the host and the migrator, with module order 1000 and up. `ci / ci` runs the same script on a throw-away sample (`node scripts/add-module.mjs Sample --verify`) for every change to `src/`.
 
 The skill is also the step-by-step recipe, by hand. In short:
 

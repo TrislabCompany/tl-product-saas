@@ -27,7 +27,7 @@ export const PARTS = {
   admin: ['bash scripts/test-clients.sh admin'],
   dashboard: ['bash scripts/test-clients.sh dashboard'],
   smoke: ['bash scripts/smoke-test.sh'],
-  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs'],
+  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs scripts/add-module.test.mjs'],
 };
 
 // path pattern -> the parts it needs ([] = none, 'all' = every part). `*` matches within one folder, `**` across folders.
@@ -69,7 +69,8 @@ export const RULES = [
   // The API, its modules and the samples, their build settings and the SDK: the .NET tests, the smoke test, and
   // the contract the React apps are typed from.
   ['src/**', ['api', 'addmodule', 'contract', 'smoke']],
-  ['scripts/add-module.mjs', ['addmodule']],
+  ['scripts/add-module.mjs', ['addmodule', 'scripts']],
+  ['scripts/add-module.test.mjs', ['scripts']],
   ['global.json', ['api', 'contract', 'smoke']],
   ['nuget.config', ['api', 'contract', 'smoke']],
   ['.config/**', ['api', 'smoke']],
