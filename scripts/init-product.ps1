@@ -8,7 +8,7 @@
   Identity, Multitenancy and Auditing are always kept: Multitenancy makes the host multi-tenant, and Identity writes
   its security events through Auditing (it does not start without it). Every other module is optional:
 
-    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations
+    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations, Parties
     samples             Catalog (needs Files and SubscriptionsUsage), Tickets, Chat (needs Files and Notifications)
 
   A module that is not kept is removed at creation, so the product never carries code it does not use:
@@ -69,6 +69,7 @@ $modules = [ordered]@{
   Notifications = @{ Kind = 'framework'; Requires = @() }
   Webhooks      = @{ Kind = 'framework'; Requires = @() }
   Translations  = @{ Kind = 'framework'; Requires = @() }
+  Parties       = @{ Kind = 'framework'; Requires = @() }
   Catalog       = @{ Kind = 'sample'; Requires = @('Files', 'SubscriptionsUsage') }
   Tickets       = @{ Kind = 'sample'; Requires = @() }
   Chat          = @{ Kind = 'sample'; Requires = @('Files', 'Notifications') }
@@ -184,6 +185,45 @@ foreach ($name in $removed) {
   }
 }
 if (-not $anySample) { Remove-Path 'src/Samples' }
+
+# ---- what a removed framework module leaves in files that carry no tags -----------------------------------------------
+# JSON and Markdown take no tag, so each such file is edited by name. Parties: the dashboard's npm package and its lock
+# entry, the PartiesOptions section of appsettings.json and of the settings manifest and its docs table, and the menu texts.
+if ($removed -contains 'Parties') {
+  Write-Host 'init-product: removing the Parties settings, package and texts'
+  if (-not $DryRun) {
+    $js = @'
+const fs = require('fs');
+const edit = (file, fn) => {
+  if (!fs.existsSync(file)) return;
+  const raw = fs.readFileSync(file, 'utf8');
+  const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  const json = JSON.parse(raw);
+  fn(json);
+  fs.writeFileSync(file, JSON.stringify(json, null, 2).replace(/\n/g, eol) + eol);
+};
+const pkg = '@trislabcompany/module-parties';
+edit('clients/dashboard/package.json', (j) => { delete j.dependencies?.[pkg]; });
+edit('clients/dashboard/package-lock.json', (j) => {
+  delete j.packages?.['node_modules/' + pkg];
+  delete j.packages?.['']?.dependencies?.[pkg];
+});
+const settings = 'src/Host/App.Api/appsettings.json';   // edited as text: its inline arrays keep their layout
+fs.writeFileSync(settings, fs.readFileSync(settings, 'utf8').replace(/[ ]*"PartiesOptions": \{[^}]*\},\r?\n/, ''));
+edit('src/Host/App.Api/config-manifest.json', (j) => { j.settings = j.settings.filter((x) => !x.key.startsWith('PartiesOptions:')); });
+for (const lang of ['en-US', 'sl-SI']) {
+  edit(`clients/dashboard/src/locales/${lang}/common.json`, (j) => { delete j['nav.parties']; delete j['nav.section.parties']; });
+}
+const doc = 'docs/configuration.md';
+if (fs.existsSync(doc)) {
+  const raw = fs.readFileSync(doc, 'utf8');
+  fs.writeFileSync(doc, raw.split(/(?<=\n)/).filter((l) => !l.startsWith('| `PartiesOptions:')).join(''));
+}
+'@
+    node -e $js
+    if ($LASTEXITCODE -ne 0) { throw 'init-product: removing the Parties settings failed.' }
+  }
+}
 
 # ---- what only the template needs ---------------------------------------------------------------------------------
 if (Test-Path 'template-manifest.yaml') {

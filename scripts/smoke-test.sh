@@ -88,4 +88,6 @@ auth=(-H "Authorization: Bearer $trislab_token" -H "tenant: trislab")
 curl -fsS "${auth[@]}" "$base/api/v1/catalog/products?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo products in the Catalog of trislab" # [module:Catalog]
 curl -fsS "${auth[@]}" "$base/api/v1/tickets?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo tickets of trislab" # [module:Tickets]
 
+curl -fsS "${auth[@]}" "$base/api/v1/parties?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo parties of trislab" # [module:Parties]
+
 echo "smoke-test: OK (migrated, seeded and started in multi-tenant mode)"

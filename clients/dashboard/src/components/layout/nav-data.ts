@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   MessageCircle, // [module:Chat]
   Package, // [module:Catalog]
+  Contact, // [module:Parties]
   Receipt,
   ScrollText,
   Settings,
@@ -106,6 +107,16 @@ export const sections: NavSection[] = [
     ],
   },
   // [module:Tickets:end]
+  // [module:Parties:begin]
+  {
+    id: "parties",
+    captionKey: "nav.section.parties",
+    icon: Contact,
+    items: [
+      { to: "/parties", labelKey: "nav.parties", icon: Contact, perm: "Permissions.Parties.Parties.View" },
+    ],
+  },
+  // [module:Parties:end]
   {
     id: "identity",
     captionKey: "nav.section.identity",

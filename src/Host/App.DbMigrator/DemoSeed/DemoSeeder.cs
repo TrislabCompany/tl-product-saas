@@ -19,6 +19,8 @@ using Trislab.Modules.Identity.Domain;
 using Trislab.Modules.Multitenancy.Contracts;
 using Trislab.Modules.Multitenancy.Data;
 using Trislab.Modules.Multitenancy.Provisioning;
+using Trislab.Modules.Parties.Contracts.Authorization; // [module:Parties]
+using Trislab.Modules.Parties.Data; // [module:Parties]
 using Trislab.Modules.Tickets.Contracts.Authorization; // [module:Tickets]
 using Trislab.Modules.Tickets.Contracts.Dtos; // [module:Tickets]
 using Trislab.Modules.Tickets.Data; // [module:Tickets]
@@ -95,6 +97,7 @@ internal sealed class DemoSeeder
             await SeedTenantCatalogAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Catalog]
             await SeedTenantTicketsAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Tickets]
             await SeedTenantChatAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Chat]
+            await SeedTenantPartiesAsync(demo, cancellationToken).ConfigureAwait(false); // [module:Parties]
         }
 
         if (_logger.IsEnabled(LogLevel.Information))
@@ -769,6 +772,32 @@ internal sealed class DemoSeeder
     }
 
     // [module:Chat:end]
+    // [module:Parties:begin]
+    // ─── Parties ───────────────────────────────────────────────────
+
+    /// <summary>
+    /// Idempotently seeds the framework's made-up demo parties (two organizations, three people) into the demo
+    /// tenant; <see cref="PartiesDemoData.SeedAsync"/> does nothing when the tenant already has a party.
+    /// </summary>
+    private async Task SeedTenantPartiesAsync(DemoTenant demo, CancellationToken cancellationToken)
+    {
+        using var scope = _services.CreateScope();
+        var tenantStore = scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo, string>>();
+        var tenant = await tenantStore.GetAsync(demo.Id, cancellationToken).ConfigureAwait(false);
+        if (tenant is null) return;
+
+        using var tenantUse = scope.ServiceProvider.GetRequiredService<ITenantAccessor>().Use(tenant);
+
+        var dbContext = scope.ServiceProvider.GetRequiredService<PartiesDbContext>();
+        int added = await PartiesDemoData.SeedAsync(dbContext, cancellationToken).ConfigureAwait(false);
+
+        if (added > 0 && _logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("[demo-seed] [{Tenant}] seeded {PartyCount} parties", tenant.Id, added);
+        }
+    }
+
+    // [module:Parties:end]
     // ─── Demo content shapes ───────────────────────────────────────────
 
     internal sealed record DemoTenant(string Id, string Name, string AdminEmail, string Issuer, string PlanKey);
@@ -848,6 +877,11 @@ internal sealed class DemoSeeder
                 TicketsPermissions.Tickets.Create, // [module:Tickets]
                 TicketsPermissions.Tickets.Update, // [module:Tickets]
                 TicketsPermissions.Tickets.Delete, // [module:Tickets]
+                PartiesPermissions.Parties.View, // [module:Parties]
+                PartiesPermissions.Parties.Create, // [module:Parties]
+                PartiesPermissions.Parties.Update, // [module:Parties]
+                PartiesPermissions.Parties.Delete, // [module:Parties]
+                PartiesPermissions.Parties.Contact, // [module:Parties]
             ]),
 
         new(

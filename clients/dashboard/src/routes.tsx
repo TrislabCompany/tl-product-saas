@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { IDENTITY_ROUTES, type IdentityRouteId } from "@trislabcompany/module-identity";
+import { PARTIES_ROUTES, type PartiesRouteId } from "@trislabcompany/module-parties"; // [module:Parties]
 import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/auth/protected-route";
 import { RouteGuard } from "@/auth/route-guard";
@@ -35,6 +36,18 @@ function identityPage(id: IdentityRouteId) {
     return page;
   });
 }
+
+// module-parties' pages (the register of the tenant's people and organizations), loaded with their texts like the
+// identity pages. [module:Parties:begin]
+function partiesPage(id: PartiesRouteId) {
+  const route = PARTIES_ROUTES.find((r) => r.id === id);
+  if (!route) throw new Error(`module-parties has no page ${id}`);
+  return lazy(async () => {
+    const [page] = await Promise.all([route.load(), loadNamespaces([...route.namespaces])]);
+    return page;
+  });
+}
+// [module:Parties:end]
 
 function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
   importer: () => Promise<T>,
@@ -103,6 +116,10 @@ const RoleDetailPage = identityPage("role");
 const GroupsPage = identityPage("groups");
 const GroupDetailPage = identityPage("group");
 const SignInPolicyPage = identityPage("signInPolicy");
+// module-parties' pages: the register of the tenant's people and organizations. [module:Parties:begin]
+const PartiesPage = partiesPage("parties");
+const PartyDetailPage = partiesPage("party");
+// [module:Parties:end]
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage", ["files"]);
 const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat"]); // [module:Chat]
 
@@ -195,6 +212,8 @@ export const router = createBrowserRouter([
           { path: "chat/:channelId", element: guarded(navGate("/chat"), <ChatPage />) }, // [module:Chat]
           { path: "tickets", element: guarded(navGate("/tickets"), <TicketsPage />) }, // [module:Tickets]
           { path: "tickets/:ticketId", element: guarded(navGate("/tickets"), <TicketDetailPage />) }, // [module:Tickets]
+          { path: "parties", element: guarded(navGate("/parties"), <PartiesPage />) }, // [module:Parties]
+          { path: "parties/:partyId", element: guarded(navGate("/parties"), <PartyDetailPage />) }, // [module:Parties]
           { path: "identity", element: <Navigate to="/identity/users" replace /> },
           { path: "identity/users", element: guarded(navGate("/identity/users"), <UsersPage />) },
           { path: "identity/users/:userId", element: guarded(navGate("/identity/users"), <UserDetailPage />) },

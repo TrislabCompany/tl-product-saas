@@ -35,7 +35,7 @@ export const ANCHORS = [
   ['src/App.slnx', '[product-modules]'],
 ];
 /** Modules of the framework and the samples, always off limits, besides the ones found in the hosts. */
-export const FRAMEWORK_MODULES = ['Identity', 'Multitenancy', 'Auditing', 'Files', 'Notifications', 'Webhooks', 'Translations',
+export const FRAMEWORK_MODULES = ['Identity', 'Multitenancy', 'Auditing', 'Files', 'Notifications', 'Webhooks', 'Translations', 'Parties',
   'SubscriptionsUsage', 'Billing', 'InvoiceDocuments', 'Catalog', 'Tickets', 'Chat', 'Eventing', 'Mailing', 'Jobs', 'Caching',
   'Quota'];
 /** Schemas that other parts own. */
