@@ -28,6 +28,7 @@
     <PackageReference Include="Trislab.Framework.Core" />
     <PackageReference Include="Trislab.Framework.Persistence" />
     <PackageReference Include="Trislab.Framework.Shared" />
+    <PackageReference Include="Trislab.Framework.Testing" />
     <PackageReference Include="Trislab.Framework.Web" />
     <PackageReference Include="Trislab.Modules.Auditing" />
     <PackageReference Include="Trislab.Modules.Auditing.Contracts" />

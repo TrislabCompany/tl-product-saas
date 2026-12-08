@@ -12,6 +12,16 @@ metadata:
 High-ceremony. The part people get wrong is **registration — a module must be wired in FOUR places**
 (see Step 6). Architecture rules: `.claude/rules/architecture.md`.
 
+## The fast way: one command
+
+```bash
+node scripts/add-module.mjs {Name}      # a product's own module, in src/Modules/{Name}, order 1000
+```
+
+It writes the two projects and a test project (an entity, its own schema `{name}`, a create and a get endpoint with validator, permissions, the localization catalog), adds them to `src/App.slnx`, registers the module in `App.Api` and `App.DbMigrator` (the four places of Step 6, at the `[product-modules]` anchors) and creates the first migration, `Baseline`. Then edit the entity and the endpoints to your domain, and run `node scripts/affected-tests.mjs`. `ci / ci` runs `node scripts/add-module.mjs Sample --verify` on every change to `src/`: it adds a throw-away module, builds it, runs its tests and `Architecture.Tests`, and puts every file back, so this skill cannot rot.
+
+The steps below say what the script does and what it leaves to you. Keep what it generates: `Schema` is a `public const string` of the DbContext, which the module boundary tests read to know the schema the module owns (`ModuleBoundaryTests`, `docs/modules.md`). A module uses another only through `Modules.{Other}.Contracts`; no module queries another's schema. Lines tagged `[product-modules]` in the hosts, the project files and the solution are the script's anchors: never remove them.
+
 ## Is it really a new module?
 
 A new module has its own domain entities and is a distinct bounded context. An operation in an existing domain is a feature: use `add-feature` or `add-full-slice` instead.
@@ -177,4 +187,5 @@ Then call one endpoint and confirm its handler runs: a missing Mediator marker c
 - [ ] `Localization/{Name}Resources.cs` marker + `en-US/{Name}Resources.json` and `sl-SI/{Name}Resources.json`, `S2094` in `<NoWarn>`
 - [ ] Migrations folder + initial migration (`--context {Name}DbContext`)
 - [ ] **Registered in all four places** (Api + DbMigrator × Mediator + moduleAssemblies)
-- [ ] Build + Architecture.Tests green
+- [ ] `public const string Schema` on the DbContext, no other module uses its schema or its runtime project
+- [ ] Build + Architecture.Tests green (module boundary tests included)

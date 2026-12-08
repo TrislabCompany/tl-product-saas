@@ -69,7 +69,7 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 | `src/Samples/{Name}` | The samples Catalog, Tickets and Chat, each a runtime project, its `.Contracts` and its tests: patterns to copy. They are modules of this host like any other. |
 | `src/Tests/` | `Architecture.Tests` (NetArchTest) and `Integration.Tests` (Testcontainers, needs Docker). |
 | `clients/admin`, `clients/dashboard` | The two React apps, each with its Dockerfile, which builds the app and the web app with the repository root as context. |
-| `scripts/` | `init-product.ps1`, `affected-tests.mjs`, `smoke-test.sh`, `test-clients.sh`, `check-template-manifest.ps1`, `update-from-template.mjs` ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | `add-module.mjs`, `init-product.ps1`, `affected-tests.mjs`, `smoke-test.sh`, `test-clients.sh`, `check-template-manifest.ps1`, `update-from-template.mjs` ([scripts/README.md](scripts/README.md)). |
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)). Deleted by `init-product`. |
 | `docs/` | Getting started, architecture, configuration, deployment, modules, packages, template releases. |
 | `platform.yaml`, `.github/workflows/` | The images and app sizing for the platform; `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`, and `template-update.yml`, which opens the next template update every day. |
@@ -106,7 +106,7 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 
 ## Golden rules (do not break)
 
-1. **Never copy framework code here.** A building block or module change goes to `tl-framework` and arrives as a version bump. A product's own module goes in `src/Modules/<Name>`, with migrations ordered 1000 and up.
+1. **Never copy framework code here.** A building block or module change goes to `tl-framework` and arrives as a version bump. A product's own module goes in `src/Modules/<Name>`, with module order 1000 and up, made by `node scripts/add-module.mjs <Name>`.
 2. **Module boundaries**: a module references another only through its `.Contracts`. Enforced by `Architecture.Tests`.
 3. **Registering a module touches FOUR places**: the Mediator `o.Assemblies` (two markers each) and the `moduleAssemblies` array of `App.Api/Program.cs`, and the identical pair in `App.DbMigrator/Program.cs`. A missing Mediator marker means handlers silently undiscovered ([docs/modules.md](docs/modules.md)).
 4. **Tenant isolation is default-ON** through `BaseDbContext`; opt out only with `IGlobalEntity`. Subclass DbContexts call `base.OnModelCreating` **last**.

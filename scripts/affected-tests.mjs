@@ -19,12 +19,15 @@ import { pathToFileURL } from 'node:url';
 export const PARTS = {
   // The build first: `dotnet test` compiles only the test projects and what they reference, so App.AppHost would go unbuilt.
   api: ['dotnet build src/App.slnx', 'dotnet test src/App.slnx'],
+  // A sample module is added with the add-module script, built and tested, with Architecture.Tests (module boundaries
+  // included), then every file is put back (docs/modules.md). It needs the migration tool, so it runs after the build.
+  addmodule: ['node scripts/add-module.mjs Sample --verify'],
   // The committed OpenAPI document and the apps' generated types are what the API builds today.
   contract: ['node scripts/api-contract.mjs --check'],
   admin: ['bash scripts/test-clients.sh admin'],
   dashboard: ['bash scripts/test-clients.sh dashboard'],
   smoke: ['bash scripts/smoke-test.sh'],
-  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs'],
+  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs scripts/add-module.test.mjs'],
 };
 
 // path pattern -> the parts it needs ([] = none, 'all' = every part). `*` matches within one folder, `**` across folders.
@@ -65,7 +68,9 @@ export const RULES = [
   ['.github/workflows/ci.yml', 'all'],
   // The API, its modules and the samples, their build settings and the SDK: the .NET tests, the smoke test, and
   // the contract the React apps are typed from.
-  ['src/**', ['api', 'contract', 'smoke']],
+  ['src/**', ['api', 'addmodule', 'contract', 'smoke']],
+  ['scripts/add-module.mjs', ['addmodule', 'scripts']],
+  ['scripts/add-module.test.mjs', ['scripts']],
   ['global.json', ['api', 'contract', 'smoke']],
   ['nuget.config', ['api', 'contract', 'smoke']],
   ['.config/**', ['api', 'smoke']],

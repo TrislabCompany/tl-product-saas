@@ -46,6 +46,7 @@
     <PackageReference Include="Trislab.Modules.Files.Contracts" /> <!-- [module:Files] -->
     <ProjectReference Include="..\..\Samples\Chat\Modules.Chat\Modules.Chat.csproj" /> <!-- [module:Chat] -->
     <ProjectReference Include="..\..\Samples\Chat\Modules.Chat.Contracts\Modules.Chat.Contracts.csproj" /> <!-- [module:Chat] -->
+    <!-- [product-modules] scripts/add-module.mjs adds a product module's two project references above this line -->
   </ItemGroup>
 
   <ItemGroup>

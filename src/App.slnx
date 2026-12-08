@@ -21,6 +21,7 @@
     <Project Path="Samples/Tickets/Tickets.Tests/Tickets.Tests.csproj" />
   </Folder>
   <!-- [module:Tickets:end] -->
+  <!-- [product-modules] scripts/add-module.mjs adds a product module's folder above this line -->
   <Folder Name="/Host/">
     <Project Path="Host/App.Api/App.Api.csproj" Id="187ce245-0a57-469c-96c2-a88902f2d40d" />
     <Project Path="Host/App.DbMigrator/App.DbMigrator.csproj" />
