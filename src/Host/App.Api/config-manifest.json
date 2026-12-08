@@ -1205,6 +1205,45 @@
       "description": "The public address of the app that the API uses to build absolute links."
     },
     {
+      "key": "PartiesOptions:AllowOrganizations",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "dev",
+        "test",
+        "prod"
+      ],
+      "description": "Whether the Parties module accepts legal persons (organizations); at least one of persons and organizations must be on."
+    },
+    {
+      "key": "PartiesOptions:AllowPersons",
+      "type": "bool",
+      "default": "true",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "dev",
+        "test",
+        "prod"
+      ],
+      "description": "Whether the Parties module accepts natural persons; at least one of persons and organizations must be on."
+    },
+    {
+      "key": "PartiesOptions:MarketingFieldsEnabled",
+      "type": "bool",
+      "default": "false",
+      "setBy": "product",
+      "environments": [
+        "local",
+        "dev",
+        "test",
+        "prod"
+      ],
+      "description": "Whether the Parties module keeps the marketing status of a party; the marketing endpoint answers 422 while it is off."
+    },
+    {
       "key": "PasswordPolicy:EnforcePasswordExpiry",
       "type": "bool",
       "default": "true",

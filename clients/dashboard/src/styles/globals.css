@@ -11,6 +11,7 @@
    the packages, and the theme's variables as Tailwind colours. The app's own mapping below has the last word. */
 @import "@trislabcompany/framework-ui/tailwind.css";
 @import "@trislabcompany/module-identity/tailwind.css";
+@import "@trislabcompany/module-parties/tailwind.css"; /* [module:Parties] */
 
 @custom-variant dark (&:is(.dark *));
 

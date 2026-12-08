@@ -1,5 +1,6 @@
 import { createFrameworkI18n, namespacesFromGlob, SUPPORTED_LANGUAGES, type Catalog } from "@trislabcompany/framework-ui";
 import { identityTranslations } from "@trislabcompany/module-identity";
+import { partiesTranslations } from "@trislabcompany/module-parties"; // [module:Parties]
 import { env } from "@/env"; // [module:Translations]
 import enCommon from "@/locales/en-US/common.json";
 import enAuth from "@/locales/en-US/auth.json";
@@ -30,6 +31,8 @@ const lazyCatalogs = {
   // module-identity's pages (users, roles, groups, sessions, the sign-in policy, the account's security, the
   // invitation link): its own namespaces, all starting with `identity`, cached like the app's.
   ...identityTranslations["en-US"],
+  // module-parties' namespace `parties`, cached like the app's.
+  ...partiesTranslations["en-US"], // [module:Parties]
   overview: () => import("@/locales/en-US/overview.json"),
   subscription: () => import("@/locales/en-US/subscription.json"),
   activity: () => import("@/locales/en-US/activity.json"),
@@ -59,7 +62,13 @@ const framework = createFrameworkI18n<LazyNamespace>({
   lazy: lazyCatalogs,
   // sl-SI: one small chunk per namespace, loaded when Slovenian is on screen and a page uses it. Vite names
   // each by its content's hash, so the browser keeps it for a year.
-  languages: { "sl-SI": { ...namespacesFromGlob(import.meta.glob("./locales/sl-SI/*.json")), ...identityTranslations["sl-SI"] } },
+  languages: {
+    "sl-SI": {
+      ...namespacesFromGlob(import.meta.glob("./locales/sl-SI/*.json")),
+      ...identityTranslations["sl-SI"],
+      ...partiesTranslations["sl-SI"], // [module:Parties]
+    },
+  },
   // The texts the root operator changed without a release (the framework's Translations module), over each
   // namespace once it has loaded, as `dashboard.<namespace>`; the browser revalidates them with their ETag.
   overrides: { // [module:Translations]

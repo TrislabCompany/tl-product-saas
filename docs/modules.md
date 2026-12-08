@@ -18,6 +18,7 @@ The **framework modules** come from the packages `Trislab.Modules.<Name>` and `T
 | Notifications | Each user's in-app inbox, pushed live over SignalR. Any module adds to it by publishing `UserNotificationRequestedIntegrationEvent` | Optional |
 | Webhooks | A tenant's outgoing webhooks, signed and retried | Optional |
 | Translations | Texts the root product admin changes without a release, by language, namespace and key, for the API's messages and both front ends (`admin.<ns>`, `dashboard.<ns>`). The same for every tenant; cached by the API and, with an ETag, by the browser | Recommended |
+| Parties | The register of the people and organizations a tenant deals with: a natural or a legal person with contact data, search and duplicate warnings, do-not-contact. Other modules keep a `PartyId` and read the party through `Parties.Contracts`. Its pages are `@trislabcompany/module-parties`, mounted at `/parties` in the dashboard. A module that keeps customers (InvoiceDocuments) needs it | Optional |
 | Catalog | Sample: products, categories and brands, with images, search and a trash. Declares the usage meter `catalog-products`, a limit per plan. Needs Files and SubscriptionsUsage | A pattern to copy |
 | Tickets | Sample: support tickets with comments | A pattern to copy |
 | Chat | Sample: direct messages, channels, threads, reactions, mentions. Needs Files and Notifications | A pattern to copy |

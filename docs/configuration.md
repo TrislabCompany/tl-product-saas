@@ -254,6 +254,9 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `OpenTelemetryOptions:Metrics:MeterNames` | - | string[] | - | product | local, dev, test, prod | Extra meters, by name, that are exported with the metrics. |
 | `OpenTelemetryOptions:Tracing:Enabled` | - | bool | `true` | product | local, dev, test, prod | Turns traces on or off. |
 | `OriginOptions:OriginUrl` | - | url | - | product | local, dev, test, prod | The public address of the app that the API uses to build absolute links. |
+| `PartiesOptions:AllowOrganizations` | - | bool | `true` | product | local, dev, test, prod | Whether the Parties module accepts legal persons (organizations); at least one of persons and organizations must be on. |
+| `PartiesOptions:AllowPersons` | - | bool | `true` | product | local, dev, test, prod | Whether the Parties module accepts natural persons; at least one of persons and organizations must be on. |
+| `PartiesOptions:MarketingFieldsEnabled` | - | bool | `false` | product | local, dev, test, prod | Whether the Parties module keeps the marketing status of a party; the marketing endpoint answers 422 while it is off. |
 | `PasswordPolicy:EnforcePasswordExpiry` | - | bool | `true` | product | local, dev, test, prod | Makes passwords expire after the number of days set below. |
 | `PasswordPolicy:PasswordExpiryDays` | - | int | `90` | product | local, dev, test, prod | How many days a password stays valid. |
 | `PasswordPolicy:PasswordExpiryWarningDays` | - | int | `14` | product | local, dev, test, prod | How many days before expiry the user is warned to change the password. |

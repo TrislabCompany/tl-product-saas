@@ -13,6 +13,7 @@ using Trislab.Modules.Identity.Features.v1.Tokens.TokenGeneration;
 using Trislab.Modules.Multitenancy;
 using Trislab.Modules.Multitenancy.Contracts.v1.GetTenantStatus;
 using Trislab.Modules.Webhooks; // [module:Webhooks]
+using Trislab.Modules.Parties; // [module:Parties]
 using Trislab.Modules.SubscriptionsUsage; // [module:SubscriptionsUsage]
 using Trislab.Modules.Catalog; // [module:Catalog]
 using Trislab.Modules.Tickets; // [module:Tickets]
@@ -61,6 +62,8 @@ builder.Services.AddMediator(o =>
         typeof(Trislab.Modules.Notifications.NotificationsModule), // [module:Notifications]
         typeof(Trislab.Modules.Translations.Contracts.TranslationsContractsMarker), // [module:Translations]
         typeof(Trislab.Modules.Translations.TranslationsModule), // [module:Translations]
+        typeof(Trislab.Modules.Parties.Contracts.PartiesContractsMarker), // [module:Parties]
+        typeof(Trislab.Modules.Parties.PartiesModule), // [module:Parties]
         // [product-modules:mediator] scripts/add-module.mjs adds a product module's two markers above this line
     ];
 });
@@ -78,6 +81,7 @@ var moduleAssemblies = new Assembly[]
     typeof(Trislab.Modules.Chat.ChatModule).Assembly, // [module:Chat]
     typeof(Trislab.Modules.Notifications.NotificationsModule).Assembly, // [module:Notifications]
     typeof(Trislab.Modules.Translations.TranslationsModule).Assembly, // [module:Translations]
+    typeof(PartiesModule).Assembly, // [module:Parties]
     // [product-modules:assemblies] scripts/add-module.mjs adds a product module's assembly above this line
 };
 

@@ -8,7 +8,7 @@
   Identity, Multitenancy and Auditing are always kept: Multitenancy makes the host multi-tenant, and Identity writes
   its security events through Auditing (it does not start without it). Every other module is optional:
 
-    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations
+    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations, Parties
     samples             Catalog (needs Files and SubscriptionsUsage), Tickets, Chat (needs Files and Notifications)
 
   A module that is not kept is removed at creation, so the product never carries code it does not use:
@@ -69,6 +69,7 @@ $modules = [ordered]@{
   Notifications = @{ Kind = 'framework'; Requires = @() }
   Webhooks      = @{ Kind = 'framework'; Requires = @() }
   Translations  = @{ Kind = 'framework'; Requires = @() }
+  Parties       = @{ Kind = 'framework'; Requires = @() }
   Catalog       = @{ Kind = 'sample'; Requires = @('Files', 'SubscriptionsUsage') }
   Tickets       = @{ Kind = 'sample'; Requires = @() }
   Chat          = @{ Kind = 'sample'; Requires = @('Files', 'Notifications') }
