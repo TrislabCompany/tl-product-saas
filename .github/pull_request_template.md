@@ -7,6 +7,6 @@
 - [ ] `dotnet test src/App.slnx` passes locally, and `npm run build` in each changed client
 - [ ] Is the migration backward compatible? The previous revision of the API keeps serving on the migrated database until the new one is ready, or there is no migration
 - [ ] The API, `.Contracts` and integration events only gained fields, or the breaking change is a new version
-- [ ] The framework pins are a release, not a prerelease (no `-pr.` in `TrislabFrameworkVersion` or `@trislabcompany/framework-ui`; docs/packages.md, section 5)
+- [ ] The framework pins are a release, or (until the first product is in production, tl-product-ideas D-50) the prerelease of a merged framework pull request (`-pr.` in `TrislabFrameworkVersion` or `@trislabcompany/framework-ui`; docs/packages.md, section 5)
 - [ ] `platform.yaml` is unchanged, or the change is described above and stays within the stamp's caps
 - [ ] Screenshots of the changed pages are attached, or nothing visible changed
