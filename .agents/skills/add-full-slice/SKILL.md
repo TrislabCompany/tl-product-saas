@@ -17,7 +17,7 @@ the order of operations and the **contract** that keeps the two halves in sync.
 
 1. Module: an existing one? If not, follow `add-module` first.
 2. Operation: a command (changes state) or a query (reads)?
-3. A new entity? Then `add-entity` and `create-migration` come before step 1.
+3. A new entity? Then `add-entity` and `create-migration` come before step 1. Its fields go into the module's `data-model.md` first, and are built after the person's yes (D-51, step 0 of `add-entity`; `add-module` for a new module).
 4. UI surface: none, `admin` or `dashboard`? With none, follow `add-feature` alone.
 5. Request fields, response shape and permission.
 
@@ -57,6 +57,7 @@ Then run the `code-reviewer` and `architecture-guard` subagents (`.claude/agents
 
 ## Checklist
 
+- [ ] A new entity or module is in its `data-model.md`, agreed before the code (D-51)
 - [ ] Backend slice complete + green (`add-feature`), throws and validator messages localized with keys in `en-US/{X}Resources.json` and `sl-SI/{X}Resources.json`
 - [ ] Contract locked: route, request shape, response DTO field names
 - [ ] Frontend api module path + TS types match the contract (body JSON camelCase)

@@ -166,6 +166,28 @@ export function preflight(opts, verify) {
 /** The files of a module, by path. */
 export function moduleFiles({ name, lower, ns, rt, ct, tt, order }) {
 const files = {
+  // D-51: the data model of the module, which the script's starting entity fills in. The person replaces it with the
+  // agreed model (step 0 of the add-module skill); Architecture.Tests fails a module without the two sections.
+  [`src/Modules/${name}/data-model.md`]: `# ${name} data model
+
+The starting point the script generated. Replace it with the model agreed with the person before you build on it
+(the add-module skill, step 0). Field names are the shared ones in \`docs/field-names.md\` of tl-framework.
+
+## Entities
+
+### ${name}Item
+
+A starting entity to rename or replace.
+
+| Field | Kind | Meaning | Required |
+| --- | --- | --- | --- |
+| \`Title\` | text | What a person calls the item | yes |
+| \`CreatedOnUtc\` | date and time | When the item was created (code: \`CreatedAtUtc\`) | yes |
+
+## Demo data
+
+None yet.
+`,
   [`${ct}/Modules.${name}.Contracts.csproj`]: `<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
