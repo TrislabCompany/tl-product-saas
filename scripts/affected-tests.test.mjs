@@ -59,6 +59,11 @@ test('files that app-ci, their own workflow or the manifest check cover run no t
   );
 });
 
+test('the init-product script and its test run the scripts tests', () => {
+  assert.deepEqual(parts('scripts/init-product.ps1'), ['scripts']);
+  assert.deepEqual(parts('scripts/init-product.test.mjs'), ['scripts']);
+});
+
 test('each part names the first path that needs it', () => {
   assert.deepEqual(selectParts(['README.md', 'clients/admin/a.ts', 'clients/admin/b.ts']), [
     { part: 'admin', because: 'clients/admin/a.ts (clients/admin/**)' },

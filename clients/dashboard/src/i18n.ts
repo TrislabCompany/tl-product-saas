@@ -38,6 +38,7 @@ const lazyCatalogs = {
   activity: () => import("@/locales/en-US/activity.json"),
   catalog: () => import("@/locales/en-US/catalog.json"), // [module:Catalog]
   tickets: () => import("@/locales/en-US/tickets.json"), // [module:Tickets]
+  invoiceDocuments: () => import("@/locales/en-US/invoiceDocuments.json"), // [module:InvoiceDocuments]
   files: () => import("@/locales/en-US/files.json"),
   audits: () => import("@/locales/en-US/audits.json"),
   commandPalette: () => import("@/locales/en-US/commandPalette.json"),

@@ -120,6 +120,7 @@ const SignInPolicyPage = identityPage("signInPolicy");
 const PartiesPage = partiesPage("parties");
 const PartyDetailPage = partiesPage("party");
 // [module:Parties:end]
+const InvoiceDocumentsPage = lazyNamed(() => import("@/pages/invoice-documents/invoice-documents"), "InvoiceDocumentsPage", ["invoiceDocuments"]); // [module:InvoiceDocuments]
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage", ["files"]);
 const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat"]); // [module:Chat]
 
@@ -214,6 +215,7 @@ export const router = createBrowserRouter([
           { path: "tickets/:ticketId", element: guarded(navGate("/tickets"), <TicketDetailPage />) }, // [module:Tickets]
           { path: "parties", element: guarded(navGate("/parties"), <PartiesPage />) }, // [module:Parties]
           { path: "parties/:partyId", element: guarded(navGate("/parties"), <PartyDetailPage />) }, // [module:Parties]
+          { path: "invoicing", element: guarded(navGate("/invoicing"), <InvoiceDocumentsPage />) }, // [module:InvoiceDocuments]
           { path: "identity", element: <Navigate to="/identity/users" replace /> },
           { path: "identity/users", element: guarded(navGate("/identity/users"), <UsersPage />) },
           { path: "identity/users/:userId", element: guarded(navGate("/identity/users"), <UserDetailPage />) },

@@ -22,6 +22,8 @@ using Trislab.Modules.Multitenancy.Features.v1.GetTenantStatus;
 using Trislab.Modules.Tickets; // [module:Tickets]
 using Trislab.Modules.Webhooks; // [module:Webhooks]
 using Trislab.Modules.Parties; // [module:Parties]
+using Trislab.Modules.InvoiceDocuments; // [module:InvoiceDocuments]
+using Trislab.Modules.InvoiceDocuments.Si; // [module:InvoiceDocuments]
 using App.DbMigrator;
 using App.DbMigrator.DemoSeed;
 using Finbuckle.MultiTenant.Abstractions;
@@ -113,6 +115,8 @@ builder.Services.AddMediator(o =>
         typeof(Trislab.Modules.Translations.TranslationsModule), // [module:Translations]
         typeof(Trislab.Modules.Parties.Contracts.PartiesContractsMarker), // [module:Parties]
         typeof(Trislab.Modules.Parties.PartiesModule), // [module:Parties]
+        typeof(Trislab.Modules.InvoiceDocuments.Contracts.InvoiceDocumentsContractsMarker), // [module:InvoiceDocuments]
+        typeof(Trislab.Modules.InvoiceDocuments.InvoiceDocumentsModule), // [module:InvoiceDocuments]
         // [product-modules:mediator] scripts/add-module.mjs adds a product module's two markers above this line
     ];
 });
@@ -131,6 +135,7 @@ var moduleAssemblies = new Assembly[]
     typeof(Trislab.Modules.Notifications.NotificationsModule).Assembly, // [module:Notifications]
     typeof(Trislab.Modules.Translations.TranslationsModule).Assembly, // [module:Translations]
     typeof(PartiesModule).Assembly, // [module:Parties]
+    typeof(InvoiceDocumentsModule).Assembly, // [module:InvoiceDocuments]
     // [product-modules:assemblies] scripts/add-module.mjs adds a product module's assembly above this line
 };
 
@@ -162,6 +167,10 @@ builder.AddTrislabPlatform(o =>
 builder.Services.AddEventingCore(builder.Configuration);
 
 builder.AddModules(moduleAssemblies);
+// [module:InvoiceDocuments:begin]
+// The Slovenian rule pack of InvoiceDocuments; a product adds the packs of the countries it serves.
+builder.Services.AddInvoiceDocumentsSi();
+// [module:InvoiceDocuments:end]
 
 // TenantProvisioningService needs IJobService, but Hangfire's is gated behind EnableJobs (off here).
 // Provide a throwing no-op so the DI graph resolves; the migration code paths don't enqueue jobs.

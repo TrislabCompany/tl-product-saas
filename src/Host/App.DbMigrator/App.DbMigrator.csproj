@@ -43,6 +43,9 @@
     <PackageReference Include="Trislab.Modules.Translations" /> <!-- [module:Translations] -->
     <PackageReference Include="Trislab.Modules.Parties" /> <!-- [module:Parties] -->
     <PackageReference Include="Trislab.Modules.Parties.Contracts" /> <!-- [module:Parties] -->
+    <PackageReference Include="Trislab.Modules.InvoiceDocuments" /> <!-- [module:InvoiceDocuments] -->
+    <PackageReference Include="Trislab.Modules.InvoiceDocuments.Contracts" /> <!-- [module:InvoiceDocuments] -->
+    <PackageReference Include="Trislab.Modules.InvoiceDocuments.Si" /> <!-- [module:InvoiceDocuments] -->
   </ItemGroup>
 
   <!-- Share configuration with the API so connection strings + tenant options

@@ -5,6 +5,8 @@ export const API_ENUMS = {
   AuditSeverity: ["None", "Trace", "Debug", "Information", "Warning", "Error", "Critical"],
   ChannelMemberRole: ["Member", "Admin"],
   ChannelType: ["DirectMessage", "GroupMessage", "Channel"],
+  DocumentStatus: ["Draft", "Issued", "Paid", "Converted"],
+  DocumentType: ["Quote", "ProForma", "Invoice", "CreditNote", "AdvanceInvoice"],
   ExceptionArea: ["None", "Api", "Worker", "Ui", "Infra", "Unknown"],
   FileAssetStatus: ["PendingUpload", "Available", "Quarantined"],
   ImpersonationGrantStatus: ["Active", "Ended", "Revoked", "Expired"],

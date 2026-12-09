@@ -19,6 +19,7 @@ import { ToneIconTile, type ToneIconTileTone } from "./tone-icon-tile";
 export type EntityUnit =
   | "brand"
   | "category"
+  | "document"
   | "event"
   | "file"
   | "group"
