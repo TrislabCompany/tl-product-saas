@@ -88,9 +88,9 @@ export function InvoiceDocumentsPage() {
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["invoice-documents"] });
 
   const act = useMutation({
-    mutationFn: ({ run }: { run: () => Promise<unknown>; done: string }) => run(),
+    mutationFn: ({ run }: { run: () => Promise<unknown>; done: "toast.issued" | "toast.paid" }) => run(),
     onSuccess: (_result, { done }) => {
-      toast.success(t(done as "toast.issued" | "toast.paid"));
+      toast.success(t(done));
       refresh();
     },
     onError: (err: unknown) => toast.error(describe(err)),

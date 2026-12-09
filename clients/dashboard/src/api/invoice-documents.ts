@@ -34,6 +34,7 @@ export function listDocuments(params: ListDocumentsParams = {}): Promise<PagedRe
   return apiFetch<PagedResponse<DocumentSummaryDto>>(`${BASE}/documents?${q.toString()}`);
 }
 
+// The pickers of the create dialog load the first 100; a tenant with more needs search or paging (a later step).
 export function listCustomers(): Promise<PagedResponse<CustomerDto>> {
   return apiFetch<PagedResponse<CustomerDto>>(`${BASE}/customers?pageNumber=1&pageSize=100`);
 }

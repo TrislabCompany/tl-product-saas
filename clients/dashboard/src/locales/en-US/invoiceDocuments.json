@@ -40,7 +40,7 @@
   "create.fieldItem": "Item",
   "create.fieldQuantity": "Quantity",
   "create.choose": "Choose…",
-  "create.noCustomers": "There is no customer yet. Add one on the Contacts page first.",
+  "create.noCustomers": "No customers yet.",
   "create.noItems": "There is no item yet.",
   "create.submit": "Create draft",
   "create.cancel": "Cancel",

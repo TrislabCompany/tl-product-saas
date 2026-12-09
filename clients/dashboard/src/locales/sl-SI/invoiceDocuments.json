@@ -42,7 +42,7 @@
   "create.fieldItem": "Artikel",
   "create.fieldQuantity": "Količina",
   "create.choose": "Izberite …",
-  "create.noCustomers": "Stranke še ni. Najprej jo dodajte na strani Stiki.",
+  "create.noCustomers": "Še ni strank.",
   "create.noItems": "Artikla še ni.",
   "create.submit": "Ustvari osnutek",
   "create.cancel": "Prekliči",

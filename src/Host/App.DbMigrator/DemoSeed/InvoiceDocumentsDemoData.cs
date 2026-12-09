@@ -15,7 +15,8 @@ namespace App.DbMigrator.DemoSeed;
 /// registered), two customers (parties of the Parties demo data, with a customer profile), three items, and one
 /// document of each kind and state: a pro forma, a paid invoice, an open invoice, a credit note to the paid one, and a
 /// draft. Every name, number and account is invented; the tax number only passes the checksum. It runs once per
-/// tenant: an issuer profile means the data is there. The parties come first (PartiesDemoData), because a customer is
+/// tenant: a document means the data is there, and every step before the first document is safe to repeat, so a half-run
+/// (a failure after the issuer, the customers or the items) is finished by the next run, never duplicated. The parties come first (PartiesDemoData), because a customer is
 /// a profile on a party. init-product deletes this file with the module.
 /// </summary>
 internal static class InvoiceDocumentsDemoData
@@ -23,7 +24,10 @@ internal static class InvoiceDocumentsDemoData
     public static async Task<bool> SeedAsync(IMediator mediator, string tenantName, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(mediator);
-        if (await mediator.Send(new GetIssuerProfileQuery(), cancellationToken) is not null)
+        // The documents come last and need the issuer, the customers and the items, so they are the guard; the steps
+        // before them look first and only add what is missing.
+        var existing = await mediator.Send(new GetDocumentsQuery(PageSize: 1), cancellationToken);
+        if (existing.TotalCount > 0)
         {
             return false;
         }
@@ -43,9 +47,9 @@ internal static class InvoiceDocumentsDemoData
         var company = await CustomerOfAsync(mediator, PartyKind.Organization, "Example Builders Ltd", "office@example-builders.test", "SI10000011", "Pays within 15 days", cancellationToken);
         var household = await CustomerOfAsync(mediator, PartyKind.Person, "Marko Sample", "marko@sample.test", null, null, cancellationToken);
 
-        var consulting = await mediator.Send(new CreateItemCommand("Consulting", "One hour of consulting", "h", 60m, "S"), cancellationToken);
-        var hosting = await mediator.Send(new CreateItemCommand("Website hosting", "Hosting for one month", "month", 25m, "S"), cancellationToken);
-        var guide = await mediator.Send(new CreateItemCommand("Printed guide", "A printed user guide", "pcs", 15m, "R1"), cancellationToken);
+        var consulting = await ItemAsync(mediator, "Consulting", "One hour of consulting", "h", 60m, "S", cancellationToken);
+        var hosting = await ItemAsync(mediator, "Website hosting", "Hosting for one month", "month", 25m, "S", cancellationToken);
+        var guide = await ItemAsync(mediator, "Printed guide", "A printed user guide", "pcs", 15m, "R1", cancellationToken);
 
         var proForma = await DraftAsync(mediator, DocumentType.ProForma, company, null, cancellationToken, (consulting, 10m));
         await mediator.Send(new IssueDocumentCommand(proForma), cancellationToken);
@@ -80,7 +84,7 @@ internal static class InvoiceDocumentsDemoData
         {
             var created = await mediator.Send(new CreatePartyCommand(
                 kind, partyName, email, null, taxNumber, "Sample road 10", "2000", "Maribor", "SI", "sl-SI", null), cancellationToken);
-            return await mediator.Send(new CreateCustomerCommand(created, note), cancellationToken);
+            return await CustomerProfileAsync(mediator, created, note, cancellationToken);
         }
 
         if (taxNumber is not null && party.TaxNumber != taxNumber)
@@ -90,7 +94,25 @@ internal static class InvoiceDocumentsDemoData
                 party.CountryCode, party.Language, party.OrganizationId), cancellationToken);
         }
 
-        return await mediator.Send(new CreateCustomerCommand(party.Id, note), cancellationToken);
+        return await CustomerProfileAsync(mediator, party.Id, note, cancellationToken);
+    }
+
+    /// <summary>The customer profile of a party: the existing one, or a new one.</summary>
+    private static async Task<Guid> CustomerProfileAsync(IMediator mediator, Guid partyId, string? note, CancellationToken cancellationToken)
+    {
+        var customers = await mediator.Send(new GetCustomersQuery(PageSize: 100), cancellationToken);
+        return customers.Items.Any(c => c.Id == partyId)
+            ? partyId
+            : await mediator.Send(new CreateCustomerCommand(partyId, note), cancellationToken);
+    }
+
+    /// <summary>The item of that name, or a new one.</summary>
+    private static async Task<Guid> ItemAsync(
+        IMediator mediator, string name, string description, string unit, decimal unitPrice, string taxCode, CancellationToken cancellationToken)
+    {
+        var items = await mediator.Send(new GetItemsQuery(Search: name, PageSize: 20), cancellationToken);
+        var found = items.Items.FirstOrDefault(i => i.Name == name);
+        return found?.Id ?? await mediator.Send(new CreateItemCommand(name, description, unit, unitPrice, taxCode), cancellationToken);
     }
 
     private static ValueTask<Guid> DraftAsync(

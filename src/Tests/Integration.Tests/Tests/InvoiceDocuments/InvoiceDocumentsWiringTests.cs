@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Integration.Tests.Infrastructure;
+using Trislab.Modules.InvoiceDocuments.Contracts.Authorization;
 
 namespace Integration.Tests.Tests.InvoiceDocuments;
 
@@ -77,6 +78,41 @@ public sealed class InvoiceDocumentsWiringTests(TrislabWebApplicationFactory fac
 
         forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         unauthorized.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task A_User_With_Only_The_View_Permission_Reads_But_Cannot_Create_Issue_Or_Mark_Paid()
+    {
+        using var admin = await _auth.CreateRootAdminClientAsync();
+        await IssueInvoiceAsync(admin);
+        var user = await TestUsers.InviteAndAcceptAsync(factory, admin, "invoiceviewer");
+
+        using var role = await admin.PostAsJsonAsync("/api/v1/identity/roles", new { id = "", name = $"InvoiceViewer-{Guid.NewGuid():N}"[..24], description = "View invoice documents only" });
+        role.IsSuccessStatusCode.ShouldBeTrue(await role.Content.ReadAsStringAsync());
+        var created = await role.Content.ReadFromJsonAsync<JsonElement>();
+        var roleId = created.GetProperty("id").GetString()!;
+        var roleName = created.GetProperty("name").GetString()!;
+        using var grant = await admin.PutAsJsonAsync($"/api/v1/identity/{roleId}/permissions", new { roleId, permissions = new[] { InvoiceDocumentsPermissions.Documents.View } });
+        grant.StatusCode.ShouldBe(HttpStatusCode.OK, $"{grant.StatusCode} {await grant.Content.ReadAsStringAsync()}");
+        using var assign = await admin.PostAsJsonAsync($"/api/v1/identity/users/{user.UserId}/roles", new
+        {
+            userId = user.UserId,
+            userRoles = new[] { new { roleId, roleName, description = (string?)null, enabled = true } },
+        });
+        assign.IsSuccessStatusCode.ShouldBeTrue(await assign.Content.ReadAsStringAsync());
+
+        using var viewer = await _auth.CreateAuthenticatedClientAsync(user.Email, user.Password);
+        var id = Guid.NewGuid();
+
+        using var list = await viewer.GetAsync($"{Base}/documents");
+        using var create = await viewer.PostAsJsonAsync($"{Base}/documents", new { type = "Invoice", customerId = id, lines = Array.Empty<object>() });
+        using var issue = await viewer.PostAsJsonAsync($"{Base}/documents/{id}/issue", new { });
+        using var paid = await viewer.PostAsJsonAsync($"{Base}/documents/{id}/mark-paid", new { });
+
+        list.StatusCode.ShouldBe(HttpStatusCode.OK, await list.Content.ReadAsStringAsync());
+        create.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        issue.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        paid.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
     /// <summary>Sets a Slovenian issuer, makes a Slovenian customer and an item, then drafts and issues one invoice.</summary>

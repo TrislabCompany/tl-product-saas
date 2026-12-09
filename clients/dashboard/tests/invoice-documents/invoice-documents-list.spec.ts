@@ -74,6 +74,39 @@ test.describe("invoice documents — list page", () => {
 
     await page.goto("/invoicing");
 
+    await expect(page.getByTestId("forbidden")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "You can't open this page" })).toBeVisible();
     await expect(page.getByText("RAC-2026-00001")).toHaveCount(0);
+  });
+
+  test("creating a draft posts one line with the chosen item and quantity, then confirms with a toast", async ({ page }) => {
+    await grantPermissions(page, [
+      "Permissions.InvoiceDocuments.Documents.View",
+      "Permissions.InvoiceDocuments.Documents.Create",
+    ]);
+    const customerId = "00000000-0000-0000-0000-0000000000c1";
+    const itemId = "00000000-0000-0000-0000-0000000000d1";
+    await mockJsonResponse(page, "**/api/v1/invoice-documents/customers**", paged([{ id: customerId, name: "Example Builders Ltd" }]));
+    await mockJsonResponse(page, "**/api/v1/invoice-documents/items**", paged([{ id: itemId, name: "Consulting" }]));
+    let posted: unknown = null;
+    await page.route("**/api/v1/invoice-documents/documents", async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      posted = JSON.parse(route.request().postData() ?? "null");
+      return route.fulfill({ status: 200, contentType: "application/json", body: '"00000000-0000-0000-0000-0000000000b9"' });
+    });
+
+    await page.goto("/invoicing");
+    await page.getByRole("button", { name: /new document/i }).click();
+    await page.getByLabel("Customer").selectOption(customerId);
+    await page.getByLabel("Item").selectOption(itemId);
+    await page.getByLabel("Quantity").fill("3");
+    await page.getByRole("button", { name: "Create draft" }).click();
+
+    await expect.poll(() => posted).toEqual({
+      type: "Invoice",
+      customerId,
+      lines: [{ itemId, quantity: 3 }],
+    });
+    await expect(page.getByText("Draft created")).toBeVisible();
   });
 });

@@ -57,6 +57,8 @@ echo "smoke-test: demo data (seed-demo)"
 dotnet run --no-build -c Release --no-launch-profile --project src/Host/App.DbMigrator -- seed-demo >>"$work/migrator.log" 2>&1 \
   || { cat "$work/migrator.log"; fail "the migrator failed on seed-demo"; }
 grep -q "\[demo-seed\] done" "$work/migrator.log" || fail "seed-demo did not finish"
+# A second run adds nothing: the per-tenant counts checked below (five invoice documents each) must stay the same.
+dotnet run --no-build -c Release --no-launch-profile --project src/Host/App.DbMigrator -- seed-demo >>"$work/migrator.log" 2>&1   || { cat "$work/migrator.log"; fail "the migrator failed on the second seed-demo"; }
 
 echo "smoke-test: start the API"
 ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet run --no-build -c Release --no-launch-profile --project src/Host/App.Api >"$work/api.log" 2>&1 &
