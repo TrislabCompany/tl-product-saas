@@ -23,4 +23,30 @@ public sealed class ModuleBoundaryTests
     [Fact]
     public void No_Module_Queries_Another_Modules_Schema() =>
         ModuleBoundaryChecks.AssertModulesDoNotQueryOtherSchemas(Modules);
+
+    // D-51: every module of this solution has a data-model.md next to its two projects. The framework's modules
+    // reach the host as packages and are the framework's to document, so only the modules whose projects are in
+    // this repository are checked. A product has no allow-list: a module gets its file before it is built
+    // (the add-module skill).
+    [Fact]
+    public void Every_Module_Has_A_Data_Model()
+    {
+        foreach (string folder in new[] { "Modules", "Samples" })
+        {
+            string root = Path.Combine(ModuleArchitectureTestsFixture.SolutionRoot, "src", folder);
+            if (!Directory.Exists(root))
+            {
+                continue; // a product that keeps no sample has no src/Samples, one without modules of its own no src/Modules
+            }
+
+            var names = Directory.GetFiles(root, "Modules.*.csproj", SearchOption.AllDirectories)
+                .Select(Path.GetFileNameWithoutExtension)
+                .Where(n => !n!.EndsWith(".Contracts", StringComparison.Ordinal))
+                .Select(n => "Trislab." + n)
+                .ToHashSet(StringComparer.Ordinal);
+
+            ModuleDataModelChecks.AssertModulesHaveDataModel(
+                Modules.Where(a => names.Contains(a.GetName().Name ?? string.Empty)), root);
+        }
+    }
 }

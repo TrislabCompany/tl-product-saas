@@ -12,13 +12,17 @@ metadata:
 High-ceremony. The part people get wrong is **registration — a module must be wired in FOUR places**
 (see Step 6). Architecture rules: `.claude/rules/architecture.md`.
 
+## Step 0 — Data model first (D-51)
+
+Before any code, draft `src/Modules/{Name}/data-model.md` in business terms (the sections are in `docs/modules.md`, "The data model file"): the entities, and for each field its shared name, kind of value, meaning and whether it is required, plus the demo data. Use the shared field names of tl-framework (`docs/field-names.md`) and reuse a name that exists. Ask the person only what is unclear, show the draft, and build after a yes. `Architecture.Tests` fails a module without the file or without its `## Entities` and `## Demo data` sections. Never add an allow-list: a product has none.
+
 ## The fast way: one command
 
 ```bash
 node scripts/add-module.mjs {Name}      # a product's own module, in src/Modules/{Name}, order 1000
 ```
 
-It writes the two projects and a test project (an entity, its own schema `{name}`, a create and a get endpoint with validator, permissions, the localization catalog), adds them to `src/App.slnx`, registers the module in `App.Api` and `App.DbMigrator` (the four places of Step 6, at the `[product-modules]` anchors) and creates the first migration, `Baseline`. Then edit the entity and the endpoints to your domain, and run `node scripts/affected-tests.mjs`. `ci / ci` runs `node scripts/add-module.mjs Sample --verify` on every change to `src/`: it adds a throw-away module, builds it, runs its tests and `Architecture.Tests`, and puts every file back, so this skill cannot rot.
+It writes the two projects, a starting `data-model.md` (replace it with the agreed model) and a test project (an entity, its own schema `{name}`, a create and a get endpoint with validator, permissions, the localization catalog), adds them to `src/App.slnx`, registers the module in `App.Api` and `App.DbMigrator` (the four places of Step 6, at the `[product-modules]` anchors) and creates the first migration, `Baseline`. Then edit the entity and the endpoints to your domain, and run `node scripts/affected-tests.mjs`. `ci / ci` runs `node scripts/add-module.mjs Sample --verify` on every change to `src/`: it adds a throw-away module, builds it, runs its tests and `Architecture.Tests`, and puts every file back, so this skill cannot rot.
 
 The steps below say what the script does and what it leaves to you. Keep what it generates: `Schema` is a `public const string` of the DbContext, which the module boundary tests read to know the schema the module owns (`ModuleBoundaryTests`, `docs/modules.md`). A module uses another only through `Modules.{Other}.Contracts`; no module queries another's schema. Lines tagged `[product-modules]` in the hosts, the project files and the solution are the script's anchors: never remove them.
 
@@ -179,6 +183,7 @@ Then call one endpoint and confirm its handler runs: a missing Mediator marker c
 
 ## Checklist
 
+- [ ] `data-model.md` agreed with the person before the code (Step 0)
 - [ ] Two projects (copied csproj), added to `.slnx`, referenced from Api + DbMigrator (+ Migrations)
 - [ ] `[assembly: TrislabModule(typeof({Name}Module), order)]` (assembly-level, positional)
 - [ ] `IModule`: `SupportedTenancyModes`, `AddTrislabDbContext<T>()`, `PermissionConstants.Register`, version-set group, eventing trio if needed
