@@ -233,7 +233,7 @@ if (fs.existsSync(doc)) {
   }
 }
 
-# InvoiceDocuments: the menu texts of its page (JSON takes no tag); its packages, pages, demo data and tests are tagged or listed above.
+# InvoiceDocuments: the menu and count texts of its page (JSON takes no tag); its packages, pages, demo data and tests are tagged or listed above.
 if ($removed -contains 'InvoiceDocuments') {
   Write-Host 'init-product: removing the InvoiceDocuments texts'
   if (-not $DryRun) {
@@ -246,6 +246,7 @@ for (const lang of ['en-US', 'sl-SI']) {
   const eol = raw.includes('\r\n') ? '\r\n' : '\n';
   const json = JSON.parse(raw);
   delete json['nav.invoicing']; delete json['nav.section.invoicing'];
+  for (const key of Object.keys(json)) if (key.startsWith('unit.document_')) delete json[key];
   fs.writeFileSync(file, JSON.stringify(json, null, 2).replace(/\n/g, eol) + eol);
 }
 '@
