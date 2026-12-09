@@ -2559,6 +2559,251 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invoice-documents/settings/issuer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the tenant's business details */
+        get: operations["GetInvoiceIssuerProfile"];
+        /** Save the tenant's business details */
+        put: operations["UpdateInvoiceIssuerProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List customers */
+        get: operations["GetInvoiceCustomers"];
+        put?: never;
+        /** Create a customer */
+        post: operations["CreateInvoiceCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/customers/{partyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a customer */
+        put: operations["UpdateInvoiceCustomer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/customers/{customerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a customer */
+        delete: operations["DeleteInvoiceCustomer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List items */
+        get: operations["GetInvoiceItems"];
+        put?: never;
+        /** Create an item */
+        post: operations["CreateInvoiceItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update an item */
+        put: operations["UpdateInvoiceItem"];
+        post?: never;
+        /** Delete an item */
+        delete: operations["DeleteInvoiceItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the documents issued in a period for the accountant (a zip with a CSV and the PDFs) */
+        get: operations["ExportInvoiceDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List documents; filter by type, status, customer, period, open or overdue */
+        get: operations["GetInvoiceDocuments"];
+        put?: never;
+        /** Create a draft quote, pro forma, invoice, credit note or advance invoice */
+        post: operations["CreateInvoiceDocumentDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a document with its lines */
+        get: operations["GetInvoiceDocumentById"];
+        /** Change a draft document */
+        put: operations["UpdateInvoiceDocumentDraft"];
+        post?: never;
+        /** Delete a draft document */
+        delete: operations["DeleteInvoiceDocumentDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/{documentId}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a draft: give it its number and lock it */
+        post: operations["IssueInvoiceDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/{documentId}/mark-paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an issued invoice paid, by hand */
+        post: operations["MarkInvoiceDocumentPaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/{documentId}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Convert an issued quote or pro forma into a draft of another type */
+        post: operations["ConvertInvoiceDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/{documentId}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** E-mail an issued document to the customer, with its PDF */
+        post: operations["SendInvoiceDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/documents/{documentId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download an issued document as a PDF */
+        get: operations["GetInvoiceDocumentPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/brands/trash": {
         parameters: {
             query?: never;
@@ -3840,11 +4085,36 @@ export interface components {
             description: null | string;
             isPrivate: boolean;
         };
+        CreateCustomerCommand: {
+            /** Format: uuid */
+            partyId: string;
+            note: null | string;
+        };
+        CreateDocumentDraftCommand: {
+            type: components["schemas"]["DocumentType"];
+            /** Format: uuid */
+            customerId: string;
+            currency: null | string;
+            /** Format: date */
+            dueDate: null | string;
+            notes: null | string;
+            /** Format: uuid */
+            referenceDocumentId: null | string;
+            lines: components["schemas"]["DocumentLineInput"][];
+        };
         CreateGroupCommand: {
             name: string;
             description: null | string;
             isDefault: boolean;
             roleIds: null | string[];
+        };
+        CreateItemCommand: {
+            name: string;
+            description: null | string;
+            unit: null | string;
+            /** Format: double */
+            unitPrice: number;
+            taxCode: string;
         };
         CreatePartyCommand: {
             kind: components["schemas"]["PartyKind"];
@@ -3928,9 +4198,123 @@ export interface components {
             key: components["schemas"]["ApiKeyDto"];
             secret: string;
         };
+        CustomerDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: null | string;
+            addressLine: string;
+            postalCode: string;
+            city: string;
+            countryCode: string;
+            taxNumber: null | string;
+            note: null | string;
+        };
         DisableTwoFactorCommand: {
             currentPassword: string;
         };
+        DocumentDto: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["DocumentType"];
+            status: components["schemas"]["DocumentStatus"];
+            number: null | string;
+            /** Format: uuid */
+            customerId: string;
+            customer: components["schemas"]["DocumentPartyDto"];
+            issuer: null | components["schemas"]["DocumentPartyDto"];
+            issuerIban: null | string;
+            currency: string;
+            /** Format: date */
+            issueDate: null | string;
+            /** Format: date */
+            dueDate: null | string;
+            /** Format: date-time */
+            paidAtUtc: null | string;
+            /** Format: date-time */
+            sentAtUtc: null | string;
+            notes: null | string;
+            /** Format: uuid */
+            referenceDocumentId: null | string;
+            /** Format: uuid */
+            convertedToDocumentId: null | string;
+            /** Format: double */
+            totalNet: number;
+            /** Format: double */
+            totalTax: number;
+            /** Format: double */
+            totalGross: number;
+            headerLines: string[];
+            footerLines: string[];
+            lines: components["schemas"]["DocumentLineDto"][];
+            /** Format: date-time */
+            createdAtUtc: string;
+        };
+        DocumentLineDto: {
+            /** Format: int32 */
+            position: number;
+            /** Format: uuid */
+            itemId: null | string;
+            description: string;
+            /** Format: double */
+            quantity: number;
+            unit: null | string;
+            /** Format: double */
+            unitPrice: number;
+            taxCode: string;
+            /** Format: double */
+            taxRate: number;
+            taxNote: null | string;
+            /** Format: double */
+            net: number;
+            /** Format: double */
+            tax: number;
+            /** Format: double */
+            gross: number;
+        };
+        DocumentLineInput: {
+            /** Format: uuid */
+            itemId: null | string;
+            description: null | string;
+            /** Format: double */
+            quantity: number;
+            unit: null | string;
+            /** Format: double */
+            unitPrice: null | number;
+            taxCode: null | string;
+        };
+        DocumentPartyDto: {
+            name: string;
+            addressLine: string;
+            postalCode: string;
+            city: string;
+            countryCode: string;
+            taxNumber: null | string;
+        };
+        /** @enum {unknown} */
+        DocumentStatus: "Draft" | "Issued" | "Paid" | "Converted";
+        DocumentSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["DocumentType"];
+            status: components["schemas"]["DocumentStatus"];
+            number: null | string;
+            /** Format: uuid */
+            customerId: string;
+            customerName: string;
+            currency: string;
+            /** Format: date */
+            issueDate: null | string;
+            /** Format: date */
+            dueDate: null | string;
+            /** Format: date-time */
+            paidAtUtc: null | string;
+            /** Format: double */
+            totalGross: number;
+            isOverdue: boolean;
+        };
+        /** @enum {unknown} */
+        DocumentType: "Quote" | "ProForma" | "Invoice" | "CreditNote" | "AdvanceInvoice";
         EditMessageBody: {
             body: string;
         };
@@ -4173,6 +4557,29 @@ export interface components {
             /** Format: date-time */
             dueAtUtc: null | string;
         };
+        IssuerProfileDto: {
+            name: string;
+            addressLine: string;
+            postalCode: string;
+            city: string;
+            countryCode: string;
+            taxNumber: null | string;
+            iban: null | string;
+            email: null | string;
+            defaultCurrency: string;
+            /** Format: int32 */
+            defaultPaymentTermDays: number;
+        };
+        ItemDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: null | string;
+            unit: null | string;
+            /** Format: double */
+            unitPrice: number;
+            taxCode: string;
+        };
         JsonElement: unknown;
         LayoutDto: {
             borderRadius: string;
@@ -4310,6 +4717,32 @@ export interface components {
             hasNext: boolean;
             hasPrevious: boolean;
         };
+        PagedResponseOfCustomerDto: {
+            items: components["schemas"]["CustomerDto"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+            hasPrevious: boolean;
+        };
+        PagedResponseOfDocumentSummaryDto: {
+            items: components["schemas"]["DocumentSummaryDto"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+            hasPrevious: boolean;
+        };
         PagedResponseOfFileAssetDto: {
             items: components["schemas"]["FileAssetDto"][];
             /** Format: int32 */
@@ -4338,6 +4771,19 @@ export interface components {
         };
         PagedResponseOfInvoiceDto: {
             items: components["schemas"]["InvoiceDto"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+            hasPrevious: boolean;
+        };
+        PagedResponseOfItemDto: {
+            items: components["schemas"]["ItemDto"][];
             /** Format: int32 */
             pageNumber: number;
             /** Format: int32 */
@@ -4706,6 +5152,12 @@ export interface components {
             /** @default false */
             setDefault: boolean;
         };
+        SendDocumentCommand: {
+            /** Format: uuid */
+            documentId: string;
+            toEmail?: null | string;
+            message?: null | string;
+        };
         SendMessageAttachmentInput: {
             /** Format: uuid */
             fileAssetId: null | string;
@@ -5019,11 +5471,49 @@ export interface components {
             description: null | string;
             isPrivate: boolean;
         };
+        UpdateCustomerCommand: {
+            /** Format: uuid */
+            partyId: string;
+            note: null | string;
+        };
+        UpdateDocumentDraftCommand: {
+            /** Format: uuid */
+            documentId: string;
+            /** Format: uuid */
+            customerId: string;
+            /** Format: date */
+            dueDate: null | string;
+            notes: null | string;
+            lines: components["schemas"]["DocumentLineInput"][];
+        };
         UpdateGroupRequest: {
             name: string;
             description: null | string;
             isDefault: boolean;
             roleIds: null | string[];
+        };
+        UpdateIssuerProfileCommand: {
+            name: string;
+            addressLine: string;
+            postalCode: string;
+            city: string;
+            countryCode: string;
+            taxNumber: null | string;
+            iban: null | string;
+            email: null | string;
+            defaultCurrency: string;
+            /** Format: int32 */
+            defaultPaymentTermDays: number;
+        };
+        UpdateItemCommand: {
+            /** Format: uuid */
+            itemId: string;
+            name: string;
+            description: null | string;
+            unit: null | string;
+            /** Format: double */
+            unitPrice: number;
+            taxCode: string;
         };
         UpdatePartyCommand: {
             /** Format: uuid */
@@ -10612,6 +11102,516 @@ export interface operations {
                 content: {
                     "application/json": string;
                 };
+            };
+        };
+    };
+    GetInvoiceIssuerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuerProfileDto"];
+                };
+            };
+        };
+    };
+    UpdateInvoiceIssuerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateIssuerProfileCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    GetInvoiceCustomers: {
+        parameters: {
+            query?: {
+                search?: string;
+                pageNumber?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfCustomerDto"];
+                };
+            };
+        };
+    };
+    CreateInvoiceCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    UpdateInvoiceCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    DeleteInvoiceCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    GetInvoiceItems: {
+        parameters: {
+            query?: {
+                search?: string;
+                pageNumber?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfItemDto"];
+                };
+            };
+        };
+    };
+    CreateInvoiceItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateItemCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    UpdateInvoiceItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    DeleteInvoiceItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    ExportInvoiceDocuments: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": components["schemas"]["Stream"];
+                };
+            };
+        };
+    };
+    GetInvoiceDocuments: {
+        parameters: {
+            query?: {
+                type?: components["schemas"]["DocumentType"];
+                status?: components["schemas"]["DocumentStatus"];
+                customerId?: string;
+                openOnly?: boolean;
+                overdueOnly?: boolean;
+                from?: string;
+                to?: string;
+                pageNumber?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfDocumentSummaryDto"];
+                };
+            };
+        };
+    };
+    CreateInvoiceDocumentDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentDraftCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    GetInvoiceDocumentById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDto"];
+                };
+            };
+        };
+    };
+    UpdateInvoiceDocumentDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDocumentDraftCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    DeleteInvoiceDocumentDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    IssueInvoiceDocument: {
+        parameters: {
+            query?: {
+                issueDate?: string;
+            };
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    MarkInvoiceDocumentPaid: {
+        parameters: {
+            query?: {
+                paidOnUtc?: string;
+            };
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    ConvertInvoiceDocument: {
+        parameters: {
+            query: {
+                targetType: components["schemas"]["DocumentType"];
+            };
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    SendInvoiceDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendDocumentCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    GetInvoiceDocumentPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["Stream"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

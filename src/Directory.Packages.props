@@ -41,6 +41,9 @@
     <PackageVersion Include="Trislab.Modules.Notifications.Contracts" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Parties" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Parties.Contracts" Version="$(TrislabFrameworkVersion)" />
+    <PackageVersion Include="Trislab.Modules.InvoiceDocuments" Version="$(TrislabFrameworkVersion)" /> <!-- [module:InvoiceDocuments] -->
+    <PackageVersion Include="Trislab.Modules.InvoiceDocuments.Contracts" Version="$(TrislabFrameworkVersion)" /> <!-- [module:InvoiceDocuments] -->
+    <PackageVersion Include="Trislab.Modules.InvoiceDocuments.Si" Version="$(TrislabFrameworkVersion)" /> <!-- [module:InvoiceDocuments] -->
     <PackageVersion Include="Trislab.Modules.Translations" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Translations.Contracts" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Webhooks" Version="$(TrislabFrameworkVersion)" />

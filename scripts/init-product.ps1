@@ -8,7 +8,8 @@
   Identity, Multitenancy and Auditing are always kept: Multitenancy makes the host multi-tenant, and Identity writes
   its security events through Auditing (it does not start without it). Every other module is optional:
 
-    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations, Parties
+    framework modules   SubscriptionsUsage, Files, Notifications, Webhooks, Translations, Parties,
+                        InvoiceDocuments (needs Parties; its Slovenian rule pack goes with it)
     samples             Catalog (needs Files and SubscriptionsUsage), Tickets, Chat (needs Files and Notifications)
 
   A module that is not kept is removed at creation, so the product never carries code it does not use:
@@ -70,6 +71,7 @@ $modules = [ordered]@{
   Webhooks      = @{ Kind = 'framework'; Requires = @() }
   Translations  = @{ Kind = 'framework'; Requires = @() }
   Parties       = @{ Kind = 'framework'; Requires = @() }
+  InvoiceDocuments = @{ Kind = 'framework'; Requires = @('Parties') }
   Catalog       = @{ Kind = 'sample'; Requires = @('Files', 'SubscriptionsUsage') }
   Tickets       = @{ Kind = 'sample'; Requires = @() }
   Chat          = @{ Kind = 'sample'; Requires = @('Files', 'Notifications') }
@@ -79,6 +81,12 @@ $alwaysKept = @('Identity', 'Multitenancy', 'Auditing')
 # What a module owns outside its package (a framework module) or src/Samples/<Name> (a sample).
 $sampleFiles = @{
   Translations = @('src/Tests/Integration.Tests/Tests/Translations')
+  InvoiceDocuments = @(
+    'src/Host/App.DbMigrator/DemoSeed/InvoiceDocumentsDemoData.cs',
+    'src/Tests/Integration.Tests/Tests/InvoiceDocuments',
+    'clients/dashboard/src/pages/invoice-documents', 'clients/dashboard/src/api/invoice-documents.ts',
+    'clients/dashboard/src/locales/en-US/invoiceDocuments.json', 'clients/dashboard/src/locales/sl-SI/invoiceDocuments.json',
+    'clients/dashboard/tests/invoice-documents')
   Catalog = @(
     'src/Tests/Integration.Tests/Tests/Catalog',
     'clients/dashboard/src/pages/catalog', 'clients/dashboard/src/api/catalog.ts',
@@ -222,6 +230,27 @@ if (fs.existsSync(doc)) {
 '@
     node -e $js
     if ($LASTEXITCODE -ne 0) { throw 'init-product: removing the Parties settings failed.' }
+  }
+}
+
+# InvoiceDocuments: the menu texts of its page (JSON takes no tag); its packages, pages, demo data and tests are tagged or listed above.
+if ($removed -contains 'InvoiceDocuments') {
+  Write-Host 'init-product: removing the InvoiceDocuments texts'
+  if (-not $DryRun) {
+    $js = @'
+const fs = require('fs');
+for (const lang of ['en-US', 'sl-SI']) {
+  const file = `clients/dashboard/src/locales/${lang}/common.json`;
+  if (!fs.existsSync(file)) continue;
+  const raw = fs.readFileSync(file, 'utf8');
+  const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  const json = JSON.parse(raw);
+  delete json['nav.invoicing']; delete json['nav.section.invoicing'];
+  fs.writeFileSync(file, JSON.stringify(json, null, 2).replace(/\n/g, eol) + eol);
+}
+'@
+    node -e $js
+    if ($LASTEXITCODE -ne 0) { throw 'init-product: removing the InvoiceDocuments texts failed.' }
   }
 }
 

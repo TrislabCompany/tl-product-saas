@@ -38,6 +38,9 @@
     <PackageReference Include="Trislab.Modules.Translations" /> <!-- [module:Translations] -->
     <PackageReference Include="Trislab.Modules.Parties" /> <!-- [module:Parties] -->
     <PackageReference Include="Trislab.Modules.Parties.Contracts" /> <!-- [module:Parties] -->
+    <PackageReference Include="Trislab.Modules.InvoiceDocuments" /> <!-- [module:InvoiceDocuments] -->
+    <PackageReference Include="Trislab.Modules.InvoiceDocuments.Contracts" /> <!-- [module:InvoiceDocuments] -->
+    <PackageReference Include="Trislab.Modules.InvoiceDocuments.Si" /> <!-- [module:InvoiceDocuments] -->
     <PackageReference Include="Trislab.Modules.SubscriptionsUsage" /> <!-- [module:SubscriptionsUsage] -->
     <PackageReference Include="Trislab.Modules.SubscriptionsUsage.Contracts" /> <!-- [module:SubscriptionsUsage] -->
     <ProjectReference Include="..\..\Samples\Catalog\Modules.Catalog\Modules.Catalog.csproj" /> <!-- [module:Catalog] -->

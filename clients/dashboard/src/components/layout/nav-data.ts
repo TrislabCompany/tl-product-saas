@@ -9,6 +9,7 @@ import {
   MessageCircle, // [module:Chat]
   Package, // [module:Catalog]
   Contact, // [module:Parties]
+  FileText, // [module:InvoiceDocuments]
   Receipt,
   ScrollText,
   Settings,
@@ -117,6 +118,16 @@ export const sections: NavSection[] = [
     ],
   },
   // [module:Parties:end]
+  // [module:InvoiceDocuments:begin]
+  {
+    id: "invoicing",
+    captionKey: "nav.section.invoicing",
+    icon: FileText,
+    items: [
+      { to: "/invoicing", labelKey: "nav.invoicing", icon: FileText, perm: "Permissions.InvoiceDocuments.Documents.View" },
+    ],
+  },
+  // [module:InvoiceDocuments:end]
   {
     id: "identity",
     captionKey: "nav.section.identity",

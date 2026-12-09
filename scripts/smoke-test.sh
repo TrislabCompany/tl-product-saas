@@ -90,4 +90,15 @@ curl -fsS "${auth[@]}" "$base/api/v1/tickets?pageNumber=1&pageSize=5" | grep -qi
 
 curl -fsS "${auth[@]}" "$base/api/v1/parties?pageNumber=1&pageSize=5" | grep -qi '"totalCount": *[1-9]' || fail "no demo parties of trislab" # [module:Parties]
 
+# Each demo tenant has its own five invoice documents and its own issuer, and a paid invoice prints as a PDF. # [module:InvoiceDocuments]
+for who in "trislab Trislab admin@trislab.com" "example Example admin@example.com"; do # [module:InvoiceDocuments]
+  set -- $who # [module:InvoiceDocuments]
+  invoice_auth=(-H "Authorization: Bearer $(token_of "$1" "$3" '123qweASD1qasw2#ED')" -H "tenant: $1") # [module:InvoiceDocuments]
+  curl -fsS "${invoice_auth[@]}" "$base/api/v1/invoice-documents/documents?pageNumber=1&pageSize=20" | grep -qi '"totalCount": *5' || fail "the demo invoice documents of $1 are not the five of its own" # [module:InvoiceDocuments]
+  curl -fsS "${invoice_auth[@]}" "$base/api/v1/invoice-documents/settings/issuer" | grep -q "\"name\": *\"$2 d.o.o.\"" || fail "the invoice issuer of $1 is not its own" # [module:InvoiceDocuments]
+  invoice_id=$(curl -fsS "${invoice_auth[@]}" "$base/api/v1/invoice-documents/documents?type=Invoice&status=Paid&pageNumber=1&pageSize=1" | sed -n 's/.*"id": *"\([0-9a-f-]*\)".*/\1/p' | head -n 1) # [module:InvoiceDocuments]
+  [ -n "$invoice_id" ] || fail "$1 has no paid demo invoice" # [module:InvoiceDocuments]
+  curl -fsS "${invoice_auth[@]}" "$base/api/v1/invoice-documents/documents/$invoice_id/pdf" | head -c 4 | grep -q '%PDF' || fail "the demo invoice of $1 does not print as a PDF" # [module:InvoiceDocuments]
+done # [module:InvoiceDocuments]
+
 echo "smoke-test: OK (migrated, seeded and started in multi-tenant mode)"

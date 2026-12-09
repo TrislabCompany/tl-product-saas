@@ -14,6 +14,8 @@ using Trislab.Modules.Multitenancy;
 using Trislab.Modules.Multitenancy.Contracts.v1.GetTenantStatus;
 using Trislab.Modules.Webhooks; // [module:Webhooks]
 using Trislab.Modules.Parties; // [module:Parties]
+using Trislab.Modules.InvoiceDocuments; // [module:InvoiceDocuments]
+using Trislab.Modules.InvoiceDocuments.Si; // [module:InvoiceDocuments]
 using Trislab.Modules.SubscriptionsUsage; // [module:SubscriptionsUsage]
 using Trislab.Modules.Catalog; // [module:Catalog]
 using Trislab.Modules.Tickets; // [module:Tickets]
@@ -64,6 +66,8 @@ builder.Services.AddMediator(o =>
         typeof(Trislab.Modules.Translations.TranslationsModule), // [module:Translations]
         typeof(Trislab.Modules.Parties.Contracts.PartiesContractsMarker), // [module:Parties]
         typeof(Trislab.Modules.Parties.PartiesModule), // [module:Parties]
+        typeof(Trislab.Modules.InvoiceDocuments.Contracts.InvoiceDocumentsContractsMarker), // [module:InvoiceDocuments]
+        typeof(Trislab.Modules.InvoiceDocuments.InvoiceDocumentsModule), // [module:InvoiceDocuments]
         // [product-modules:mediator] scripts/add-module.mjs adds a product module's two markers above this line
     ];
 });
@@ -82,6 +86,7 @@ var moduleAssemblies = new Assembly[]
     typeof(Trislab.Modules.Notifications.NotificationsModule).Assembly, // [module:Notifications]
     typeof(Trislab.Modules.Translations.TranslationsModule).Assembly, // [module:Translations]
     typeof(PartiesModule).Assembly, // [module:Parties]
+    typeof(InvoiceDocumentsModule).Assembly, // [module:InvoiceDocuments]
     // [product-modules:assemblies] scripts/add-module.mjs adds a product module's assembly above this line
 };
 
@@ -104,6 +109,10 @@ builder.AddTrislabPlatform(o =>
 builder.Services.AddEventingCore(builder.Configuration);
 
 builder.AddModules(moduleAssemblies);
+// [module:InvoiceDocuments:begin]
+// The Slovenian rule pack of InvoiceDocuments; a product adds the packs of the countries it serves.
+builder.Services.AddInvoiceDocumentsSi();
+// [module:InvoiceDocuments:end]
 
 // Self-heal deployments carrying retired per-module `{module}-outbox-dispatcher` Hangfire recurring jobs
 // (the outbox is now dispatched by OutboxDispatcherHostedService). No-op once the storage is clean.
