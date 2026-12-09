@@ -5,3 +5,6 @@
 # CVE-2026-12345
 #
 # ci / ci fails when an ID has no such line, or its date has passed.
+
+# reason: libc6 in the Microsoft .NET base images; Ubuntu has fixed it (2.43-2ubuntu2.8) but no .NET image has it yet; tl-product-saas#80; expires: 2026-12-23
+CVE-2026-136270
