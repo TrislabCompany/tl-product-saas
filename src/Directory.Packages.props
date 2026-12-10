@@ -168,4 +168,8 @@
          Remove once the SignalR backplane package depends on a patched version itself. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
   </ItemGroup>
+  <ItemGroup Label="Security fixes of packages that others bring in; drop one when its parent asks for it">
+    <!-- CVE-2026-128145 -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+  </ItemGroup>
 </Project>
