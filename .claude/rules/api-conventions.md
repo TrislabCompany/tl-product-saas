@@ -51,7 +51,7 @@ FluentValidation, auto-registered by `ModuleLoader`. Name `{Command}Validator`. 
 Throw framework exception types; the global handler converts to RFC 9457 `ProblemDetails`:
 
 | Throw | HTTP |
-|---|---|
+| --- | --- |
 | `NotFoundException` | 404 |
 | `ForbiddenException` | 403 |
 | `UnauthorizedException` | 401 |

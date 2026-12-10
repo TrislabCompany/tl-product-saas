@@ -28,7 +28,7 @@ xUnit v3 (`xunit.v3.mtp-off`, runs on VSTest) · Shouldly (`result.ShouldBe(...)
 ## Test projects
 
 | Project | Scope | Docker? |
-|---|---|---|
+| --- | --- | --- |
 | `src/Modules/{Module}/{Module}.Tests` (a sample's under `src/Samples/`) | Unit: handlers, services, domain | no |
 | `Architecture.Tests` | NetArchTest: module boundaries + tenant-isolation rules + handler↔validator pairing | no |
 | `Integration.Tests` | `WebApplicationFactory` over real PostgreSQL/Redis/rustfs | **yes** |

@@ -70,7 +70,7 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 ## Repo map
 
 | Path | What |
-|------|------|
+| ------ | ------ |
 | `src/Host/App.Api` | The host. `Program.cs` registers tenancy (`AddTrislabTenancy(t => t.UseMultitenant())`, `UseTrislabTenancy()`) and every module. `Platform/PlatformConfiguration.cs` maps the platform's settings onto options. |
 | `src/Host/App.AppHost` | .NET Aspire orchestrator: Postgres, Valkey, rustfs storage, the migrator, the API and both React apps. |
 | `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF, D-46), so the browser holds no token. Both front ends' images run it, each with its own `Bff:App`. |
@@ -137,7 +137,7 @@ Read the relevant file before you work (`.claude/rules/`, each scoped with `path
 ### Backend and cross-cutting
 
 | Working on… | Read |
-|---|---|
+| --- | --- |
 | C# style, naming, async, errors, comments | `coding-csharp.md` |
 | Module structure, boundaries (server and browser), reuse and the rule of three, the party with profiles, registration, DI, middleware order | `architecture.md` |
 | Settings and secrets: options, validation, names, defaults, `/config.json` | `configuration.md` |
@@ -154,7 +154,7 @@ Read the relevant file before you work (`.claude/rules/`, each scoped with `path
 ### Frontend
 
 | Working on… | Read |
-|---|---|
+| --- | --- |
 | TypeScript style, components, errors, naming | `coding-typescript.md` |
 | Any React work; the product admin app; the tenant app | `frontend/shared.md`, `frontend/admin.md`, `frontend/dashboard.md` |
 

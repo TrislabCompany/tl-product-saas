@@ -38,7 +38,7 @@ the order of operations and the **contract** that keeps the two halves in sync.
 ## The contract (the thing that breaks if you're sloppy)
 
 | Backend | Frontend must match |
-|---|---|
+| --- | --- |
 | Endpoint route `api/v{n}/{module}/{resources}` | `apiFetch` path |
 | Request: the `Command`/`Query` record fields | request body / query-param keys (admin params PascalCase; **body JSON camelCase**) |
 | Response: the DTO record (camelCase JSON) | the generated type, aliased in `src/api/{resource}.ts` after `node scripts/api-contract.mjs` |

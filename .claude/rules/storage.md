@@ -19,6 +19,7 @@ tl-framework `src/BuildingBlocks/Storage/`. Read before working with files/blobs
 ## Visibility lives in the key
 
 Bucket policies in every stack (Aspire bootstrap, compose `rustfs-init`, Terraform `app_s3_public_read_prefix` + the CloudFront read statement) grant anonymous `s3:GetObject` on **`public/*` only** (`StorageVisibilityRoot`). So:
+
 - Files keys are `{public|private}/tenants/{tenant}/{owner}/{yyyy}/{MM}/{id:N}/{name}` — `StorageKeyBuilder` (Files module) is the **one** place that decides; never hand-build a key.
 - `S3StorageService.UploadAsync<T>` always returns a public URL, so it writes under `public/uploads/…`.
 - Moves go through `FileStorageRelocator.ApplyAsync`, never by hand: it takes the file's row lock (`SELECT … FOR UPDATE`, PostgreSQL), re-reads the row, then copy → commit row + `FileStorageKeyChangedIntegrationEvent` → delete old. If the commit fails after the copy, the copy is removed again (refunding its bytes), best-effort and logged. The old object is deleted only when no row references it; the first attempt runs right after the commit, and Files' own `DeleteSupersededObjectHandler` retries it via the outbox until it is really gone (so a Public → Private flip can't leave a public copy behind).
@@ -61,6 +62,7 @@ A real breach on an earlier generation of this kit came from exactly this: a cli
 ## Presigned upload flow (preferred for user uploads)
 
 Don't stream large files through the API. The pattern (see Files module):
+
 1. `RequestUploadUrl` — server validates category/extension/size + quota pre-check, returns a presigned PUT URL, persists a `PendingUpload` record.
 2. Client uploads **directly** to storage.
 3. `FinalizeUpload` — flips to `Available`, **debits the quota here** (not at request time), publishes `FileFinalizedIntegrationEvent`.

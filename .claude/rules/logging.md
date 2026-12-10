@@ -28,7 +28,7 @@ Build runs with `TreatWarningsAsErrors` — interpolated log calls won't even co
 ## Levels
 
 | Level | Use |
-|---|---|
+| --- | --- |
 | `Critical` | The app can't serve at all (no database at startup) |
 | `Error` | A person must act: an operation failed and won't be retried, a dependency is broken |
 | `Warning` | Degraded but handled: a retry, a fallback, a dead-lettered message, input rejected at a boundary |

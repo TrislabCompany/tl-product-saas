@@ -92,7 +92,7 @@ public sealed class IdentityModule : IModule
 Adding a module requires editing **four** lists. Miss one and it fails *silently*:
 
 | Place | File | Symptom if missed |
-|---|---|---|
+| --- | --- | --- |
 | Mediator `o.Assemblies` (two markers: Contracts type **and** module type) | `src/Host/App.Api/Program.cs` | Handlers silently undiscovered |
 | `moduleAssemblies` array | `src/Host/App.Api/Program.cs` | Module never loaded |
 | Mediator assemblies (same pair) | `src/Host/App.DbMigrator/Program.cs` | Migrate/seed misses the module |
