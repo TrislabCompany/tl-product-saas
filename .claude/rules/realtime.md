@@ -1,13 +1,13 @@
 ---
 paths:
-  - "src/BuildingBlocks/Web/Realtime/**"
-  - "src/BuildingBlocks/Web/Sse/**"
   - "src/**/*Hub*.cs"
 ---
 
 # Realtime — SignalR & SSE (backend)
 
-`src/BuildingBlocks/Web/Realtime/` + `Sse/`. For the frontend side see `frontend/shared.md` + `frontend/dashboard.md`.
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/realtime.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
+
+tl-framework `src/BuildingBlocks/Web/Realtime/` + `Sse/`. For the frontend side see `frontend/shared.md` + `frontend/dashboard.md`.
 
 ## SignalR (`AppHub`)
 
@@ -18,6 +18,7 @@ paths:
 - Broadcasts are **scoped to groups** (`tenant:{id}`, `user:{id}`, `channel:{id}`), never `Clients.All`. `PresenceChanged` goes to the tenant group.
 - Redis backplane is added automatically when `CachingOptions:Redis` is set — required for multi-replica. Channel prefix is `{CachingOptions:KeyPrefix}:signalr` (`tl-signalr` when the prefix is empty). Pub/sub ignores the Redis database index, so the prefix is what stops two apps on one Redis server from receiving each other's `tenant:root` / `user:{id}` broadcasts. Changing it splits the backplane during a rolling deploy (old pods on the old channel) until the rollout finishes.
 - Push to a user from a module via `IHubContext<AppHub>` to group `user:{userId}` (e.g. Notifications' `"NotificationCreated"`).
+- `UserInfoChanged` (no payload) goes to `user:{id}` whenever Identity clears a user's cached info or permissions (`InvalidatePermissionCacheAsync`): a front end fetches `/identity/me` and `/identity/permissions` again.
 - `IPresenceTracker` (in-memory, **per-host** — single-replica only for presence). Modules supply `IChannelMembershipChecker`/`IUserChannelLookup` adapters so the shared hub can authorize channel groups without depending on Chat.
 
 ## SSE (`Web/Sse/`) — two-step token

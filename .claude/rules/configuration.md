@@ -4,7 +4,6 @@ paths:
   - "src/**/appsettings*.json"
   - ".env.example"
   - "docker-compose*.yml"
-  - "clients/*/docker/**"
 ---
 
 # Configuration and secrets

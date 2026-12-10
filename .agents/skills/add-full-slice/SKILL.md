@@ -48,7 +48,7 @@ the order of operations and the **contract** that keeps the two halves in sync.
 ## Verify end-to-end
 
 ```bash
-dotnet build src/App.slnx && dotnet test src/Tests/{X}.Tests
+dotnet build src/App.slnx && dotnet test src/Modules/{X}/{X}.Tests
 cd clients/{app} && npm run lint && npm run test:e2e
 # optional manual check: dotnet run --project src/Host/App.AppHost  (brings up API + both apps)
 ```

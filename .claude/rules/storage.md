@@ -1,12 +1,14 @@
 ---
 paths:
-  - "src/BuildingBlocks/Storage/**"
-  - "src/Modules/Files/**"
+  - "src/Modules/**/*.cs"  # a product's own modules
+  - "src/Samples/**/*.cs"
 ---
 
 # Storage & file uploads
 
-`src/BuildingBlocks/Storage/`. Read before working with files/blobs.
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/storage.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
+
+tl-framework `src/BuildingBlocks/Storage/`. Read before working with files/blobs.
 
 ## `IStorageService`
 

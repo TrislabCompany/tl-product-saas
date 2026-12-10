@@ -1,16 +1,16 @@
 ---
 paths:
-  - "src/BuildingBlocks/Eventing/**"
-  - "src/BuildingBlocks/Eventing.Abstractions/**"
-  - "src/Modules/**/IntegrationEventHandlers/**"
+  - "src/Modules/**/IntegrationEventHandlers/**"  # a product's own modules
   - "src/Samples/**/IntegrationEventHandlers/**"
-  - "src/Modules/**/Events/**"
+  - "src/Modules/**/Events/**"  # a product's own modules
   - "src/Samples/**/Events/**"
 ---
 
 # Eventing — domain events, integration events, Outbox/Inbox
 
-Read before publishing/handling cross-module events. `src/BuildingBlocks/Eventing/`.
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/eventing.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
+
+Read before publishing/handling cross-module events. tl-framework `src/BuildingBlocks/Eventing/`.
 
 ## Two tiers
 
@@ -35,7 +35,7 @@ Inject **`IOutboxWriter`** (`Trislab.Framework.Eventing.Abstractions`) — the p
 
 ## One store, owned by the framework
 
-`OutboxMessages`/`InboxMessages` live in schema `framework`, owned by `EventingDbContext` (`src/BuildingBlocks/Eventing/Persistence/`) — **not** by any module's context. That is what keeps `IOutboxStore`/`IInboxStore` to a single, non-keyed DI registration: registering them per module DbContext made .NET DI resolve whichever module registered last for the whole application, so a second module publishing broke every module's outbox (issue #1349). `EventingRegistrationTests` guards the registration count; don't add a second one.
+`OutboxMessages`/`InboxMessages` live in schema `framework`, owned by `EventingDbContext` (tl-framework `src/BuildingBlocks/Eventing/Persistence/`) — **not** by any module's context. That is what keeps `IOutboxStore`/`IInboxStore` to a single, non-keyed DI registration: registering them per module DbContext made .NET DI resolve whichever module registered last for the whole application, so a second module publishing broke every module's outbox (issue #1349). `EventingRegistrationTests` guards the registration count; don't add a second one.
 
 `EventingDbContext` derives from `BaseDbContext`, so a tenant with a dedicated database gets its outbox rows in that database, next to the business data they accompany.
 
@@ -43,7 +43,7 @@ Inject **`IOutboxWriter`** (`Trislab.Framework.Eventing.Abstractions`) — the p
 
 Because rows follow the tenant connection, the dispatcher can't just poll one database. Each cycle it asks `IEventingDrainTargetProvider` for the drain targets and runs one pass per target inside `IEventingDrainScope`, which installs the tenant context **before** the scope's `EventingDbContext` is built (it captures `TenantInfo`, and with it the connection string, at construction).
 
-Defaults in BuildingBlocks are single-database (`SingleDatabaseDrainTargetProvider`, `NullEventingDrainScope`); `AddTrislabTenancy()` (the Tenancy building block) replaces them in multi-tenant mode with `TenantStoreDrainTargetProvider` (default DB + one target per distinct **active** per-tenant connection string; tenants sharing a database collapse to one target) and `FinbuckleEventingDrainScope`; in single-tenant mode the defaults stay. The event tenant scope (`IEventTenantScope`) is also the Tenancy block's: `FinbuckleEventTenantScope` (looks the tenant up in the cache, then the catalog) or `SingleTenantEventTenantScope` (always the fixed tenant). One unreachable tenant database is logged and skipped, not fatal to the cycle.
+The building block's defaults are single-database (`SingleDatabaseDrainTargetProvider`, `NullEventingDrainScope`); `AddTrislabTenancy()` (the Tenancy building block) replaces them in multi-tenant mode with `TenantStoreDrainTargetProvider` (default DB + one target per distinct **active** per-tenant connection string; tenants sharing a database collapse to one target) and `FinbuckleEventingDrainScope`; in single-tenant mode the defaults stay. The event tenant scope (`IEventTenantScope`) is also the Tenancy block's: `FinbuckleEventTenantScope` (looks the tenant up in the cache, then the catalog) or `SingleTenantEventTenantScope` (always the fixed tenant). One unreachable tenant database is logged and skipped, not fatal to the cycle.
 
 ## Multi-instance safety
 

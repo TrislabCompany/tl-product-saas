@@ -1,6 +1,8 @@
 ---
 paths:
   - "src/Tests/**"
+  - "src/Samples/**/*.Tests/**"
+  - "src/Modules/**/*.Tests/**"  # a product's own modules
 ---
 
 # Testing conventions
@@ -23,27 +25,25 @@ xUnit v3 (`xunit.v3.mtp-off`, runs on VSTest) · Shouldly (`result.ShouldBe(...)
 - Arrange-Act-Assert, grouped with `#region` (Happy Path / Exception / Edge Cases).
 - Assert on observable behavior. When verifying a forwarded `CancellationToken`, assert the **specific** token (`Received(1).XAsync(arg, ct)`), not the implicit default — NSubstitute fills optional params with `default`, so `Received(1).XAsync(arg)` silently asserts `CancellationToken.None`.
 
-## Test projects (`src/Tests/`)
+## Test projects
 
 | Project | Scope | Docker? |
 |---|---|---|
-| `{Module}.Tests` | Unit: handlers, services, domain | no |
-| `Framework.Tests`, `Generic.Tests`, `Caching.Tests` | BuildingBlocks units | no |
+| `src/Modules/{Module}/{Module}.Tests` (a sample's under `src/Samples/`) | Unit: handlers, services, domain | no |
 | `Architecture.Tests` | NetArchTest: module boundaries + tenant-isolation rules + handler↔validator pairing | no |
 | `Integration.Tests` | `WebApplicationFactory` over real PostgreSQL/Redis/rustfs | **yes** |
-| `Integration.Middleware.Tests` | Real middleware wiring | **yes** |
 
 ```bash
 node scripts/affected-tests.mjs          # what this branch affects: once, before the push
 dotnet test src/App.slnx                 # all (integration needs Docker): CI's job after the merge, not yours
-dotnet test src/Tests/{Module}.Tests             # one project
+dotnet test src/Modules/{Module}/{Module}.Tests             # one project
 dotnet test --collect "XPlat Code Coverage" --settings coverage.runsettings
 ```
 
 ## How agents run tests (token and time cost)
 
 - Run `node scripts/affected-tests.mjs` once, before the push. Never run the whole suite locally (`--all`, `dotnet test src/App.slnx`, `scripts/test-clients.sh` for both apps): CI runs everything after the merge to `main`.
-- While working, run only the project or the spec you changed (`dotnet test src/Tests/{Module}.Tests`, `npx playwright test tests/{area}/{name}.spec.ts`).
+- While working, run only the project or the spec you changed (`dotnet test src/Modules/{Module}/{Module}.Tests`, `npx playwright test tests/{area}/{name}.spec.ts`).
 - After a failure, fix it and re-run only what failed (`--filter`, one spec), not the affected set again.
 - A passing run is final. Never run the same tests again without an edit in between (not to confirm, not in the background), and never a wider run after the affected tests passed: push, and let CI run the rest. The test-cost report of step 38a counted about 300 such re-runs, five to six hours of waiting.
 - Machine budget: at most two heavy runs at once, across all agents and worktrees (.NET integration tests, Playwright suites, image builds, `docker compose up --build`). Unit tests, lint and type checks are light and run freely. Heavy runs share Docker containers and ports; if yours fail in bulk while other heavy runs are going, wait for them to end and run yours once more, not repeatedly.

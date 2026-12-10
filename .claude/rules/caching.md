@@ -1,12 +1,14 @@
 ---
 paths:
-  - "src/BuildingBlocks/Caching/**"
-  - "src/**/*Cache*.cs"
+  - "src/**/*Cache*.cs"  # a product's own cache keys
+  - "src/Samples/**/Features/**"
 ---
 
 # Caching
 
-`src/BuildingBlocks/Caching/`. Read before adding cached reads or invalidation.
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/caching.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
+
+tl-framework `src/BuildingBlocks/Caching/`. Read before adding cached reads or invalidation.
 
 ## What's registered
 

@@ -104,7 +104,7 @@ for SignalR. All detailed in `.claude/rules/integration-testing.md`.
 ## Run
 
 ```bash
-dotnet test src/Tests/{X}.Tests
+dotnet test src/Modules/{X}/{X}.Tests
 dotnet test src/Tests/Architecture.Tests
 dotnet test src/App.slnx --collect "XPlat Code Coverage" --settings coverage.runsettings
 ```
