@@ -1,12 +1,13 @@
 ---
 paths:
-  - "src/BuildingBlocks/Web/HttpResilience/**"
   - "src/**/*Module.cs"
 ---
 
 # HTTP resilience
 
-`src/BuildingBlocks/Web/HttpResilience/`. Uses `Microsoft.Extensions.Http.Resilience` (Polly v8).
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/resilience.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
+
+tl-framework `src/BuildingBlocks/Web/HttpResilience/`. Uses `Microsoft.Extensions.Http.Resilience` (Polly v8).
 
 ## Pattern — opt-in per HttpClient
 

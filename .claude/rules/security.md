@@ -1,16 +1,14 @@
 ---
 paths:
-  - "src/BuildingBlocks/Web/**"
-  - "src/BuildingBlocks/Quota/**"
   - "src/Host/App.Api/**"
   - "src/Samples/**"
-  - "src/Modules/**"
+  - "src/Modules/**"  # a product's own modules
   - "clients/**/src/auth/**"
 ---
 
 # Web security & request governance
 
-CORS, security headers, rate limiting, idempotency, quota enforcement. `src/BuildingBlocks/Web/` + `Quota/`.
+CORS, security headers, rate limiting, idempotency, quota enforcement. tl-framework `src/BuildingBlocks/Web/` + `Quota/`.
 The sections after the first describe the framework's building blocks, which this product uses as packages (`AGENTS.md`, rules index). Sign-in, tokens and permissions are the framework's Identity module: its rules are in `tl-framework` (`.claude/rules/modules/identity.md`); for the global exception handler see `api-conventions.md`.
 
 ## The security model in this starter (D-46)

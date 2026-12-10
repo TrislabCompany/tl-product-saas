@@ -1,19 +1,19 @@
 ---
 paths:
-  - "src/BuildingBlocks/Core/Localization/**"
-  - "src/BuildingBlocks/Web/Localization/**"
-  - "src/Modules/*/Modules.*/Localization/**"
+  - "src/Modules/*/Modules.*/Localization/**"  # a product's own modules
   - "src/Samples/*/Modules.*/Localization/**"
   - "**/Localization/*/*.json"
   - "clients/*/src/i18n.ts"
 ---
 # Localization (i18n)
 
-`src/BuildingBlocks/Core/Localization/` + per-module `Localization/` folders. Read before adding any user-facing message (exception, validation, API error). **The client's culture decides which words the client reads; it never decides how the API formats numbers or dates.**
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/localization.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
+
+tl-framework `src/BuildingBlocks/Core/Localization/` + per-module `Localization/` folders. Read before adding any user-facing message (exception, validation, API error). **The client's culture decides which words the client reads; it never decides how the API formats numbers or dates.**
 
 ## Culture negotiation (already wired — don't re-add)
 
-`AddTrislabLocalization()` / `UseTrislabLocalization()` (`BuildingBlocks/Web/Localization/`) negotiate the request **UI** culture in this order: `?culture=` query → `locale` JWT claim (`UserLocaleRequestCultureProvider`) → `Accept-Language` → configured default → `en-US`. Supported tags live in `SupportedCultures.Tags`. The culture is set before endpoints and the exception handler run, so any `IStringLocalizer` resolved downstream picks up the request culture automatically.
+`AddTrislabLocalization()` / `UseTrislabLocalization()` (tl-framework `src/BuildingBlocks/Web/Localization/`) negotiate the request **UI** culture in this order: `?culture=` query → the user's chosen language (`UserLocaleRequestCultureProvider`, through `IUserLocaleSource`: the cached user info, never the token) → `Accept-Language` → the product's default language. Every response carries `Content-Language`. The product's languages are **one setting**, `LocalizationOptions:Languages` (specific tags, en-US always among them) with `LocalizationOptions:DefaultCulture`, checked at start (`TrislabLocalizationOptions.Validated`) and injected as the singleton `ProductLanguages`; it defaults to the framework's own languages, `SupportedCultures.Tags`. Check a tag against `ProductLanguages`, never against `SupportedCultures.Tags`. The culture is set before endpoints and the exception handler run, so any `IStringLocalizer` resolved downstream picks up the request culture automatically.
 
 **`CultureInfo.CurrentUICulture` only — `CurrentCulture` stays invariant.** An API that emits JSON must not shift `ToString()`, `Parse()` or interpolation per request; both React apps format at the presentation layer. `RequestLocalizationMiddleware` assigns both cultures unconditionally, so the culture half is pinned rather than left alone: `DefaultRequestCulture` carries `(InvariantCulture, configured default)` and `SupportedCultures` is `null` so the middleware skips culture filtering. Do **not** "fix" this by adding `AddSupportedCultures(...)`; `Formatting_culture_stays_invariant_while_ui_culture_negotiates` fails if you do.
 
@@ -69,14 +69,14 @@ Always the `.WithMessage(_ => localizer["Key"])` lambda (resolution is deferred 
 
 ## Known behaviour (documented, not bugs)
 
-- **The `locale` claim lags a language switch by one token.** The culture provider reads the JWT `locale` claim, so a switch does not reach the API until the next token issue. The front-end persists the choice to the profile and re-mints, so it converges; in the window between, the shell can be in the new language while an API error still comes back in the old one. Deliberate: the alternative is a per-request DB read on every authenticated call.
-- **Impersonation carries the product admin's language, not the target's.** `StartImpersonationCommandHandler` strips the target's `locale` claim so the product admin keeps reading in their own language, and the cross-app handoff URL carries `locale` because the dashboard is normally on a different origin and cannot read admin's `tl.admin.lng`. During impersonation the switcher is client-side only — it must not PUT onto the impersonated user's profile.
+- **A language switch reaches the API at once.** The culture provider reads the user's language from the cached user info (`UserInfoService`, HybridCache per user and tenant), not the token; saving the profile clears that cache, so the next request is in the new language. No new token is needed.
+- **Impersonation carries the product admin's language, not the target's.** `IUserLocaleSource` returns nothing for an impersonated request, and `/identity/me` no language, so the product admin keeps reading in their own language, and the cross-app handoff URL carries `locale` because the dashboard is normally on a different origin and cannot read admin's `tl.admin.lng`. During impersonation the switcher is client-side only — it must not PUT onto the impersonated user's profile.
 - **SignalR does not carry the app locale.** The hub client builds its own requests instead of going through `apiFetch`, so `Accept-Language` on the negotiate is the browser's. Applies to every session. `handoff-locale.spec.ts` names the exception explicitly so any *other* channel that stops carrying the locale fails the test.
 
 ## Tests (required with every catalog change)
 
 - **Parity** — add every new key to the neutral (English) catalog **and** to `sl-SI`: every text ships in both languages, and the build fails on a key `sl-SI` lacks (`Every_Neutral_Key_Has_A_Translation_In_Every_Supported_Language`). It also fails on a `sl-SI` key the neutral catalog does not have (an orphan, usually a renamed or deleted key) and on a `sl-SI` value whose `{n}` placeholders differ from the English one. At run time a missing key would still fall back to English. Applies to Core and every `<Module>Resources`. Per-catalog tests live in each module's test project; `CatalogParityTests` in `Architecture.Tests` enumerates every module catalog generically, so a **new** module catalog is covered without adding a test.
-- **Code → catalog guard** — `LocalizedKeyReferenceTests` (`Architecture.Tests`) scans `src/BuildingBlocks` and `src/Modules` for every literal key passed to `.Localized<T>(…)`, `.Localized(…)`, a wrapper's `MessageKey = "…"` and `localizer["…"]`, and fails when the key is missing from the neutral catalog it targets or when the entry's `{n}` placeholders need more arguments than the call passes. This is what catches a typo or the wrong catalog, which would otherwise fall back to English (or show the raw key) silently. It resolves a `…localizer` / `…Localizer` name through the file's `IStringLocalizer<T>` declaration, so a localizer of unknown type fails too; a localizer field named otherwise is not scanned. Only string-literal keys are checked: a `.Localized(...)` call whose key is a variable fails until the site is listed in `NonLiteralKeySites`, and an indexer with a variable key (`localizer[titleKey]`) is skipped entirely, so keep those lookups few and covered by a test of their own.
+- **Code → catalog guard** — `LocalizedKeyReferenceTests` (`Architecture.Tests`) scans `src/Host` and `src/Samples` for every literal key passed to `.Localized<T>(…)`, `.Localized(…)`, a wrapper's `MessageKey = "…"` and `localizer["…"]`, and fails when the key is missing from the neutral catalog it targets or when the entry's `{n}` placeholders need more arguments than the call passes. This is what catches a typo or the wrong catalog, which would otherwise fall back to English (or show the raw key) silently. It resolves a `…localizer` / `…Localizer` name through the file's `IStringLocalizer<T>` declaration, so a localizer of unknown type fails too; a localizer field named otherwise is not scanned. Only string-literal keys are checked: a `.Localized(...)` call whose key is a variable fails until the site is listed in `NonLiteralKeySites`, and an indexer with a variable key (`localizer[titleKey]`) is skipped entirely, so keep those lookups few and covered by a test of their own.
 - Build validators/handlers with a real localizer from the embedded catalog via `SharedResourcesLocalizerFactory.Create()` (test-project `Support/` helper), not a stub.
 
 ## Emails / background handlers

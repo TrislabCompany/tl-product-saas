@@ -127,7 +127,7 @@ group.MapCreate{Entity}Endpoint();   // group = endpoints.MapGroup("api/v{versio
 
 ```bash
 dotnet build src/App.slnx          # 0 warnings (TreatWarningsAsErrors)
-dotnet test src/Tests/{X}.Tests            # + add a handler/validator test (see testing-guide)
+dotnet test src/Modules/{X}/{X}.Tests            # + add a handler/validator test (see testing-guide)
 ```
 
 ## Checklist

@@ -71,7 +71,7 @@ No mirror. The JWT carries only role names — the app fetches the permission li
 ```bash
 dotnet build src/App.slnx                       # 0 warnings (TreatWarningsAsErrors)
 dotnet test src/Tests/Architecture.Tests        # boundaries, validators, tenant isolation
-dotnet test src/Tests/{X}.Tests                 # the module's own tests
+dotnet test src/Modules/{X}/{X}.Tests                 # the module's own tests
 ```
 
 ## Checklist

@@ -12,13 +12,13 @@ Modular Monolith + Vertical Slice Architecture (VSA). Read this before adding/mo
 ## Layers & dependency direction
 
 ```text
-Host (composition root)  →  Modules.{Name} (runtime)  →  Modules.{Name}.Contracts (public API)
-                         →  BuildingBlocks (shared framework)
+src/Host (composition root)  →  Modules.{Name} (runtime)  →  Modules.{Name}.Contracts (public API)
+                             →  Trislab.Framework.* and Trislab.Modules.* (packages)
 ```
 
-- **BuildingBlocks** (`src/BuildingBlocks/`) — Core, Persistence, Web, Caching, Eventing, Storage, Quota, Jobs, Mailing, Tenancy, Shared. Consumed by all modules. **Do not modify without explicit approval.**
-- **Modules** (`src/Modules/{Name}/`) — bounded contexts. Each = a runtime project (internal, with its own `Migrations/`) + a `.Contracts` project (public API: commands, queries, events, DTOs, service interfaces).
-- **Samples** (`src/Samples/{Name}/`) — Catalog, Tickets and Chat, built like modules, with their tests beside them. Not part of the framework: never packed, and no building block or framework module may reference them. They move to `tl-product-saas`.
+- **Framework building blocks and modules** are packages, at one version (`TrislabFrameworkVersion`). Their source is in `tl-framework`; never copy or change it here (`AGENTS.md`).
+- **A product's modules** (`src/Modules/{Name}/`) — bounded contexts. Each = a runtime project (internal, with its own `Migrations/`) + a `.Contracts` project (public API: commands, queries, events, DTOs, service interfaces).
+- **Samples** (`src/Samples/{Name}/`) — Catalog, Tickets and Chat, built like modules, with their tests beside them.
 - A module **MUST NOT** reference another module's runtime project — only its `.Contracts`. Enforced by `Architecture.Tests` (NetArchTest).
 
 ## Module = runtime + Contracts
@@ -85,14 +85,14 @@ public sealed class IdentityModule : IModule
 
 **Tenancy modes.** Every module declares `SupportedTenancyModes` (`TenancyModes.All`, or `Multitenant` when it needs the tenant catalog, as Multitenancy and SubscriptionsUsage do). `ModuleLoader.AddModules` throws at start-up, naming the module and `TenancyOptions:Mode`, when a module is registered in a mode it doesn't support. A host that serves both modes passes its assembly list through `ModuleLoader.SelectSupported(mode, assemblies)`. A module that supports single-tenant mode must not reference `Modules.Multitenancy` or its `.Contracts` (`Architecture.Tests` checks it), and must not assume a tenant catalog: read the tenant through `ITenantAccessor`, which both modes fill. Data is stamped with the tenant in both modes.
 
-`ModuleLoader.AddModules` (`src/BuildingBlocks/Web/Modules/ModuleLoader.cs`) discovers `[TrislabModule]` attributes, orders by `Order` then name, instantiates each, and calls `ConfigureServices`. Endpoints map under `api/v{version:apiVersion}/{module}`.
+`ModuleLoader.AddModules` (tl-framework `src/BuildingBlocks/Web/Modules/ModuleLoader.cs`) discovers `[TrislabModule]` attributes, orders by `Order` then name, instantiates each, and calls `ConfigureServices`. Endpoints map under `api/v{version:apiVersion}/{module}`.
 
 ## ⚠️ The four-place registration footgun
 
 Adding a module requires editing **four** lists. Miss one and it fails *silently*:
 
 | Place | File | Symptom if missed |
-|---|---|---|
+| --- | --- | --- |
 | Mediator `o.Assemblies` (two markers: Contracts type **and** module type) | `src/Host/App.Api/Program.cs` | Handlers silently undiscovered |
 | `moduleAssemblies` array | `src/Host/App.Api/Program.cs` | Module never loaded |
 | Mediator assemblies (same pair) | `src/Host/App.DbMigrator/Program.cs` | Migrate/seed misses the module |
@@ -108,7 +108,7 @@ After wiring, the fastest sanity check is: build, hit the endpoint, confirm the 
 
 ## Middleware ordering (critical)
 
-In `src/BuildingBlocks/Web/Extensions.cs` (`UseTrislabPlatform`):
+In tl-framework `src/BuildingBlocks/Web/Extensions.cs` (`UseTrislabPlatform`):
 
 1. ExceptionHandler → ResponseCompression
 2. **CORS before HTTPS redirect** (so OPTIONS preflight isn't 307-redirected)

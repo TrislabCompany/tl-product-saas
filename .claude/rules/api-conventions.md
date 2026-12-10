@@ -1,13 +1,14 @@
 ---
 paths:
-  - "src/Modules/**/Features/**/*.cs"
+  - "src/Modules/**/Features/**/*.cs"  # a product's own modules
   - "src/Samples/**/Features/**/*.cs"
-  - "src/Modules/*/Modules.*.Contracts/**/*.cs"
+  - "src/Modules/*/Modules.*.Contracts/**/*.cs"  # a product's own modules
   - "src/Samples/*/Modules.*.Contracts/**/*.cs"
-  - "src/BuildingBlocks/Web/**/*.cs"
 ---
 
 # API conventions
+
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/api-conventions.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
 
 Read before adding endpoints, commands/queries, validators, or error handling.
 
@@ -50,7 +51,7 @@ FluentValidation, auto-registered by `ModuleLoader`. Name `{Command}Validator`. 
 Throw framework exception types; the global handler converts to RFC 9457 `ProblemDetails`:
 
 | Throw | HTTP |
-|---|---|
+| --- | --- |
 | `NotFoundException` | 404 |
 | `ForbiddenException` | 403 |
 | `UnauthorizedException` | 401 |
@@ -67,7 +68,7 @@ Constants in `Shared/Identity/*Permissions.cs` (e.g. `IdentityPermissionConstant
 
 ## Specifications
 
-Use `Specification<T>` (`src/BuildingBlocks/Persistence/Specifications/`) for query composition. Default `AsNoTracking = true` — see `database.md` for when tracking is required instead.
+Use `Specification<T>` (tl-framework `src/BuildingBlocks/Persistence/Specifications/`) for query composition. Default `AsNoTracking = true` — see `database.md` for when tracking is required instead.
 
 ## Contracts and compatibility
 

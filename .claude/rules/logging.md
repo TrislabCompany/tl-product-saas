@@ -5,7 +5,7 @@ paths:
 
 # Logging & observability
 
-`src/BuildingBlocks/Web/Observability/`. Read before adding logs, traces, or metrics.
+tl-framework `src/BuildingBlocks/Web/Observability/`. Read before adding logs, traces, or metrics.
 
 Checked by: `CA2254` (template must be constant) through `AnalysisMode=AllEnabledByDefault`. `CA1848` is off, so `[LoggerMessage]` on hot paths, the levels and the never-logged list are review only. The logs are what support reads during an incident: write each line for the person who has only the logs and a trace id.
 
@@ -28,7 +28,7 @@ Build runs with `TreatWarningsAsErrors` — interpolated log calls won't even co
 ## Levels
 
 | Level | Use |
-|---|---|
+| --- | --- |
 | `Critical` | The app can't serve at all (no database at startup) |
 | `Error` | A person must act: an operation failed and won't be retried, a dependency is broken |
 | `Warning` | Degraded but handled: a retry, a fallback, a dead-lettered message, input rejected at a boundary |

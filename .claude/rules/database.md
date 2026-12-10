@@ -1,17 +1,17 @@
 ---
 paths:
-  - "src/BuildingBlocks/Persistence/**"
-  - "src/Modules/**/Data/**"
+  - "src/Modules/**/Data/**"  # a product's own modules
   - "src/Samples/**/Data/**"
-  - "src/Modules/**/Persistence/**"
-  - "src/Samples/**/Persistence/**"
-  - "src/Modules/**/Domain/**"
+  - "src/Modules/**/Persistence/**"  # a product's own modules
+  - "src/Modules/**/Domain/**"  # a product's own modules
   - "src/Samples/**/Domain/**"
   - "src/**/Migrations/**"
   - "src/Host/App.DbMigrator/**"
 ---
 
 # Database & EF Core conventions
+
+The building block comes from the framework's packages; its source is in `tl-framework`, which has the same rule (`.claude/rules/database.md`). When a framework version changes the behaviour, update this rule in the pull request that takes the version.
 
 Read before touching entities, DbContexts, migrations, or query filters.
 
@@ -42,7 +42,7 @@ A child entity reached **only** through a parent's navigation collection needs `
 
 ## Migrations
 
-Each module ships its own migrations, in a `Migrations/` folder of its runtime project (the Eventing building block too: `src/BuildingBlocks/Eventing/Migrations/`). Each module started from **one `Baseline`** migration (`v0.1.0` squashed the inherited chain); from then on migrations are only added, never squashed or edited. The history table `__EFMigrationsHistory` lives in the module's own schema: `AddTrislabDbContext<{Module}DbContext>({Module}DbContext.Schema)` sets it, so modules never see each other's history and a module a product leaves out leaves no tables.
+Each module ships its own migrations, in a `Migrations/` folder of its runtime project (the Eventing building block too: tl-framework `src/BuildingBlocks/Eventing/Migrations/`). Each module started from **one `Baseline`** migration (`v0.1.0` squashed the inherited chain); from then on migrations are only added, never squashed or edited. The history table `__EFMigrationsHistory` lives in the module's own schema: `AddTrislabDbContext<{Module}DbContext>({Module}DbContext.Schema)` sets it, so modules never see each other's history and a module a product leaves out leaves no tables.
 
 ```bash
 dotnet ef migrations add {Name}   --project src/Modules/{Module}/Modules.{Module}   --startup-project src/Host/App.Api   --context {Module}DbContext   --output-dir Migrations
@@ -52,7 +52,7 @@ dotnet ef migrations add {Name}   --project src/Modules/{Module}/Modules.{Module
 - `Architecture.Tests` (`ModuleMigrationsTests`) fails when a module's DbContext has no migrations in its own project.
 - **`migrations remove` operates on the snapshot** — run a full build *before* `migrations add` so the snapshot is current, or you can lose the previous migration.
 - The DB is **not** migrated at API startup. The `DbMigrator` host is a separate step: `apply` (default), `seed`, `seed-demo` (also run by `apply` where `SEED_DEMO` is true), `list-pending`; flags `--tenant <id>`, `--catalog-only`, `--seed`. It migrates the tenant catalog first, then each tenant's per-module schema, serialized by a Postgres advisory lock. In single-tenant mode (`TenancyOptions:Mode`) there is no catalog: it migrates every registered module once for the fixed tenant, `--seed` seeds that tenant's first admin, and `seed-demo` is refused.
-- `dotnet-ef` is pinned in `.config/dotnet-tools.json` — run `dotnet tool restore` first.
+- `dotnet-ef` is pinned in `.config/dotnet-tools.json` (11.x, the runtime's major) — run `dotnet tool restore` first. From 11 it names a migration class `_<timestamp>_<Name>`; leave the generated files as they are (`src/.editorconfig` allows the underscores in `Migrations/`).
 
 ## Tests + EF
 
