@@ -39,10 +39,15 @@ test('a wrong repeat, a fixed port and a wrong ports.json fail', (t) => {
   writeFileSync(join(dir, 'Other.cs'), 'const int AdminPort = 5174;\n');
   writeFileSync(join(dir, 'other.yml'), 'url: http://localhost:3000\n');
   writeFileSync(join(dir, 'clients/admin/public/config.json'), `{ "PUBLIC_DASHBOARD_URL": "http://localhost:${ports.app}" }`);
+  writeFileSync(join(dir, 'serve.mjs'), "const url = 'http://+:5001';\n");
+  writeFileSync(join(dir, 'serve.js'), "const url = 'http://*:5002';\n");
+  writeFileSync(join(dir, 'serve.ps1'), "$env:ASPNETCORE_URLS = 'http://[::]:5003'\n");
+  writeFileSync(join(dir, 'serve.test.mjs'), "const sample = 'http://localhost:5004';\n");
   const errors = checkPorts(dir).join('\n');
-  for (const expected of ['ports.json: api is 5030', 'new.config.ts:1: 5173', 'Other.cs:1: 5174', 'other.yml:1: 3000', 'config.json:1:']) {
+  for (const expected of ['ports.json: api is 5030', 'new.config.ts:1: 5173', 'Other.cs:1: 5174', 'other.yml:1: 3000', 'config.json:1:', 'serve.mjs:1: 5001', 'serve.js:1: 5002', 'serve.ps1:1: 5003']) {
     assert.ok(errors.includes(expected), `${expected} not reported in:\n${errors}`);
   }
+  assert.ok(!errors.includes('5004'), 'a test\'s sample value is reported');
 });
 
 test('another block moves every number', (t) => {

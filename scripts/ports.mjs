@@ -91,9 +91,10 @@ export const REPEATS = [
   ...Object.keys(SERVICES).map((key) => ['docs/local-ports.md', new RegExp(`\\| \`${key}\` \\| (\\d+) \\|`, 'g'), key]),
 ];
 
-// Any other fixed port on the developer's machine, in a configuration file, a host's code or a document.
+// Any other fixed port on the developer's machine, in a configuration file, a script, a host's code or a document.
+// Tests are not scanned: their ports are sample values.
 const FIXED = [
-  /(?:localhost|127\.0\.0\.1|0\.0\.0\.0):(\d{2,5})/g,
+  /(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\/\/(?:\+|\*|\[::1?\])):(\d{2,5})/g,
   /PORT[A-Z0-9_]*(?::-|\s*\?\?\s*|=)(\d{2,5})/g,
   /--port[ =](\d{2,5})/g,
   /\b(?!targetPort\b)(?:port|\w*Port)["']?\s*[:=]\s*(\d{2,5})\b/g,
@@ -108,7 +109,7 @@ const ALLOWED = [
   ['src/Host/App.Api/Platform/PlatformConfiguration.cs', 6379],
 ];
 
-const SCANNED = /(\.(json|ya?ml|http|md|sh|cs|ts|tsx)|\.env\.example)$/;
+const SCANNED = /(\.(json|ya?ml|http|md|sh|ps1|cs|ts|tsx|js|cjs|mjs)|\.env\.example)$/;
 const SKIPPED = /(^|\/)(node_modules|bin|obj|dist|\.git|tests|Tests|Migrations|generated|openapi|locales|test-results|playwright-report|[^/]*\.Tests)(\/|$)|package-lock\.json$|\.test\.mjs$/;
 
 function listFiles(root) {

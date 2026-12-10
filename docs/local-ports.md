@@ -14,7 +14,7 @@ How many products run on one machine at the same time with `docker compose`, wit
 
 ## 2. The ports
 
-Block `n` owns the ports `20000 + 100n` to `20099 + 100n` on `127.0.0.1`, and a service has the same position in every block. A product's block is named by its hand-off plan; blocks 0 and 1 are the starters'. `ports.json` holds the block and its ports. Configuration that can read it does (the AppHost, Vite, Playwright); the rest repeats the numbers, and `node scripts/ports.mjs` (the precheck and `ci / ci`) fails when one differs or when any other port is fixed. `node scripts/ports.mjs --block <n>` moves all of them.
+Block `n` owns the ports `20000 + 100n` to `20099 + 100n` on `127.0.0.1`, and a service has the same position in every block. A product's block is named by its hand-off plan; blocks 0 and 1 are the starters'. `ports.json` holds the block and its ports. Configuration that can read it does (the AppHost, Vite, Playwright); the rest repeats the numbers, and `node scripts/ports.mjs` fails when one differs or when any other port is fixed. The precheck runs it, and so does `ci / ci` on every push to `main` and on a pull request that changes configuration; a pull request of only documentation runs it only in the precheck. `node scripts/ports.mjs --block <n>` moves all of them.
 
 | Service | Key | Port | Set in |
 | --- | --- | --- | --- |
