@@ -35,15 +35,17 @@ behind stays on the disk of everyone who works here.
 
 - Start the local infrastructure with the AppHost (`dotnet run --project src/Host/App.AppHost`) or the compose project,
   never with a plain `docker run`.
-- The AppHost's persistent containers have fixed names with the app's prefix (`app-postgres`, `app-redis`,
-  `app-storage`, `app-pgadmin`, `app-redis-insight`; `AppHost.cs`). The main clone and every worktree reuse the same
-  containers and volumes, so one AppHost runs at a time: stop the one that runs before you start another.
+- The AppHost's persistent containers have fixed names with the product's name, the `name:` of `docker-compose.yml`
+  (`tl-product-saas-postgres`, `-redis`, `-storage`, `-pgadmin`, `-redis-insight`; `AppHost.cs`), and the compose
+  project label, so Docker Desktop groups them with the product; `docker compose down` leaves them. The main clone and
+  every worktree reuse the same containers, volumes and ports (`ports.json`), so one AppHost of a product runs at a
+  time: stop the one that runs before you start another.
 - Integration tests start their own containers with Testcontainers and remove them at the end (Ryuk). Never stop the
   Ryuk container.
 
 ## Volumes
 
-- Named volumes hold the local data: `app-postgres-data`, `app-redis-data` and `app-storage-data` (the AppHost), and
+- Named volumes hold the local data: `tl-product-saas-postgres-data`, `-redis-data` and `-storage-data` (the AppHost), and
   `tl-product-saas_postgres` and `tl-product-saas_storage` (compose). Delete one, drop its database, or run
   `docker compose down -v`, only when the user asks for it.
 

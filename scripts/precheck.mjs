@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // What ci / ci runs on a change without building or testing it, run locally
-// before a pull request: Markdown lint on the changed files, and the template manifest.
+// before a pull request: Markdown lint on the changed files, the local ports and the template manifest.
 // This repository's own checks: keep them equal to its CI.
 //
 //   node scripts/precheck.mjs              # against origin/main
@@ -70,6 +70,7 @@ export function checks(files) {
   if (markdown.length) {
     list.push({ name: 'markdown lint', command: ['npx', '--yes', MARKDOWNLINT, ...markdownConfig(), ...markdown] });
   }
+  list.push({ name: 'local ports', command: ['node', 'scripts/ports.mjs'] });
   list.push({ name: 'template manifest', command: ['pwsh', '-NoProfile', '-File', 'scripts/check-template-manifest.ps1'] });
   return list;
 }

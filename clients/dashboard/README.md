@@ -22,7 +22,7 @@ npm install --prefix clients/dashboard   # one-time
 dotnet run --project src/Host/App.AppHost
 ```
 
-Aspire dashboard exposes `tl-dashboard` on <http://localhost:5174>.
+Aspire dashboard exposes `tl-dashboard` on <http://localhost:20106>.
 
 ### Option B — run the frontend standalone
 
@@ -31,16 +31,16 @@ Useful when the API is already running elsewhere.
 ```bash
 cd clients/dashboard
 npm install
-npm run dev          # http://localhost:5174
+npm run dev          # http://localhost:20106
 ```
 
-The dev server proxies `/api`, `/openapi`, and `/scalar` to `API_UPSTREAM` (default `http://localhost:5030`), and `/storage` to `STORAGE_UPSTREAM` (default `http://localhost:9000`).
+The dev server proxies `/api`, `/bff` and `/storage` to the app's web app (below). The ports are those of `ports.json` ([docs/local-ports.md](../../docs/local-ports.md)).
 
 ## Scripts
 
 | Script            | Purpose                              |
 |-------------------|--------------------------------------|
-| `npm run dev`     | Vite dev server on port 5174         |
+| `npm run dev`     | Vite dev server on port 20106        |
 | `npm run build`   | `tsc -b` + `vite build` → `dist/`    |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | ESLint (flat config)                 |
@@ -48,7 +48,7 @@ The dev server proxies `/api`, `/openapi`, and `/scalar` to `API_UPSTREAM` (defa
 ## Configuration
 
 The dev server passes `/api`, `/bff`, `/storage` and `/config.json` to the dashboard's web app
-(`src/Host/App.Web`, `WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:5092`), as in the image.
+(`src/Host/App.Web`, `WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:20104`), as in the image.
 
 At runtime the app reads `/config.json`, loaded by `src/env.ts` before React mounts. The web app answers it
 with the `PLATFORM_*` and `PUBLIC_*` settings only, and `PUBLIC_SSO_PROVIDERS`; without `WEB_UPSTREAM`

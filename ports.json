@@ -1,0 +1,27 @@
+{
+  "block": 1,
+  "ports": {
+    "app": 20100,
+    "admin": 20101,
+    "aspire": 20115,
+    "postgres": 20122,
+    "api": 20102,
+    "api_https": 20103,
+    "app_bff": 20104,
+    "admin_bff": 20105,
+    "app_dev": 20106,
+    "admin_dev": 20107,
+    "app_preview": 20108,
+    "admin_preview": 20109,
+    "apphost_postgres": 20110,
+    "cache": 20111,
+    "storage": 20112,
+    "pgadmin": 20113,
+    "redisinsight": 20114,
+    "apphost_https": 20116,
+    "apphost_http": 20117,
+    "apphost_otlp": 20118,
+    "apphost_mcp": 20119,
+    "apphost_resources": 20120
+  }
+}

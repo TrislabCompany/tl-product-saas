@@ -7,7 +7,7 @@ This is a **standalone Vite app** — not part of a pnpm workspace — so it can
 ## Prerequisites
 
 - Node.js 20.19+ or 22.13+
-- The API running locally (`dotnet run --project src/Host/App.Api`, defaults to `http://localhost:5030`)
+- The API running locally (`dotnet run --project src/Host/App.Api`, on `http://localhost:20102`)
 
 ## Install & run
 
@@ -22,7 +22,7 @@ npm install --prefix clients/admin   # one-time
 dotnet run --project src/Host/App.AppHost
 ```
 
-Aspire dashboard will expose `tl-admin` on <http://localhost:5173>.
+Aspire dashboard will expose `tl-admin` on <http://localhost:20107>.
 
 ### Option B — run the frontend standalone
 
@@ -31,16 +31,16 @@ Useful when the API is already running elsewhere (container, remote).
 ```bash
 cd clients/admin
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:20107
 ```
 
-The dev server proxies `/api`, `/openapi`, and `/scalar` to `API_UPSTREAM` (default `http://localhost:5030`), and `/storage` to `STORAGE_UPSTREAM` (default `http://localhost:9000`), so browser requests stay same-origin.
+The dev server proxies `/api`, `/bff` and `/storage` to the app's web app (below). The ports are those of `ports.json` ([docs/local-ports.md](../../docs/local-ports.md)).
 
 ## Scripts
 
 | Script            | Purpose                              |
 |-------------------|--------------------------------------|
-| `npm run dev`     | Vite dev server on port 5173         |
+| `npm run dev`     | Vite dev server on port 20107        |
 | `npm run build`   | `tsc -b` + `vite build` → `dist/`    |
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | ESLint (flat config)                 |
@@ -48,7 +48,7 @@ The dev server proxies `/api`, `/openapi`, and `/scalar` to `API_UPSTREAM` (defa
 ## Configuration
 
 The dev server passes `/api`, `/bff`, `/storage` and `/config.json` to the console's web app
-(`src/Host/App.Web`, `WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:5091`), as in the image.
+(`src/Host/App.Web`, `WEB_UPSTREAM`, which the AppHost sets, or `http://localhost:20105`), as in the image.
 
 At runtime the app reads `/config.json`, loaded by `src/env.ts` before React mounts. The web app answers it
 with the `PLATFORM_*` and `PUBLIC_*` settings only, and `PUBLIC_SSO_PROVIDERS`; without `WEB_UPSTREAM`

@@ -44,7 +44,7 @@ export async function loadRuntimeConfig(): Promise<void> {
     defaultTenant: text(cfg.PUBLIC_DEFAULT_TENANT) ?? "root",
     // The dashboard's origin (the impersonation hand-off no longer needs it: the BFF names the target). Dev default
     // mirrors clients/dashboard/package.json's vite port.
-    dashboardUrl: (text(cfg.PUBLIC_DASHBOARD_URL) ?? "http://localhost:5174").replace(/\/$/, ""),
+    dashboardUrl: (text(cfg.PUBLIC_DASHBOARD_URL) ?? "http://localhost:20106").replace(/\/$/, ""),
     inactivityIdleMs: positiveOr(cfg.PUBLIC_INACTIVITY_IDLE_MS, DEFAULT_INACTIVITY_IDLE_MS),
     inactivityWarningMs: positiveOr(cfg.PUBLIC_INACTIVITY_WARNING_MS, DEFAULT_INACTIVITY_WARNING_MS),
     defaultLanguage: text(cfg.PUBLIC_DEFAULT_LANGUAGE) ?? "en-US",
