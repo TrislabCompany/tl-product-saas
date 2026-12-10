@@ -7,13 +7,14 @@
 # samples Catalog and Tickets, so a broken migration, a missing seed or a module that does not start
 # fails here. A product that removed a sample has the matching check removed by init-product.
 #
-#   bash scripts/smoke-test.sh        # needs Docker, the .NET SDK and, for the packages, PACKAGES_TOKEN
+#   bash scripts/smoke-test.sh        # needs Docker, the .NET SDK, Node and, for the packages, PACKAGES_TOKEN
 #
 # SMOKE_DATABASE_URL uses a Postgres you already have instead of starting one.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-port=${SMOKE_API_PORT:-5099}
+# A free port, not one of this repository's block: the app may be running.
+port=${SMOKE_API_PORT:-$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")}
 work=$(mktemp -d)
 container=""
 api_pid=""

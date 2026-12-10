@@ -2,14 +2,20 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  // The console's web app (src/Host/App.Web, port 5091): its BFF keeps the session and forwards /api and /storage,
+  // The console's web app (src/Host/App.Web): its BFF keeps the session and forwards /api and /storage,
   // and it writes /config.json. The AppHost sets WEB_UPSTREAM. Without it (the Playwright tests, which mock every call)
   // the dev server serves public/config.json itself.
   const webUpstream = env.WEB_UPSTREAM;
-  const web = webUpstream ?? "http://localhost:5091";
+  // The local ports (docs/local-ports.md). Only the dev and preview servers need them: the image build has no ports.json.
+  const ports =
+    command === "serve"
+      ? JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../ports.json"), "utf8")).ports
+      : undefined;
+  const web = webUpstream ?? `http://localhost:${ports?.admin_bff}`;
 
   return {
     plugins: [react(), tailwindcss()],
@@ -49,8 +55,9 @@ export default defineConfig(({ mode }) => {
     optimizeDeps: {
       entries: ["index.html", "src/**/*.{ts,tsx}", "!src/**/*.{test,spec}.{ts,tsx}"],
     },
+    preview: { port: ports?.admin_preview },
     server: {
-      port: 5173,
+      port: ports?.admin_dev,
       strictPort: true,
       proxy: {
         // ws: true forwards the WebSocket upgrade of SignalR's hub. The Host stays the browser's: the BFF's cookie and

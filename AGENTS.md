@@ -98,7 +98,7 @@ dotnet test src/App.slnx                    # all tests (integration REQUIRES Do
 bash scripts/smoke-test.sh                  # the app starts, migrates and seeds in multi-tenant mode (Docker)
 bash scripts/test-clients.sh                # lint and the Playwright tests of both React apps (API mocked)
 
-cd clients/dashboard && npm install && npm run dev   # http://localhost:5174 (admin: 5173)
+cd clients/dashboard && npm install && npm run dev   # http://localhost:20106 (admin: 20107)
 ```
 
 `ci / ci` runs `node scripts/affected-tests.mjs` on a PR, and every part on a push to `main`. Before starting work, check the open issues labelled `ci-main`: a red `main` is fixed by the next PR.
@@ -130,7 +130,8 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 11. **Docs travel with the change**: a change to a setting, a module, an endpoint the front ends use or the way the product runs isn't done until `README.md` and `docs/` match it.
 12. **Tags `[module:<Name>]`** in code mark what `init-product` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
 13. **Reuse first, share at three (D-45).** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
-14. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never a re-run without an edit, never the whole suite locally, at most two heavy runs at once on the machine: .NET integration tests, Playwright suites, image builds, `docker compose up --build`; unit tests, lint and type checks run freely (`testing.md`).
+14. **Ports come from `ports.json`.** A pull request that adds or changes a local port or a service updates `ports.json`, the configuration that uses it, `scripts/ports.mjs` and `docs/local-ports.md`; `node scripts/ports.mjs` (precheck and `ci / ci`) fails on any other fixed port.
+15. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never a re-run without an edit, never the whole suite locally, at most two heavy runs at once on the machine: .NET integration tests, Playwright suites, image builds, `docker compose up --build`; unit tests, lint and type checks run freely (`testing.md`).
 
 ## Rules index
 

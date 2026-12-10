@@ -7,7 +7,7 @@ paths:
 
 Product admin/SuperAdmin-facing console. Read `frontend/shared.md` first; this file is only the divergences.
 
-- **Port** 5173 (dev server; the e2e tests serve the build on 4173) · dev proxy target: the console's web app (`WEB_UPSTREAM`, else `http://localhost:5091`) for `/api`, `/bff`, `/storage` and, when `WEB_UPSTREAM` is set, `/config.json` · localStorage prefix `tl.admin.*` (no token in it).
+- **Port** `admin_dev` of `ports.json` (dev server; the e2e tests serve the build on `admin_preview`) · dev proxy target: the console's web app (`WEB_UPSTREAM`, else `http://localhost:20105`) for `/api`, `/bff`, `/storage` and, when `WEB_UPSTREAM` is set, `/config.json` · localStorage prefix `tl.admin.*` (no token in it).
 - **No token in the browser (D-46):** the web app's BFF keeps the session and names the app (`X-Trislab-App: admin`). `src/auth/session-store.ts` holds who is signed in, in memory; `AuthProvider` reads `GET /bff/session`, then `/identity/me` and `/identity/permissions`, and signs out (`POST /bff/logout`) a session that isn't root's. SSO: `ssoLoginUrl(provider)` for each of `env.ssoProviders`, and `ssoCodePending` for the code after it. Looking into a customer's tenant sets the `tenant` header per call; the BFF passes it on.
 - **Env** (`src/env.ts`): `{ apiBase, defaultTenant, dashboardUrl, ssoProviders, … }`. `dashboardUrl` is no longer used by the handoff: the BFF names the target (`Bff:Impersonation:Targets`), the page only says `dashboard`.
 

@@ -32,7 +32,7 @@ The platform sets environment variables on each app. Locally, the AppHost sets t
 | `Bff__Impersonation__AllowedOrigins__0` | `dashboard` | Derived from `PLATFORM_PUBLIC_URLS`: the admin console's https origins. Empty closes `/bff/impersonation/redeem` (404), and a post from another origin is refused | `docker-compose.yml` and the AppHost set it |
 | `SsoOptions__Providers__entra__Authority`, `SsoOptions__Providers__entra__ClientId` | `api` | `apps[].env`: the same issuer and client id, which the API trusts | Not set |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `api`, `migrator` | Not set: the stamp collects the logs from the console | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)); the AppHost sets its own |
-| `COMPOSE_PROFILES`, `WEB_PORT`, `ADMIN_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and port block 1 ([local-ports.md](local-ports.md)) |
+| `COMPOSE_PROFILES`, `WEB_PORT`, `ADMIN_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and the ports of `ports.json` ([local-ports.md](local-ports.md)) |
 
 Secrets arrive as ordinary environment variables too: the platform reads them from the Key Vault. The app never signs in to the Key Vault, and no secret is ever in the repository, an image or `appsettings.json`. `appsettings.Development.json` holds local values for the AppHost run only.
 

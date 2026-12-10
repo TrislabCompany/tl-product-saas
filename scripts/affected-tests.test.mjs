@@ -10,9 +10,9 @@ test('documentation alone runs no test', () => {
 });
 
 test('a change to the API or a sample runs the .NET tests, the contract check and the smoke test', () => {
-  assert.deepEqual(parts('src/Host/App.Api/Program.cs'), ['api', 'addmodule', 'contract', 'smoke']);
-  assert.deepEqual(parts('src/Samples/Catalog/Catalog.cs'), ['api', 'addmodule', 'contract', 'smoke']);
-  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'addmodule', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Host/App.Api/Program.cs'), ['ports', 'api', 'addmodule', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Samples/Catalog/Catalog.cs'), ['ports', 'api', 'addmodule', 'contract', 'smoke']);
+  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['ports', 'api', 'addmodule', 'contract', 'smoke']);
 });
 
 test('a change to the contract checks it, and runs the app whose types changed', () => {
@@ -23,14 +23,15 @@ test('a change to the contract checks it, and runs the app whose types changed',
 });
 
 test('a change to one React app runs only its tests', () => {
-  assert.deepEqual(parts('clients/admin/src/App.tsx'), ['admin']);
-  assert.deepEqual(parts('clients/dashboard/src/api/tickets.ts'), ['dashboard']);
-  assert.deepEqual(parts('clients/dashboard/package.json'), ['contract', 'dashboard']);
+  assert.deepEqual(parts('clients/admin/src/App.tsx'), ['ports', 'admin']);
+  assert.deepEqual(parts('clients/dashboard/src/api/tickets.ts'), ['ports', 'dashboard']);
+  assert.deepEqual(parts('clients/dashboard/package.json'), ['ports', 'contract', 'dashboard']);
   assert.deepEqual(parts('scripts/test-clients.sh'), ['admin', 'dashboard']);
 });
 
 test('the parts run in PARTS order', () => {
   assert.deepEqual(parts('clients/dashboard/src/a.ts', 'src/Host/App.Api/Program.cs', 'clients/admin/src/a.ts'), [
+    'ports',
     'api',
     'addmodule',
     'contract',
@@ -66,6 +67,7 @@ test('the init-product script and its test run the scripts tests', () => {
 
 test('each part names the first path that needs it', () => {
   assert.deepEqual(selectParts(['README.md', 'clients/admin/a.ts', 'clients/admin/b.ts']), [
+    { part: 'ports', because: 'clients/admin/a.ts (clients/admin/**)' },
     { part: 'admin', because: 'clients/admin/a.ts (clients/admin/**)' },
   ]);
 });

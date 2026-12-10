@@ -17,6 +17,8 @@ import { pathToFileURL } from 'node:url';
 
 // The parts, in the order they run, each with the commands it runs from the repository root.
 export const PARTS = {
+  // ports.json, the configuration and the docs agree, and no other port is fixed (docs/local-ports.md).
+  ports: ['node --test scripts/ports.test.mjs'],
   // The build first: `dotnet test` compiles only the test projects and what they reference, so App.AppHost would go unbuilt.
   api: ['dotnet build src/App.slnx', 'dotnet test src/App.slnx'],
   // A sample module is added with the add-module script, built and tested, with Architecture.Tests (module boundaries
@@ -27,7 +29,7 @@ export const PARTS = {
   admin: ['bash scripts/test-clients.sh admin'],
   dashboard: ['bash scripts/test-clients.sh dashboard'],
   smoke: ['bash scripts/smoke-test.sh'],
-  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs scripts/add-module.test.mjs scripts/init-product.test.mjs scripts/precheck.test.mjs'],
+  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs scripts/add-module.test.mjs scripts/init-product.test.mjs scripts/precheck.test.mjs scripts/ports.test.mjs'],
 };
 
 // path pattern -> the parts it needs ([] = none, 'all' = every part). `*` matches within one folder, `**` across folders.
@@ -47,9 +49,12 @@ export const RULES = [
   ['platform.yaml', []],
   ['platform.schema.json', []],
   ['.dockerignore', []],
-  ['.vscode/**', []],
-  ['docker-compose.yml', []],
-  ['.env.example', []],
+  ['.vscode/**', ['ports']],
+  ['ports.json', ['ports']],
+  ['scripts/ports.mjs', ['ports', 'scripts']],
+  ['scripts/ports.test.mjs', ['ports']],
+  ['docker-compose.yml', ['ports']],
+  ['.env.example', ['ports']],
   ['.github/CODEOWNERS', []],
   ['.github/workflows/deploy.yml', []],
   ['.github/workflows/release.yml', []],
@@ -71,7 +76,7 @@ export const RULES = [
   ['.github/workflows/ci.yml', 'all'],
   // The API, its modules and the samples, their build settings and the SDK: the .NET tests, the smoke test, and
   // the contract the React apps are typed from.
-  ['src/**', ['api', 'addmodule', 'contract', 'smoke']],
+  ['src/**', ['ports', 'api', 'addmodule', 'contract', 'smoke']],
   ['scripts/add-module.mjs', ['addmodule', 'scripts']],
   ['scripts/add-module.test.mjs', ['scripts']],
   ['global.json', ['api', 'contract', 'smoke']],
@@ -84,11 +89,11 @@ export const RULES = [
   ['clients/openapi/**', ['contract']],
   ['clients/admin/src/api/generated/**', ['contract', 'admin']],
   ['clients/dashboard/src/api/generated/**', ['contract', 'dashboard']],
-  ['clients/admin/package*.json', ['contract', 'admin']],
-  ['clients/dashboard/package*.json', ['contract', 'dashboard']],
+  ['clients/admin/package*.json', ['ports', 'contract', 'admin']],
+  ['clients/dashboard/package*.json', ['ports', 'contract', 'dashboard']],
   // Each React app on its own. Their Playwright tests mock the API, so an API change doesn't run them.
-  ['clients/admin/**', ['admin']],
-  ['clients/dashboard/**', ['dashboard']],
+  ['clients/admin/**', ['ports', 'admin']],
+  ['clients/dashboard/**', ['ports', 'dashboard']],
   ['scripts/test-clients.sh', ['admin', 'dashboard']],
 ];
 

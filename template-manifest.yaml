@@ -72,6 +72,7 @@ paths:
   - { path: .trivyignore, ownership: product }
   - { path: .audit-accepted, ownership: product }
   - { path: .env.example, ownership: product }
+  - { path: ports.json, ownership: product }
   - { path: clients/*/package.json, ownership: product }
   - { path: clients/*/src/styles/theme.css, ownership: product }
   - { path: clients/*/package-lock.json, ownership: product }

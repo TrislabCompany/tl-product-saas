@@ -40,17 +40,17 @@ The AppHost (`src/Host/App.AppHost/AppHost.cs`) starts the same backing services
 
 | Resource | What it is | On your machine |
 | --- | --- | --- |
-| `postgres` | Postgres 17, with pgAdmin | `5432`; pgAdmin <http://localhost:5050> |
-| `redis` | Valkey, the Redis-compatible cache, with RedisInsight | `6379`; RedisInsight <http://localhost:5540> |
-| `storage` | rustfs, the S3-compatible storage of a dev stamp | `9000` |
+| `postgres` | Postgres 17, with pgAdmin | `20110`; pgAdmin <http://localhost:20113> |
+| `redis` | Valkey, the Redis-compatible cache, with RedisInsight | `20111`; RedisInsight <http://localhost:20114> |
+| `storage` | rustfs, the S3-compatible storage of a dev stamp | <http://localhost:20112> |
 | `app-db-migrator` | Applies the migrations, the seed data and the demo data, then exits. The API starts only once it has finished | None |
-| `app-api` | The API | <https://localhost:7030>, with the API reference at `/scalar` |
-| `app-admin-web` | The admin console's web app, its BFF | <http://localhost:5091> |
-| `app-admin` | The product admin console, with the Vite dev server, which passes its calls to the web app | <http://localhost:5173> |
-| `app-dashboard-web` | The dashboard's web app, its BFF: the session, `/api`, `/storage` and `/config.json` | <http://localhost:5092> |
-| `app-dashboard` | The tenant app, with the Vite dev server, which passes `/api`, `/bff`, `/storage` and `/config.json` to the web app | <http://localhost:5174> |
+| `app-api` | The API | <https://localhost:20103>, with the API reference at `/scalar` |
+| `app-admin-web` | The admin console's web app, its BFF | <http://localhost:20105> |
+| `app-admin` | The product admin console, with the Vite dev server, which passes its calls to the web app | <http://localhost:20107> |
+| `app-dashboard-web` | The dashboard's web app, its BFF: the session, `/api`, `/storage` and `/config.json` | <http://localhost:20104> |
+| `app-dashboard` | The tenant app, with the Vite dev server, which passes `/api`, `/bff`, `/storage` and `/config.json` to the web app | <http://localhost:20106> |
 
-The AppHost sets the platform's setting names (`DATABASE_URL`, `REDIS_URL`, `S3_*`, …) with local values, as a stamp does, so the API reads its configuration the one way it does everywhere ([configuration.md](configuration.md)). Each app's dev server passes its calls to its web app, as in the image, so the browser holds only the BFF's cookie here too. The API's reference is at <https://localhost:7030/scalar>.
+The AppHost sets the platform's setting names (`DATABASE_URL`, `REDIS_URL`, `S3_*`, …) with local values, as a stamp does, so the API reads its configuration the one way it does everywhere ([configuration.md](configuration.md)). Each app's dev server passes its calls to its web app, as in the image, so the browser holds only the BFF's cookie here too. The API's reference is at <https://localhost:20103/scalar>. The ports are those of `ports.json`, and the containers and volumes are named after the product, the compose project's `name:` ([local-ports.md](local-ports.md)); the Aspire dashboard is at <https://localhost:20116>.
 
 ## 4. Run everything with Docker Compose
 
@@ -65,20 +65,20 @@ The services are named like the apps in `platform.yaml` and the stamp's containe
 
 | Service | What it is | Port on your machine |
 | --- | --- | --- |
-| `postgres` | Postgres 17, the same image as a dev stamp, with the profile `own-db` | `5434` (`POSTGRES_PORT`) |
+| `postgres` | Postgres 17, the same image as a dev stamp, with the profile `own-db` | `20122` (`POSTGRES_PORT`) |
 | `storage` | rustfs, the same image as a dev stamp | None: reach it through a front end's `/storage` |
 | `migrator` | Creates the bucket `storage`, applies the migrations, the seed data and the demo data, then exits. `api` starts only once it has finished | None |
 | `api` | The API, at `http://api:8080` inside Compose | None: reach it through a front end's `/api` |
-| `admin` | The web app with the product admin console: its BFF passes `/api` to `api`, and it passes `/storage` to `storage` | <http://localhost:8091> (`ADMIN_PORT`) |
-| `dashboard` | The web app with the tenant app: its BFF passes `/api` to `api`, and it passes `/storage` to `storage` | <http://localhost:8090> (`WEB_PORT`) |
-| `aspire-dashboard` | Logs, traces and metrics, with the profile `aspire` | `18889` (`ASPIRE_PORT`) |
+| `admin` | The web app with the product admin console: its BFF passes `/api` to `api`, and it passes `/storage` to `storage` | <http://localhost:20101> (`ADMIN_PORT`) |
+| `dashboard` | The web app with the tenant app: its BFF passes `/api` to `api`, and it passes `/storage` to `storage` | <http://localhost:20100> (`WEB_PORT`) |
+| `aspire-dashboard` | Logs, traces and metrics, with the profile `aspire` | <http://localhost:20115> (`ASPIRE_PORT`) |
 
 To run several products side by side, or on a Postgres that already runs, each product has its own ports, database and compose project: [local-ports.md](local-ports.md).
 
 The API answers `GET /api/health/info` without sign-in. Call it through a front end, to see that its `/api` proxy reaches the API:
 
 ```sh
-curl http://localhost:8090/api/health/info
+curl http://localhost:20100/api/health/info
 # {"name":"App.Api","version":"0.1.0","environment":"local"}
 ```
 

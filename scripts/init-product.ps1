@@ -33,8 +33,8 @@
   (docs/local-ports.md).
 
 .PARAMETER PortBlock
-  The product's local port block, from 2 to 99 (0 and 1 are the starters'): the dashboard on 8080 + 10n, the admin on
-  the next port, its own Postgres on 5433 + n and the Aspire dashboard on 18888 + n (docs/local-ports.md).
+  The product's local port block, from 2 to 99 (0 and 1 are the starters'), as its hand-off plan names it: the ports
+  20000 + 100n to 20099 + 100n (docs/local-ports.md). Written to ports.json and every place that repeats a number.
 
 .PARAMETER TemplateVersion
   The template release the copy comes from, for example v0.1.0. Writes .template-version when given with -TemplateCommit.
@@ -275,19 +275,17 @@ Remove-Path 'scripts/init-product.ps1'
 
 # ---- the local ports, database and compose project (docs/local-ports.md) ------------------------------------------
 $db = 'trislab_' + $Slug.Replace('-', '_')
-$web = 8080 + 10 * $PortBlock
-$ports = [ordered]@{ WEB_PORT = $web; ADMIN_PORT = $web + 1; POSTGRES_PORT = 5433 + $PortBlock; ASPIRE_PORT = 18888 + $PortBlock }
 $envText = Get-Content '.env.example' -Raw
-foreach ($name in $ports.Keys) { $envText = $envText -replace "(?m)^$name=.*$", "$name=$($ports[$name])" }
-$envText = $envText -replace '(?m)^POSTGRES_DB=.*$', "POSTGRES_DB=$db"
+$envText = $envText -replace '(?m)^POSTGRES_DB=[^\r\n]*', "POSTGRES_DB=$db"
 $envText = $envText -replace '(postgresql://[^\s/]+/)trislab_[a-z0-9_]+', "`${1}$db"
-$envText = $envText -replace '(?m)^(S3_PUBLIC_ENDPOINT|PUBLIC_DASHBOARD_URL)=http://localhost:\d+', "`${1}=http://localhost:$web"
-$compose = (Get-Content 'docker-compose.yml' -Raw) -replace '(?m)^name: .*$', "name: $Slug"
+$compose = (Get-Content 'docker-compose.yml' -Raw) -replace '(?m)^name: [^\r\n]*', "name: $Slug"
 if (-not $DryRun) {
   [System.IO.File]::WriteAllText((Join-Path $root '.env.example'), $envText)
   [System.IO.File]::WriteAllText((Join-Path $root 'docker-compose.yml'), $compose)
+  node scripts/ports.mjs --block $PortBlock
+  if ($LASTEXITCODE -ne 0) { throw 'init-product: writing the local ports failed.' }
 }
-Write-Host "init-product: local ports of block $PortBlock (dashboard $web, admin $($web + 1)), database $db, compose project $Slug"
+Write-Host "init-product: local ports of block $PortBlock (dashboard $(20000 + 100 * $PortBlock), admin $(20001 + 100 * $PortBlock)), database $db, compose project $Slug"
 
 if ($TemplateVersion -and $TemplateCommit) {
   if (-not $DryRun) {
