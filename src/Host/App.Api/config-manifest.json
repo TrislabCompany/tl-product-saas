@@ -1681,7 +1681,7 @@
         "prod"
       ],
       "external": true,
-      "description": "The minimum level of the log; the framework writes the console (JSON lines in a deployed environment, D-48)."
+      "description": "The minimum level of the log; the framework writes the console (JSON lines in a deployed environment)."
     },
     {
       "key": "SsoOptions:MaxTokenAge",

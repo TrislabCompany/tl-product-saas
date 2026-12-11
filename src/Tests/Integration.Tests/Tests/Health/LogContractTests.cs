@@ -8,7 +8,7 @@ using Trislab.Framework.Web.Observability.Logging.Serilog;
 namespace Integration.Tests.Tests.Health;
 
 /// <summary>
-/// D-48: the product's own settings, <c>appsettings.json</c> of the API, together with the framework's logging write
+/// The product's own settings, <c>appsettings.json</c> of the API, together with the framework's logging write
 /// each line once, as JSON with the environment, stamp and trace id in a deployed environment, and never with a
 /// person's e-mail address. A console sink back in the settings would write every line twice.
 /// </summary>

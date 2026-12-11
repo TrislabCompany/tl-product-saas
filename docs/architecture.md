@@ -69,13 +69,13 @@ flowchart LR
 
 - The browser talks only to a front end, on its hostname, through Cloudflare. In a sandbox, Cloudflare Access asks for a sign-in first; one Access application covers the front end, its API and its files.
 - The web app answers the files of the React build, with the security headers nginx sent. A path that isn't a file gets `index.html`, and the router in the browser shows the page.
-- Its BFF (the framework's `Trislab.Framework.Bff`, D-46) keeps the session: a sign-in goes through it like any `/api` call, and it keeps the answer's tokens, refreshes them, and revokes the session at sign-out (`POST /bff/logout`). The browser holds only the cookie `__Host-bff` (httpOnly, Secure, SameSite=Strict), and every unsafe call needs the header `X-CSRF`. The BFF names the app to the API (`X-Trislab-App: dashboard`), never the browser.
+- Its BFF (the framework's `Trislab.Framework.Bff`) keeps the session: a sign-in goes through it like any `/api` call, and it keeps the answer's tokens, refreshes them, and revokes the session at sign-out (`POST /bff/logout`). The browser holds only the cookie `__Host-bff` (httpOnly, Secure, SameSite=Strict), and every unsafe call needs the header `X-CSRF`. The BFF names the app to the API (`X-Trislab-App: dashboard`), never the browser.
 - It passes every request under `/api` to `api`, at `http://ca-<stamp>-api` inside the stamp, with the path unchanged and the session's token, and streams the answer, so server-sent events and the SignalR hub work. The page and the API share one origin, so the API needs no CORS settings.
 - Files go straight between the browser and the storage, through `/storage`: the API hands out presigned URLs on the page's own hostname (`S3_PUBLIC_ENDPOINT`), and the web app passes them to `http://ca-<stamp>-storage:9000` with the page's `Host` unchanged, because the signature covers it.
 - Until the stamp has a cache, the BFF keeps its sessions in memory, so each front end runs one replica and a new revision signs everyone out ([deployment.md](deployment.md)).
 - `api` answers from Postgres, and keeps cached data in its cache.
 
-`admin` works the same way on its own hostname, with a BFF of its own: its cookie is for its hostname only, and it names the app `admin`, so the API signs only a product admin in there. A product admin looks into a customer's tenant with the `tenant` header, which the BFF passes on; such a request only reads (D-44). The sample uses file storage only from `dashboard`, whose hostname is `S3_PUBLIC_ENDPOINT`.
+`admin` works the same way on its own hostname, with a BFF of its own: its cookie is for its hostname only, and it names the app `admin`, so the API signs only a product admin in there. A product admin looks into a customer's tenant with the `tenant` header, which the BFF passes on; such a request only reads. The sample uses file storage only from `dashboard`, whose hostname is `S3_PUBLIC_ENDPOINT`.
 
 ## 6. The front ends
 

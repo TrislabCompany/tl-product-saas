@@ -46,7 +46,7 @@ internal static class WebPlatformSettings
     }
 
     /// <summary>
-    /// The impersonation handoff between the two apps (D-46), from <c>PLATFORM_PUBLIC_URLS</c>, the compact JSON the
+    /// The impersonation handoff between the two apps, from <c>PLATFORM_PUBLIC_URLS</c>, the compact JSON the
     /// platform gives every app: the app name to its origins, the primary first. The admin console's BFF may hand over
     /// to the dashboard (<c>Bff:Impersonation:Targets:dashboard</c>, the dashboard's <c>/bff/impersonation/redeem</c>), and
     /// the dashboard's BFF accepts a handoff only from a page of the admin console (<c>Bff:Impersonation:AllowedOrigins</c>).

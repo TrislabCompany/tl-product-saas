@@ -11,11 +11,11 @@ paths:
 CORS, security headers, rate limiting, idempotency, quota enforcement. tl-framework `src/BuildingBlocks/Web/` + `Quota/`.
 The sections after the first describe the framework's building blocks, which this product uses as packages (`AGENTS.md`, rules index). Sign-in, tokens and permissions are the framework's Identity module: its rules are in `tl-framework` (`.claude/rules/modules/identity.md`); for the global exception handler see `api-conventions.md`.
 
-## The security model in this starter (D-46)
+## The security model in this starter
 
 What this product keeps. Parts marked "step 38b" are decided and not built yet.
 
-- **Two apps, two kinds of user.** The dashboard (`clients/dashboard`) is for a tenant's users and its admins, who manage the tenant's users (by invitation), roles, groups, sessions and audit. The admin console (`clients/admin`) is for **product admins**, the members of the root tenant (called "operators" before D-46): they manage tenants and the root tenant's own users, and only read inside a customer tenant (D-44; `frontend/admin.md`). From step 38b they may also lock or unlock an account and invite a user in a tenant's name, through root endpoints, audited.
+- **Two apps, two kinds of user.** The dashboard (`clients/dashboard`) is for a tenant's users and its admins, who manage the tenant's users (by invitation), roles, groups, sessions and audit. The admin console (`clients/admin`) is for **product admins**, the members of the root tenant (called "operators"): they manage tenants and the root tenant's own users, and only read inside a customer tenant (`frontend/admin.md`). From step 38b they may also lock or unlock an account and invite a user in a tenant's name, through root endpoints, audited.
 - **Permissions are code.** A module declares them in its `.Contracts/Authorization/<Name>Permissions.cs` and registers them; every endpoint here has `.RequirePermission(...)` or `.AllowAnonymous()` with the reason, and a test (`src/Tests/Architecture.Tests/AuthorizationMetadataTests.cs` keeps the gates from failing open). A tenant combines permissions into its own roles and groups; it never defines a permission.
 - **The server decides.** The front ends read the user's permissions from `GET /api/v1/identity/permissions` and hide what the user can't do (`frontend/*.md`); the API checks every call against the database, never against token claims.
 - **The token stays small** (step 38b): only the user id, tenant, session, security stamp and, while impersonating, the actor. Today it also carries the e-mail, name, phone and roles; don't read them from the token in new code: use `/identity/me` (step 38b) or the profile endpoint.

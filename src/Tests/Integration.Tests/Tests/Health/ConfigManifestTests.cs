@@ -6,7 +6,7 @@ using Trislab.Framework.Testing;
 namespace Integration.Tests.Tests.Health;
 
 /// <summary>
-/// The settings manifest of the API (<c>src/Host/App.Api/config-manifest.json</c>, D-47) against the host: every option
+/// The settings manifest of the API (<c>src/Host/App.Api/config-manifest.json</c>) against the host: every option
 /// property is listed, every option is validated at start, the settings a stamp must give are given, and the shipped
 /// files hold only defaults. Needs the shared host for its registrations.
 /// </summary>

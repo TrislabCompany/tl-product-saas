@@ -136,7 +136,7 @@ Products send e-mail through Azure Communication Services (ACS) Email in the EU,
 
 ## 7. The settings manifest
 
-`src/Host/App.Api/config-manifest.json` lists every setting of the API: its key (sections separated by `:`), the platform variable that sets it (`env`), its type, its default, whether it is `required` or `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`) and in which environments (`local`, `dev`, `test`, `prod`: the names the platform's stamps use; `test` stands for the whole release tier, test, staging, uat, perf and demo), and a one-line description. A setting an options class doesn't read (the log level, the CORS lists, the seed) is `external`. The framework's package `Trislab.Framework.Testing` checks it (D-47); `ConfigManifestTests` runs the checks:
+`src/Host/App.Api/config-manifest.json` lists every setting of the API: its key (sections separated by `:`), the platform variable that sets it (`env`), its type, its default, whether it is `required` or `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`) and in which environments (`local`, `dev`, `test`, `prod`: the names the platform's stamps use; `test` stands for the whole release tier, test, staging, uat, perf and demo), and a one-line description. A setting an options class doesn't read (the log level, the CORS lists, the seed) is `external`. The framework's package `Trislab.Framework.Testing` checks it; `ConfigManifestTests` runs the checks:
 
 | Check | Fails when |
 | --- | --- |
@@ -290,7 +290,7 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `Seed:DefaultAdminPassword` | `SEED_ADMIN_PASSWORD` | string (secret) | - | stamp | local, dev, test, prod | The password of the first product admin account. |
 | `Seed:Demo` | `SEED_DEMO` | bool | - | stamp | local, dev, test, prod | Seeds the demo tenants; the migrator reads it. Never where real data is. |
 | `Seed:DemoPassword` | - | string (secret) | - | product | local | The public password of the demo accounts; a local value only. |
-| `Serilog:MinimumLevel:Default` | - | string | `Information` | product | local, dev, test, prod | The minimum level of the log; the framework writes the console (JSON lines in a deployed environment, D-48). |
+| `Serilog:MinimumLevel:Default` | - | string | `Information` | product | local, dev, test, prod | The minimum level of the log; the framework writes the console (JSON lines in a deployed environment). |
 | `SsoOptions:MaxTokenAge` | - | duration | `00:10:00` | product | local, dev, test, prod | The oldest an ID token from a single sign-on provider may be and still be accepted. |
 | `SsoOptions:Providers` | - | object | - | product | local, dev, test, prod | The single sign-on providers the API trusts, each with its authority and client id. |
 | `Storage:Provider` | `S3_ENDPOINT` | string | `local` | platform | local, dev, test, prod | local (disk) or s3; the platform's S3_ENDPOINT switches it to s3. |

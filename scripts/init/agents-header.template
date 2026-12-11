@@ -18,7 +18,7 @@ Every Trislab repository states its role in this block, so an agent knows where 
   - single-tenant scaffolding: `tl-product-webapp`;
   - a reusable infrastructure module, stamp template or app workflow: `tl-platform`;
   - a repository, environment or hostname: `tl-cloud-infrastructure`;
-  - a product idea, plan, decision or hand-off plan: `tl-product-ideas` (private).
+  - product plans and decisions: the team's planning repository (not part of this repository).
 - **Released as:** a tag `vX.Y.Z`, made by the `release` skill.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `scripts/`, listed in [`scripts/README.md`](scripts/README.md); read it first.

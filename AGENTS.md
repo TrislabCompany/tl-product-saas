@@ -20,7 +20,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - a product's own feature: that product's repository;
   - a reusable infrastructure module, stamp template or app workflow: `tl-platform`;
   - a repository, environment or hostname: `tl-cloud-infrastructure`;
-  - a product idea, plan, decision or hand-off plan: `tl-product-ideas` (private).
+  - product plans and decisions: the team's planning repository (not part of this repository).
 - **Released as:** a product releases a tag `vX.Y.Z`, made by the `release` skill. The starter itself is released only with its `release-template` skill, which a product does not have; each of its releases pins a tested framework version. The starter is not a package and is not deployed anywhere; a framework release is smoke-tested in it by `ci / ci` before any product takes it.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `scripts/`, listed in [`scripts/README.md`](scripts/README.md); read it first.
@@ -67,7 +67,7 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 | ------ | ------ |
 | `src/Host/App.Api` | The host. `Program.cs` registers tenancy (`AddTrislabTenancy(t => t.UseMultitenant())`, `UseTrislabTenancy()`) and every module. `Platform/PlatformConfiguration.cs` maps the platform's settings onto options. |
 | `src/Host/App.AppHost` | .NET Aspire orchestrator: Postgres, Valkey, rustfs storage, the migrator, the API and both React apps. |
-| `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF, D-46), so the browser holds no token. Both front ends' images run it, each with its own `Bff:App`. |
+| `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF), so the browser holds no token. Both front ends' images run it, each with its own `Bff:App`. |
 | `src/Host/App.DbMigrator` | One-shot migrate/seed runner, the init container of `api`. `seed-demo` provisions the demo tenants `trislab` and `example`. The API never migrates at startup. |
 | `src/Samples/{Name}` | The samples Catalog, Tickets and Chat, each a runtime project, its `.Contracts` and its tests: patterns to copy. They are modules of this host like any other. |
 | `src/Tests/` | `Architecture.Tests` (NetArchTest) and `Integration.Tests` (Testcontainers, needs Docker). |
@@ -121,7 +121,7 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 10. **Colours only in a `theme.css`.** The front ends use the theme's variables; a product restyles itself in `clients/<app>/src/styles/theme.css`, and `scripts/test-clients.sh` fails on a raw colour ([docs/theme.md](docs/theme.md)).
 11. **Docs travel with the change**: a change to a setting, a module, an endpoint the front ends use or the way the product runs isn't done until `README.md` and `docs/` match it.
 12. **Tags `[module:<Name>]`** in code mark what `init-repo-setup` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
-13. **Reuse first, share at three (D-45).** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
+13. **Reuse first, share at three.** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
 14. **Ports come from `ports.json`.** A pull request that adds or changes a local port or a service updates `ports.json`, the configuration that uses it, `scripts/ports.mjs` and `docs/local-ports.md`; `node scripts/ports.mjs` fails on any other fixed port (the precheck, and `ci / ci` except on a pull request of only documentation).
 15. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never a re-run without an edit, never the whole suite locally, at most two heavy runs at once on the machine: .NET integration tests, Playwright suites, image builds, `docker compose up --build`; unit tests, lint and type checks run freely (`testing.md`).
 

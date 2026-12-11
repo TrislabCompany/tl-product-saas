@@ -8,7 +8,7 @@ paths:
 
 # Configuration and secrets
 
-How a setting or a secret is added, named, defaulted and checked here (D-47). The table of every setting is [docs/configuration.md](../../docs/configuration.md); the options pattern is in `architecture.md`, "Configuration & options".
+How a setting or a secret is added, named, defaulted and checked here. The table of every setting is [docs/configuration.md](../../docs/configuration.md); the options pattern is in `architecture.md`, "Configuration & options".
 
 ## Add a setting or a secret
 

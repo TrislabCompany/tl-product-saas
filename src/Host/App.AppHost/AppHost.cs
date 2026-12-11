@@ -132,7 +132,7 @@ var adminWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-admin-web", la
     .WithEnvironment("CachingOptions__KeyPrefix", "admin")
     .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
     .WithEnvironment("PUBLIC_DASHBOARD_URL", dashboardOrigin)
-    // The impersonation handoff to the dashboard's BFF (D-46); a stamp derives it from PLATFORM_PUBLIC_URLS.
+    // The impersonation handoff to the dashboard's BFF; a stamp derives it from PLATFORM_PUBLIC_URLS.
     .WithEnvironment("Bff__Impersonation__Targets__dashboard__RedeemUrl", dashboardOrigin + "/bff/impersonation/redeem")
     .WithEnvironment("Bff__Impersonation__Targets__dashboard__App", "dashboard");
 
@@ -145,7 +145,7 @@ builder.AddJavaScriptApp($"{appPrefix}-admin", "../../../clients/admin", "dev")
     .WithExternalHttpEndpoints()
     .WithEnvironment("WEB_UPSTREAM", adminWeb.GetEndpoint("http"));
 
-// The dashboard's web app, its backend-for-frontend (BFF, D-46), as in the image: it keeps the session, forwards /api
+// The dashboard's web app, its backend-for-frontend (BFF), as in the image: it keeps the session, forwards /api
 // to the API with the session's token, and /storage to the storage. Vite's dev server passes /api, /bff, /storage and
 // /config.json to it, so the browser holds only the BFF's cookie here too.
 var dashboardWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-dashboard-web", launchProfileName: "dashboard")
@@ -159,7 +159,7 @@ var dashboardWeb = builder.AddProject<Projects.App_Web>($"{appPrefix}-dashboard-
     .WithEnvironment("CachingOptions__KeyPrefix", "dashboard")
     .WithEnvironment("PUBLIC_DEFAULT_TENANT", "root")
     .WithEnvironment("PUBLIC_DEMO_MODE", "true")
-    // The pages of the admin console may post a handoff code to this BFF (D-46).
+    // The pages of the admin console may post a handoff code to this BFF.
     .WithEnvironment("Bff__Impersonation__AllowedOrigins__0", adminOrigin);
 
 // Tenant-facing dashboard (React + Vite, with SSE live feed)

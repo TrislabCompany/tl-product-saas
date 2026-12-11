@@ -341,7 +341,6 @@ Edit-Text 'docs/local-ports.md' '\| The starter''s block \|' $(if ($hasBlock) { 
 Edit-Text 'docs/local-ports.md' '`init-repo-setup` writes all of them from the product''s id and port block \(`-Name`, `-Slug`, `-PortBlock`\)\.' 'They were written from the product''s id and port block when the repository was set up.'
 
 # Mentions of this script in comments and rules that stay.
-Edit-Text '.claude/rules/architecture.md' ', demo data, translations and `init-repo-setup` choices' ', demo data and translations'
 Edit-Text '.env.example' 'and init-repo-setup writes(?=\r?\n# both from)' 'and `node scripts/ports.mjs --block <n>` writes'
 Edit-Text 'scripts/ports.mjs' ' \(scripts/init-repo-setup\.ps1\)' ''
 Edit-Text 'scripts/smoke-test.sh' 'removed by init-repo-setup\.' 'removed.'
@@ -449,3 +448,7 @@ Write-Host '  3. Delete the pages of a removed framework module in both front en
 Write-Host '  4. node scripts/api-contract.mjs   (the OpenAPI document and the apps'' types, without the removed modules)'
 Write-Host '  5. bash scripts/smoke-test.sh'
 Write-Host '  6. Check the Slovenian sign-in tagline (it holds the English description), read README.md, and commit.'
+if (-not ($TemplateVersion -and $TemplateCommit)) {
+  Write-Host ''
+  Write-Host 'init-repo-setup: WARNING: no .template-version was written, so this product cannot take template updates. Find the release with: git ls-remote https://github.com/TrislabCompany/tl-product-saas ''refs/tags/template-saas/v*'' (the sha of the ^{} line for an annotated tag), then write .template-version (docs/upgrading/README.md).'
+}

@@ -12,7 +12,7 @@ metadata:
 High-ceremony. The part people get wrong is **registration — a module must be wired in FOUR places**
 (see Step 6). Architecture rules: `.claude/rules/architecture.md`.
 
-## Step 0 — Data model first (D-51)
+## Step 0 — Data model first
 
 Before any code, draft `src/Modules/{Name}/data-model.md` in business terms (the sections are in `docs/modules.md`, "The data model file"): the entities, and for each field its shared name, kind of value, meaning and whether it is required, plus the demo data. Use the shared field names of tl-framework (`docs/field-names.md`) and reuse a name that exists. Ask the person only what is unclear, show the draft, and build after a yes. `Architecture.Tests` fails a module without the file or without its `## Entities` and `## Demo data` sections. Never add an allow-list: a product has none.
 
