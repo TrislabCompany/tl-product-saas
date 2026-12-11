@@ -56,3 +56,4 @@ The `release-template` skill does these steps:
 | Version | Breaking | Requires | Notes |
 | --- | --- | --- | --- |
 | `v0.1.0` | yes (first release) | `app-workflows >= v0.2.0`; framework `0.2.0`; read access of this repository to the framework's packages | [template-v0.1.0.md](upgrading/template-v0.1.0.md) |
+| `v0.2.0` | yes | `app-workflows >= v0.7.0`; framework `0.21.0`; .NET 11.0.1; a block of local ports | [template-v0.2.0.md](upgrading/template-v0.2.0.md) |
