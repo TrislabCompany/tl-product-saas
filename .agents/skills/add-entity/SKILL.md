@@ -88,7 +88,7 @@ public void Archive()
 Add the key to `src/Modules/{X}/Modules.{X}/Localization/en-US/{X}Resources.json` (`{0}` for each
 argument, in order) and to `Localization/sl-SI/{X}Resources.json`: every text ships in both. Enum arguments are translated when the catalog has a
 `{EnumType}.{Member}` entry. `LocalizedKeyReferenceTests` fails the build on a missing key. Rules:
-`.agents/rules/localization.md`.
+`.claude/rules/localization.md`.
 
 ## Domain event — inherit `DomainEvent` (abstract record)
 

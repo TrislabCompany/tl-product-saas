@@ -1,12 +1,12 @@
 # Third-party notices
 
-Parts of tl-framework are derived from the open-source software below. Its licence requires that its copyright notice and permission notice are included in every copy or substantial portion of it, so this file ships with the repository and with every package built from it. Keep it.
+Parts of this repository are derived from the open-source software below. Its licence requires that its copyright notice and permission notice are included in every copy or substantial portion of it, so this file ships with every copy of the repository. Keep it.
 
 The licence in [LICENSE](LICENSE) covers Trislab's own work and changes. It does not limit the rights anyone has in the original third-party software under that software's own licence.
 
 ## dotnet-starter-kit
 
-- Source: <https://github.com/fullstackhero/dotnet-starter-kit>, release `10.0.0` and the later commits ported since ([docs/upstream.md](docs/upstream.md)).
+- Source: <https://github.com/fullstackhero/dotnet-starter-kit>, release `10.0.0` and the later commits ported since.
 - Licence: MIT.
 
 ```text

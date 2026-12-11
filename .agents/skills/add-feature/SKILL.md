@@ -81,7 +81,7 @@ Add each new key to `src/Modules/{X}/Modules.{X}/Localization/en-US/{X}Resources
 </data>
 ```
 
-`LocalizedKeyReferenceTests` fails the build if a key is missing from the catalog you named, or if its placeholders need more arguments than you passed. Rules: `.agents/rules/localization.md`.
+`LocalizedKeyReferenceTests` fails the build if a key is missing from the catalog you named, or if its placeholders need more arguments than you passed. Rules: `.claude/rules/localization.md`.
 
 ## Step 3 — Validator (required; same folder)
 

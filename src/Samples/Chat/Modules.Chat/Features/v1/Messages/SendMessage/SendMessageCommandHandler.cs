@@ -106,7 +106,7 @@ public sealed class SendMessageCommandHandler(
         // user's inbox. Chat owns the wording and the link, so Notifications never depends on Chat.
         //
         // Deliberately still on the bus, not the outbox (the documented exception to
-        // .agents/rules/eventing.md): the Notifications handler writes the row AND pushes it over
+        // .claude/rules/eventing.md): the Notifications handler writes the row AND pushes it over
         // SignalR, and a mention that lands in the bell up to OutboxDispatchIntervalSeconds after
         // the message appears in the channel reads as broken. Durability matters less here than
         // anywhere else in the kit — the message itself is already persisted and visible, so a lost

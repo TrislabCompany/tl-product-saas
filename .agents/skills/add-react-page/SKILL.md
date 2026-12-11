@@ -139,7 +139,7 @@ cd clients/{app} && npm run lint && npm run build && npm run test:e2e
 
 `lint` fails on untranslated JSX text in `src/pages` / `src/components`; `build` (`tsc -b`) fails on a key its
 namespace lacks. Neither sees a literal in `aria-label`, `placeholder`, `title` or a `toast("…")`: check those by
-hand (`.agents/rules/frontend/shared.md`, Translations).
+hand (`.claude/rules/frontend/shared.md`, Translations).
 
 ## Checklist
 

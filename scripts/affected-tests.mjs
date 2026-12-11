@@ -12,8 +12,13 @@
 // new folder is tested until it has its rule. A product adds its own folders here (the file is `shared` in
 // template-manifest.yaml).
 import { execFileSync, execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+
+// The scripts' own tests. A product has no template-only test (init-product deletes it), so only those present run.
+const SCRIPT_TESTS = ['affected-tests', 'update-from-template', 'add-module', 'init-product', 'precheck', 'ports']
+  .map((name) => `scripts/${name}.test.mjs`)
+  .filter((file) => existsSync(new URL(`../${file}`, import.meta.url)));
 
 // The parts, in the order they run, each with the commands it runs from the repository root.
 export const PARTS = {
@@ -29,7 +34,7 @@ export const PARTS = {
   admin: ['bash scripts/test-clients.sh admin'],
   dashboard: ['bash scripts/test-clients.sh dashboard'],
   smoke: ['bash scripts/smoke-test.sh'],
-  scripts: ['node --test scripts/affected-tests.test.mjs scripts/update-from-template.test.mjs scripts/add-module.test.mjs scripts/init-product.test.mjs scripts/precheck.test.mjs scripts/ports.test.mjs'],
+  scripts: [`node --test ${SCRIPT_TESTS.join(' ')}`],
 };
 
 // path pattern -> the parts it needs ([] = none, 'all' = every part). `*` matches within one folder, `**` across folders.

@@ -4,7 +4,7 @@ namespace Trislab.Modules.Chat.Services;
 
 /// <summary>
 /// Default mention resolver. Pulls the full user list once and filters in memory — fine for
-/// the scale this starter kit targets and avoids adding a by-username lookup to
+/// the scale this app targets and avoids adding a by-username lookup to
 /// <see cref="IUserService"/> (Identity contract stays unchanged).
 ///
 /// For larger tenants, swap to a targeted lookup via a new IUserService method or a dedicated

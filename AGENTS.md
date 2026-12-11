@@ -21,7 +21,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - a reusable infrastructure module, stamp template or app workflow: `tl-platform`;
   - a repository, environment or hostname: `tl-cloud-infrastructure`;
   - a product idea, plan, decision or hand-off plan: `tl-product-ideas` (private).
-- **Released as:** `template-saas/vX.Y.Z`, each pinning a tested framework version (`docs/template-releases.md`). It is not a package. It is deployed to the sandbox, and a framework release is smoke-tested here before any product takes it.
+- **Released as:** `template-saas/vX.Y.Z`, each pinning a tested framework version (`docs/template-releases.md`). It is not a package and is not deployed anywhere; a framework release is smoke-tested here by `ci / ci` before any product takes it.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `scripts/`, listed in [`scripts/README.md`](scripts/README.md); read it first.
 

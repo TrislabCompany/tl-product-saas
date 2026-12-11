@@ -6,7 +6,7 @@ This is a **standalone Vite app** — not part of a pnpm workspace — so it can
 
 ## Prerequisites
 
-- Node.js 20.19+ or 22.13+
+- Node.js 24, as the images and CI use
 - The API running locally (`dotnet run --project src/Host/App.Api`, on `http://localhost:20102`)
 
 ## Install & run
@@ -22,7 +22,7 @@ npm install --prefix clients/admin   # one-time
 dotnet run --project src/Host/App.AppHost
 ```
 
-Aspire dashboard will expose `tl-admin` on <http://localhost:20107>.
+Aspire dashboard will exposes `app-admin` on <http://localhost:20107>.
 
 ### Option B — run the frontend standalone
 
@@ -86,10 +86,7 @@ src/
 
 ## Authentication flow
 
-1. `POST /api/v1/identity/token/issue` with `{ email, password }` plus `tenant` header.
-2. Access + refresh tokens are stored in `localStorage` (keys prefixed `tl.admin.`).
-3. The API client attaches `Authorization: Bearer <access>` and `tenant: <slug>` on every call.
-4. On `401`, a single-flight refresh call hits `POST /api/v1/identity/token/refresh`, retries the original request, and logs the user out if the refresh fails.
+The browser holds no token. The app's web app (`src/Host/App.Web`) is its backend-for-frontend (BFF): it signs in against the API, keeps and refreshes the tokens, and forwards `/api` with them. The page holds only the httpOnly session cookie `__Host-bff`, and every unsafe call carries `X-CSRF` ([security rules](../../.claude/rules/security.md)).
 
 ## Styling
 

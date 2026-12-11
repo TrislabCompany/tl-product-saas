@@ -68,7 +68,7 @@ public sealed class {Name}Module : IModule
         //
         // Publishing needs no registration at all — the outbox is framework-owned
         // (host calls AddEventingCore once). Inject IOutboxWriter and publish.
-        // Never register a per-module outbox store; see .agents/rules/eventing.md.
+        // Never register a per-module outbox store; see .claude/rules/eventing.md.
 
         builder.Services.AddHealthChecks()
             .AddDbContextCheck<{Name}DbContext>(name: "db:{name}");
@@ -146,7 +146,7 @@ Throws use `.Localized<{Name}Resources>("{Name}.Case", args)` and validators inj
 `IStringLocalizer<{Name}Resources>` (see **add-feature**). Once the module is referenced from
 `App.Api` (Step 4), `Architecture.Tests` picks the catalog up on its own: `CatalogParityTests`
 checks the sl-SI file against the en-US one and `LocalizedKeyReferenceTests` fails on any key the
-code uses that the catalog lacks, which also catches a wrong file name. Rules: `.agents/rules/localization.md`.
+code uses that the catalog lacks, which also catches a wrong file name. Rules: `.claude/rules/localization.md`.
 
 ## Step 4 — Solution + project references
 

@@ -4,8 +4,7 @@
     "title": "App API",
     "description": "The API of the app, a modular monolith built on tl-framework.",
     "license": {
-      "name": "MIT License",
-      "url": "https://opensource.org/licenses/MIT"
+      "name": "Trislab Proprietary License"
     },
     "version": "v1"
   },

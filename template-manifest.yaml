@@ -39,6 +39,7 @@ paths:
   # Maintaining the template itself, and making a product from it
   - { path: template-manifest.yaml, ownership: template-only }
   - { path: scripts/init-product.ps1, ownership: template-only }
+  - { path: scripts/init-product.test.mjs, ownership: template-only }
   - { path: .agents/skills/init-product/**, ownership: template-only }
   - { path: .claude/skills/init-product/**, ownership: template-only }
   - { path: .agents/skills/release-template/**, ownership: template-only }

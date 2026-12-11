@@ -1,6 +1,14 @@
 @Trislab.Api_HostAddress = http://localhost:20102
 
-GET {{Trislab.Api_HostAddress}}/weatherforecast/
+GET {{Trislab.Api_HostAddress}}/healthz
+
+###
+
+GET {{Trislab.Api_HostAddress}}/readyz
+
+###
+
+GET {{Trislab.Api_HostAddress}}/api/health/info
 Accept: application/json
 
 ###

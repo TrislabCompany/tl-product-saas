@@ -30,7 +30,7 @@ This file is owned by the platform and is the same in every template. A product 
 ## Steps
 
 1. **Start clean.** The working tree is clean; fetch, and branch from an up-to-date `main`: `<template>-v<x.y.z>` (for example `template-webapp-v0.2.0`).
-2. **Read `.template-version`.** When it is missing, the repository is **untracked**: ask which template it came from (the `template` of its entry in `catalog/repos.yaml` of `tl-cloud-infrastructure`), and follow [An untracked repository](#an-untracked-repository).
+2. **Read `.template-version`.** When it is missing, the repository is **untracked**: ask which template it came from (the `template` of its product in `catalog/products.yaml` of `tl-cloud-infrastructure`), and follow [An untracked repository](#an-untracked-repository).
 3. **Fetch the template's tags** into their own namespace, never into `refs/tags`:
 
    ```bash

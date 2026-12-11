@@ -2,7 +2,7 @@
 
 The starter of every Trislab SaaS product, and the multi-tenant test app of the framework.
 
-It is a thin multi-tenant host on the packages of [`tl-framework`](https://github.com/TrislabCompany/tl-framework): a .NET 11 API, a migrator, an Aspire AppHost and two React apps (`clients/admin` for the product admin, `clients/dashboard` for the tenant), in English and Slovenian. It holds no framework code: the building blocks, the modules and the React UI are packages at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props` (now `0.4.0`).
+It is a thin multi-tenant host on the packages of [`tl-framework`](https://github.com/TrislabCompany/tl-framework): a .NET 11 API, a migrator, an Aspire AppHost and two React apps (`clients/admin` for the product admin, `clients/dashboard` for the tenant), in English and Slovenian. It holds no framework code: the building blocks, the modules and the React UI are packages at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props`.
 
 ## What is in it
 
@@ -16,7 +16,7 @@ It is a thin multi-tenant host on the packages of [`tl-framework`](https://githu
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template`; the skills are in `.agents/skills/` |
 | CI | `ci / ci`: the tests, the integration tests, the lint of both apps, the image builds, Trivy, and the smoke test: the app starts, migrates and seeds in multi-tenant mode |
 
-It is deployed in the Trislab sandbox, with demo data only. Each framework release is deployed here and smoke-tested before any product takes it.
+It is not deployed anywhere. Each framework release passes `ci / ci`, the smoke test included, here before any product takes it.
 
 ## Run it
 
