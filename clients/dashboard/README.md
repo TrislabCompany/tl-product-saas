@@ -6,7 +6,7 @@ Built with React 19, Vite 8, TypeScript 6, TanStack Query, React Router, Tailwin
 
 ## Prerequisites
 
-- Node.js 20.19+ or 22.13+
+- Node.js 24, as the images and CI use
 - The API running (locally or remote)
 
 ## Install & run
@@ -22,7 +22,7 @@ npm install --prefix clients/dashboard   # one-time
 dotnet run --project src/Host/App.AppHost
 ```
 
-Aspire dashboard exposes `tl-dashboard` on <http://localhost:20106>.
+Aspire dashboard exposes `app-dashboard` on <http://localhost:20106>.
 
 ### Option B — run the frontend standalone
 

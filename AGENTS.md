@@ -21,7 +21,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - a reusable infrastructure module, stamp template or app workflow: `tl-platform`;
   - a repository, environment or hostname: `tl-cloud-infrastructure`;
   - a product idea, plan, decision or hand-off plan: `tl-product-ideas` (private).
-- **Released as:** `template-saas/vX.Y.Z`, each pinning a tested framework version (`docs/template-releases.md`). It is not a package. It is deployed to the sandbox, and a framework release is smoke-tested here before any product takes it.
+- **Released as:** a product releases a tag `vX.Y.Z`, made by the `release` skill. The starter itself is released only with its `release-template` skill, which a product does not have; each of its releases pins a tested framework version. The starter is not a package and is not deployed anywhere; a framework release is smoke-tested in it by `ci / ci` before any product takes it.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `scripts/`, listed in [`scripts/README.md`](scripts/README.md); read it first.
 
@@ -169,7 +169,7 @@ The rules were written inside the framework and mention its `src/BuildingBlocks`
 - **Worktrees and cleanup** follow [Working in c:\tl](#working-in-ctl): one locked worktree per pull request, removed with its branches as soon as it is merged.
 - The PR title is an imperative plain sentence of 72 characters or fewer; it becomes the squash commit. The body follows `.github/pull_request_template.md`.
 - A PR merges with the check `ci / ci` green and one code owner's approval, never your own. The author resolves the threads.
-- Releases of the template are tags `template-saas/vX.Y.Z`, made only by the `template-release` workflow; never a `v*` tag by hand (`release-template` skill). A product made from this starter releases with `vX.Y.Z` tags (`release` skill).
+- A release is a `vX.Y.Z` tag made with the `release` skill. The starter itself never takes a `v*` tag: it is released only with its `release-template` skill, which a product does not have.
 - `.github/workflows/ci.yml` only calls the platform's reusable workflow: never add steps to it other than the test command.
 - Before asking for review, run the `code-reviewer` and `architecture-guard` subagents.
 

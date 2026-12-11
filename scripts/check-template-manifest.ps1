@@ -10,7 +10,8 @@
     - a folder in .agents/skills/ is not listed under `skills`, or a listed skill has no SKILL.md;
     - a skill's front matter does not name the template and its ownership, or its path has another ownership;
     - a skill has no pointer .claude/skills/<name>/SKILL.md with the same front matter, or a pointer has no skill;
-    - the template block of AGENTS.md does not list exactly the `platform` and `shared` skills.
+    - the template block of AGENTS.md does not list exactly the `platform` and `shared` skills;
+    - AGENTS.md, which products keep, names the template's release tags (<template>/v...).
 #>
 [CmdletBinding()]
 param()
@@ -93,6 +94,8 @@ foreach ($pointer in @(Get-ChildItem '.claude/skills' -Directory | ForEach-Objec
 
 # the template block of AGENTS.md
 $agents = Get-Content 'AGENTS.md' -Raw
+# AGENTS.md is `shared`, so it reaches every product, which must never tag a release as the template.
+if ($agents.Contains("$template/v")) { $errors.Add("AGENTS.md names the template's release tags ($template/v...): it is copied into products, which release v* tags") }
 $block = [regex]::Match($agents, '(?s)<!-- template-skills:start -->(.*?)<!-- template-skills:end -->')
 if (-not $block.Success) {
   $errors.Add('AGENTS.md has no template skills block (template-skills:start and template-skills:end)')

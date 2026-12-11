@@ -235,8 +235,8 @@ The table is generated from `src/Host/App.Api/config-manifest.json`; never edit 
 | `OpenApiOptions:Contact:Name` | - | string | - | product | local, dev, test, prod | The contact name shown in the API document. |
 | `OpenApiOptions:Contact:Url` | - | url | - | product | local, dev, test, prod | The contact address shown in the API document. |
 | `OpenApiOptions:Description` | - | string | `The API of the app, a modular monolith built on tl-framework.` | product | local, dev, test, prod | The description shown at the top of the API document. |
-| `OpenApiOptions:License:Name` | - | string | `MIT License` | product | local, dev, test, prod | The license name shown in the API document. |
-| `OpenApiOptions:License:Url` | - | url | `https://opensource.org/licenses/MIT` | product | local, dev, test, prod | The license address shown in the API document. |
+| `OpenApiOptions:License:Name` | - | string | `Trislab Proprietary License` | product | local, dev, test, prod | The license name shown in the API document. |
+| `OpenApiOptions:License:Url` | - | url | - | product | local, dev, test, prod | The license address shown in the API document. |
 | `OpenApiOptions:Title` | - | string | `App API` | product | local, dev, test, prod | The title shown in the API document. |
 | `OpenApiOptions:Version` | - | string | `v1` | product | local, dev, test, prod | The version label shown in the API document. |
 | `OpenApiOptions:Versions` | - | string[] | - | product | local, dev, test, prod | The API versions that get their own document. |

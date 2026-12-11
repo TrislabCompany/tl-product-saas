@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { checkPorts } from './ports.mjs';
 
@@ -59,8 +59,8 @@ test('InvoiceDocuments appears only in tagged lines, its own files and the files
   }
 });
 
-test('init-product moves the ports to the product\'s block', { timeout: 120_000 }, (t) => {
-  // A copy without .git: init-product changes it in place.
+/** A copy of the repository without .git: init-product changes it in place. */
+function copyOfRepository(t) {
   const dir = mkdtempSync(join(tmpdir(), 'init-product-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const all = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -68,9 +68,36 @@ test('init-product moves the ports to the product\'s block', { timeout: 120_000 
     mkdirSync(dirname(join(dir, f)), { recursive: true });
     cpSync(resolve(root, f), join(dir, f));
   }
-  execFileSync('pwsh', ['-NoProfile', '-File', 'scripts/init-product.ps1', '-Keep', 'none', '-Slug', 'demo-app', '-PortBlock', '7'], { cwd: dir, stdio: 'pipe' });
+  return dir;
+}
+
+const init = (dir, keep, ...more) =>
+  execFileSync('pwsh', ['-NoProfile', '-File', 'scripts/init-product.ps1', '-Keep', keep, '-Slug', 'demo-app', '-PortBlock', '7', ...more],
+    { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
+
+test('-Keep takes a comma separated list, as pwsh -File passes it', { timeout: 120_000 }, () => {
+  const out = init(root, 'Files,Notifications', '-DryRun');
+  assert.match(out, /keeping Identity, Multitenancy, Auditing, Files, Notifications; removing/);
+});
+
+test('init-product moves the ports to the product\'s block and leaves no test that fails', { timeout: 120_000 }, async (t) => {
+  const dir = copyOfRepository(t);
+  init(dir, 'none');
   assert.equal(JSON.parse(readFileSync(join(dir, 'ports.json'), 'utf8')).ports.app, 20700);
   assert.match(readFileSync(join(dir, 'docker-compose.yml'), 'utf8'), /^name: demo-app\r?$/m);
   assert.match(readFileSync(join(dir, '.env.example'), 'utf8'), /^POSTGRES_DB=trislab_demo_app\r?$/m);
   assert.deepEqual(checkPorts(dir), []);
+
+  // The tests of the scripts that stay in the product run green.
+  assert.ok(!existsSync(join(dir, 'scripts/init-product.test.mjs')), 'the test of the deleted script stays');
+  const { PARTS } = await import(pathToFileURL(join(dir, 'scripts/affected-tests.mjs')).href);
+  const [command] = PARTS.scripts;
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;   // otherwise the inner runner reports to this one and always exits 0
+  execFileSync(process.execPath, command.split(' ').slice(1), { cwd: dir, env, stdio: 'pipe' });
+});
+
+test('the template release workflow runs only in the template repository', () => {
+  const workflow = readFileSync(resolve(root, '.github/workflows/template-release.yml'), 'utf8');
+  assert.match(workflow, /github\.repository == 'TrislabCompany\/tl-product-saas' &&/);
 });

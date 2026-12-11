@@ -83,7 +83,7 @@ export function ForgotPasswordPage() {
           </div>
           <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70">
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
-            <span>{t("tagline.starterKit")}</span>
+            <span>{t("tagline.product")}</span>
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
           </div>
         </div>

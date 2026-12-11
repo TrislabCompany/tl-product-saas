@@ -965,7 +965,7 @@
     {
       "key": "OpenApiOptions:License:Name",
       "type": "string",
-      "default": "MIT License",
+      "default": "Trislab Proprietary License",
       "setBy": "product",
       "environments": [
         "local",
@@ -978,7 +978,6 @@
     {
       "key": "OpenApiOptions:License:Url",
       "type": "url",
-      "default": "https://opensource.org/licenses/MIT",
       "setBy": "product",
       "environments": [
         "local",

@@ -108,7 +108,8 @@ $sampleFiles = @{
 }
 
 # ---- check the choice --------------------------------------------------------------------------------------------
-$Keep = @($Keep | Where-Object { $_ -and $_ -ne 'none' } | ForEach-Object { $_.Trim() })
+# `pwsh -File` passes a list as one string ("Files,Notifications"), so split it.
+$Keep = @($Keep | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne 'none' } | Select-Object -Unique)
 foreach ($k in $Keep) {
   if ($alwaysKept -contains $k) { Write-Warning "$k is always kept; ignoring it in -Keep."; continue }
   if (-not $modules.Contains($k)) { throw "Unknown module '$k'. Optional modules: $($modules.Keys -join ', '). Always kept: $($alwaysKept -join ', ')." }
