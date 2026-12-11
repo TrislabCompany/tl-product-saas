@@ -1,0 +1,24 @@
+# This repository
+
+> `{{Slug}}`: {{Description}}. A .NET 11 host and two React 19 apps on the packages of `tl-framework` (`README.md`, `docs/`).
+
+## Role
+
+Every Trislab repository states its role in this block, so an agent knows where a change belongs.
+
+- **For:** {{Name}}, a multi-tenant SaaS product: {{Description}}.
+- **Contains:**
+  - the host (`src/Host/App.Api`), the AppHost, and the migrator with its `seed-demo` data (`src/Host/App.DbMigrator`);
+  - the framework modules the product chose, registered, from the `Trislab.Modules.*` packages, and the product's own modules (`src/Modules/`);
+  - the two React apps in `clients/` on `@trislabcompany/framework-ui`, in English and Slovenian;
+  - `scripts/`, `.agents/skills/`, the coding rules in `.claude/rules/` and the smoke test.
+- **Never contains:** framework source (only package references, at one version); another product's code; secrets, customer names or prices; live infrastructure.
+- **A change goes elsewhere when it is:**
+  - a reusable building block or module, or a fix in one: `tl-framework`. It reaches this repository as a version bump;
+  - single-tenant scaffolding: `tl-product-webapp`;
+  - a reusable infrastructure module, stamp template or app workflow: `tl-platform`;
+  - a repository, environment or hostname: `tl-cloud-infrastructure`;
+  - a product idea, plan, decision or hand-off plan: `tl-product-ideas` (private).
+- **Released as:** a tag `vX.Y.Z`, made by the `release` skill.
+- **Skills:** `.agents/skills/`, listed under [Skills](#skills).
+- **Scripts:** `scripts/`, listed in [`scripts/README.md`](scripts/README.md); read it first.

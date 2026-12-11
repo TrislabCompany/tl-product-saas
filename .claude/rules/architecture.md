@@ -36,7 +36,7 @@ Before you write a new entity, module, endpoint group or page, look in the frame
 
 - **One product needs it:** build it here, in this product's own module or feature.
 - **A second product needs the same:** keep building it here, and mark it as a candidate with a comment that names the other product; say so in the PR.
-- **A third product needs it:** stop. Report to the user what can be shared, what stays in each product as a profile, and what moving it to `tl-framework` affects: the products and their migrations, the `.Contracts` and package API, breaking changes and the version, demo data, translations and `init-product` choices. Nothing moves without a yes; the move goes through tl-product-ideas (`propose-shared-capability`).
+- **A third product needs it:** stop. Report to the user what can be shared, what stays in each product as a profile, and what moving it to `tl-framework` affects: the products and their migrations, the `.Contracts` and package API, breaking changes and the version, demo data, translations and `init-repo-setup` choices. Nothing moves without a yes; the move goes through tl-product-ideas (`propose-shared-capability`).
 
 ## The client side of a module (D-45)
 

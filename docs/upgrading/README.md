@@ -25,7 +25,7 @@ The template's `template-manifest.yaml` gives every path one ownership. An updat
 | `platform` | `.github/workflows/*`, `renovate.json`, `CLAUDE.md`, `platform.schema.json`, `scripts/check-template-manifest.ps1`, the update script (`scripts/update-from-template.mjs`), the skills `release` and `update-from-template`, this page | Replaces the file with the template's | Don't edit it; ask the platform team for a change in the template |
 | `shared` | `AGENTS.md` outside its template block, `.claude/rules/`, the other skills, the rest of `docs/`, `src/Host/`, `src/Directory.*.props` (the framework version), `src/Tests/`, `clients/` | Merges the template's change into your file and lists every conflict | Adapt it as you need; resolve the listed conflicts in the PR |
 | `product` | `src/Modules/`, a kept sample in `src/Samples/`, `README.md`, `CODEOWNERS`, `platform.yaml`, the clients' `package.json` and lockfiles | Nothing; the template's change is shown in the PR as a suggestion | Yours |
-| `template-only` | The template's release skill and notes, `init-product` and `template-manifest.yaml` | Never copied | — |
+| `template-only` | The template's release skill and notes, `init-repo-setup` and `template-manifest.yaml` | Never copied | — |
 
 ## Your own skills
 

@@ -20,15 +20,15 @@ When you add a file, give it a rule first. Choose by who changes it after the re
 
 - `platform`: the platform team, and the product must take every change as it is;
 - `shared`: a starting point the product team may adapt;
-- `product`: the product's own from the first day. The samples in `src/Samples/` are `product`: `init-product` removes the ones a product does not keep, and one it keeps is the product's;
+- `product`: the product's own from the first day. The samples in `src/Samples/` are `product`: `init-repo-setup` removes the ones a product does not keep, and one it keeps is the product's;
 - `template-only`: about maintaining the template, or only needed to make a repository from it;
-- `sample`: sample content that `init-product` always deletes and an update never copies. None today.
+- `sample`: sample content that `init-repo-setup` always deletes and an update never copies. None today.
 
-The rules of `template-only` and `sample` come first in `template-manifest.yaml`, because the first matching rule wins. `scripts/init-product.ps1` finds the paths to delete by these classes and has no list of its own.
+The rules of `template-only` and `sample` come first in `template-manifest.yaml`, because the first matching rule wins. `scripts/init-repo-setup.ps1` finds the paths to delete by these classes and has no list of its own.
 
 ## The init script
 
-`pwsh scripts/init-product.ps1 -Keep <modules> -Slug <id> -PortBlock <n>` turns a new copy of the template into a product ([init-product skill](../.agents/skills/init-product/SKILL.md)). A change to the template must keep it working:
+`pwsh scripts/init-repo-setup.ps1 -Name <name> -Description <line> -Keep <modules> -PortBlock <n>` turns a new copy of the template into a product ([init-repo-setup skill](../.agents/skills/init-repo-setup/SKILL.md)). A change to the template must keep it working:
 
 - A line, a block or a file that belongs to a removable module (SubscriptionsUsage, Files, Notifications, Webhooks, Catalog, Tickets, Chat) carries the tag `[module:<Name>]`, or sits between `[module:<Name>:begin]` and `[module:<Name>:end]`, in a comment of the language of its file. Without the tag, removing the module leaves a broken build.
 - A new module that a product may leave out: add it to the table at the top of the script (its kind and what it needs), tag its lines, and for a sample list the files it owns outside `src/Samples/<Name>`.

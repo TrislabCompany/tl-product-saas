@@ -6,13 +6,13 @@
 
 The same block starts the `AGENTS.md` of every Trislab repository, so an agent in any of them knows where a change belongs.
 
-- **For:** the thin multi-tenant starter and the framework's multi-tenant test app. Onboarding copies it into each SaaS product repository, where `init-product` keeps the modules the product chooses.
+- **For:** the thin multi-tenant starter and the framework's multi-tenant test app. Onboarding copies it into each SaaS product repository, where `init-repo-setup` keeps the modules the product chooses.
 - **Contains:**
   - the host (`src/Host/App.Api`), the AppHost, and the migrator with its `seed-demo` data (`src/Host/App.DbMigrator`);
   - every framework module that supports multi-tenant mode, registered, from the `Trislab.Modules.*` packages;
   - the samples Catalog, Tickets and Chat (`src/Samples/`), with their tests;
   - the two React apps in `clients/` on `@trislabcompany/framework-ui`, in English and Slovenian; the dashboard's identity pages come from `@trislabcompany/module-identity`;
-  - `scripts/init-product.ps1`, `template-manifest.yaml`, `.agents/skills/`, the coding rules and the smoke test.
+  - `scripts/init-repo-setup.ps1`, `template-manifest.yaml`, `.agents/skills/`, the coding rules and the smoke test.
 - **Never contains:** framework source (only package references, at one version); a product's own features; Trislab-only code; customer names, secrets or prices; live infrastructure.
 - **A change goes elsewhere when it is:**
   - a reusable building block or module, or a fix in one: `tl-framework`. It reaches this repository as a version bump;
@@ -80,8 +80,8 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 | `src/Samples/{Name}` | The samples Catalog, Tickets and Chat, each a runtime project, its `.Contracts` and its tests: patterns to copy. They are modules of this host like any other. |
 | `src/Tests/` | `Architecture.Tests` (NetArchTest) and `Integration.Tests` (Testcontainers, needs Docker). |
 | `clients/admin`, `clients/dashboard` | The two React apps, each with its Dockerfile, which builds the app and the web app with the repository root as context. |
-| `scripts/` | `add-module.mjs`, `init-product.ps1`, `affected-tests.mjs`, `smoke-test.sh`, `test-clients.sh`, `check-template-manifest.ps1`, `update-from-template.mjs` ([scripts/README.md](scripts/README.md)). |
-| `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)). Deleted by `init-product`. |
+| `scripts/` | `add-module.mjs`, `init-repo-setup.ps1`, `affected-tests.mjs`, `smoke-test.sh`, `test-clients.sh`, `check-template-manifest.ps1`, `update-from-template.mjs` ([scripts/README.md](scripts/README.md)). |
+| `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)). Deleted by `init-repo-setup`. |
 | `docs/` | Getting started, architecture, configuration, deployment, modules, packages, template releases. |
 | `platform.yaml`, `.github/workflows/` | The images and app sizing for the platform; `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`, and `template-update.yml`, which opens the next template update every day. |
 
@@ -128,7 +128,7 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 9. **Frontend:** pass per-call data through `mutate(arg)`, never through state the mutation callbacks close over. Every text is in both languages, from `@trislabcompany/framework-ui`.
 10. **Colours only in a `theme.css`.** The front ends use the theme's variables; a product restyles itself in `clients/<app>/src/styles/theme.css`, and `scripts/test-clients.sh` fails on a raw colour ([docs/theme.md](docs/theme.md)).
 11. **Docs travel with the change**: a change to a setting, a module, an endpoint the front ends use or the way the product runs isn't done until `README.md` and `docs/` match it.
-12. **Tags `[module:<Name>]`** in code mark what `init-product` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
+12. **Tags `[module:<Name>]`** in code mark what `init-repo-setup` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
 13. **Reuse first, share at three (D-45).** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
 14. **Ports come from `ports.json`.** A pull request that adds or changes a local port or a service updates `ports.json`, the configuration that uses it, `scripts/ports.mjs` and `docs/local-ports.md`; `node scripts/ports.mjs` fails on any other fixed port (the precheck, and `ci / ci` except on a pull request of only documentation).
 15. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never a re-run without an edit, never the whole suite locally, at most two heavy runs at once on the machine: .NET integration tests, Playwright suites, image builds, `docker compose up --build`; unit tests, lint and type checks run freely (`testing.md`).
@@ -201,7 +201,7 @@ Owned by the template. Every `update-from-template` PR rewrites this block; don'
 
 ### Template-only skills
 
-Only in the template repository; `init-product` removes them: `init-product` (turn a new copy into a product) and `release-template` (release the template).
+Only in the template repository; `init-repo-setup` removes them: `init-repo-setup` (turn a new copy into a product) and `release-template` (release the template).
 
 ### Project skills
 
