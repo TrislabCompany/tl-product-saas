@@ -3,15 +3,15 @@
 #   platform       copied over the product's file on every update; the product never edits it
 #   shared         the template's change is 3-way merged into the product's file; conflicts are listed
 #   product        never touched; the template's change is shown as a suggestion
-#   template-only  never copied to a product repository; scripts/init-product.ps1 deletes it
-#   sample         the template's sample content, shown in the template, deleted by init-product, never copied to a product
+#   template-only  never copied to a product repository; scripts/init-repo-setup.ps1 deletes it
+#   sample         the template's sample content, shown in the template, deleted by init-repo-setup, never copied to a product
 # The first rule whose pattern matches a path wins. `*` matches within one folder, `**` across folders.
 # So the rules of a narrower class come before `.github/workflows/*`, `scripts/**`, `src/**` and the others.
 # scripts/check-template-manifest.ps1 (run by ci / ci) fails when a tracked file matches no rule.
 #
-# The samples Catalog, Tickets and Chat (src/Samples/**) are `product`: init-product removes the ones a product does
+# The samples Catalog, Tickets and Chat (src/Samples/**) are `product`: init-repo-setup removes the ones a product does
 # not keep, and a product that keeps one owns it from then on. Each rule is written on one line:
-# scripts/init-product.ps1 reads the template-only rules from here.
+# scripts/init-repo-setup.ps1 reads the template-only rules from here.
 template: template-saas
 
 # The template's skills, in .agents/skills/<name>/. Any other folder there is a project skill,
@@ -22,7 +22,7 @@ skills:
   release: platform
   update-from-template: platform
   release-template: template-only
-  init-product: template-only
+  init-repo-setup: template-only
   add-entity: shared
   add-feature: shared
   add-full-slice: shared
@@ -38,10 +38,11 @@ skills:
 paths:
   # Maintaining the template itself, and making a product from it
   - { path: template-manifest.yaml, ownership: template-only }
-  - { path: scripts/init-product.ps1, ownership: template-only }
-  - { path: scripts/init-product.test.mjs, ownership: template-only }
-  - { path: .agents/skills/init-product/**, ownership: template-only }
-  - { path: .claude/skills/init-product/**, ownership: template-only }
+  - { path: scripts/init-repo-setup.ps1, ownership: template-only }
+  - { path: scripts/init-repo-setup.test.mjs, ownership: template-only }
+  - { path: scripts/init/**, ownership: template-only }
+  - { path: .agents/skills/init-repo-setup/**, ownership: template-only }
+  - { path: .claude/skills/init-repo-setup/**, ownership: template-only }
   - { path: .agents/skills/release-template/**, ownership: template-only }
   - { path: .claude/skills/release-template/**, ownership: template-only }
   - { path: docs/template-releases.md, ownership: template-only }

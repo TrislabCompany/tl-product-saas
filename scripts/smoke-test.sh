@@ -5,7 +5,7 @@
 # It starts a throw-away Postgres, runs the real migrator (`apply --seed`, then `seed-demo`), starts the
 # real API, waits for /readyz, signs in as the demo admin of two tenants and reads the demo data of the
 # samples Catalog and Tickets, so a broken migration, a missing seed or a module that does not start
-# fails here. A product that removed a sample has the matching check removed by init-product.
+# fails here. A product that removed a sample has the matching check removed by init-repo-setup.
 #
 #   bash scripts/smoke-test.sh        # needs Docker, the .NET SDK, Node and, for the packages, PACKAGES_TOKEN
 #

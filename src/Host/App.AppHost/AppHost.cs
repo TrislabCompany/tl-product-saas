@@ -37,7 +37,7 @@ var postgresServer = builder.AddPostgres("postgres", port: Port("apphost_postgre
         .WithHostPort(Port("pgadmin"))
         .WithLifetime(ContainerLifetime.Persistent));
 
-// The same database name as the compose run's POSTGRES_DB, which init-product writes (scripts/ports.mjs).
+// The same database name as the compose run's POSTGRES_DB, which init-repo-setup writes (scripts/ports.mjs).
 var database = "trislab_" + product.Replace("tl-product-", string.Empty, StringComparison.Ordinal).Replace('-', '_');
 var postgres = postgresServer.AddDatabase("tl-db", database);
 

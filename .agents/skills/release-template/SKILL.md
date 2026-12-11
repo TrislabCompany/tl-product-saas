@@ -36,7 +36,7 @@ Prepares one release of this template. Only in the template repository: this ski
    - **Changes by ownership:** `platform`, `shared`, `product`, `template-only`, each with what changed and the PR;
    - **Upgrade steps:** what `update-from-template` or the team does by hand, in order, or "none".
 6. **Add the release** to the table in [docs/template-releases.md](../../../docs/template-releases.md#releases).
-7. **Run the checks:** `pwsh scripts/check-template-manifest.ps1`, `dotnet test src/App.slnx` and `bash scripts/smoke-test.sh`. Fix every failure. Check that `pwsh scripts/init-product.ps1 -Keep none -DryRun` still runs: a new tagged line, a new module or a new template-only path must be known to it.
+7. **Run the checks:** `pwsh scripts/check-template-manifest.ps1`, `dotnet test src/App.slnx` and `bash scripts/smoke-test.sh`. Fix every failure. Check that `pwsh scripts/init-repo-setup.ps1 -Name Check -Description "Dry run" -Keep none -DryRun` still runs: a new tagged line, a new module or a new template-only path must be known to it.
 8. **Open the PR** titled `<template> vX.Y.Z`, with the notes as its body. Nothing else is done by hand: once it is merged and `ci` passes on the merge commit, the `template-release` workflow ([.github/workflows/template-release.yml](../../../.github/workflows/template-release.yml)) tags it and publishes the GitHub Release.
 
 ## tag

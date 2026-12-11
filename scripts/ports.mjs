@@ -3,7 +3,7 @@
 // repeat them, and this script keeps the two equal.
 //
 //   node scripts/ports.mjs             # checks, as ci / ci and scripts/precheck.mjs do
-//   node scripts/ports.mjs --block <n> # moves everything to block n (scripts/init-product.ps1)
+//   node scripts/ports.mjs --block <n> # moves everything to block n (scripts/init-repo-setup.ps1)
 //
 // A new service gets its position below and its places in REPEATS.
 import { execFileSync } from 'node:child_process';

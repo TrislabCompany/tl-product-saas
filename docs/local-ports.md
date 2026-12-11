@@ -10,7 +10,7 @@ How many products run on one machine at the same time with `docker compose`, wit
 | The database `trislab_<slug>` | `POSTGRES_DB` and `DATABASE_URL` in `.env`; the AppHost derives it from the name | `trislab_saas` |
 | A port block: every port on your machine | `ports.json` at the repository root | The starter's block |
 
-`init-product` writes all of them from the product's id and port block (`-Slug`, `-PortBlock`). Copy `.env.example` to `.env` again after it changes.
+`init-repo-setup` writes all of them from the product's id and port block (`-Name`, `-Slug`, `-PortBlock`). Copy `.env.example` to `.env` again after it changes.
 
 ## 2. The ports
 

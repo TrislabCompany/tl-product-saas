@@ -17,7 +17,7 @@ namespace App.DbMigrator.DemoSeed;
 /// draft. Every name, number and account is invented; the tax number only passes the checksum. It runs once per
 /// tenant: a document means the data is there, and every step before the first document is safe to repeat, so a half-run
 /// (a failure after the issuer, the customers or the items) is finished by the next run, never duplicated. The parties come first (PartiesDemoData), because a customer is
-/// a profile on a party. init-product deletes this file with the module.
+/// a profile on a party. init-repo-setup deletes this file with the module.
 /// </summary>
 internal static class InvoiceDocumentsDemoData
 {

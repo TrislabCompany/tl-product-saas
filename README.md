@@ -12,7 +12,7 @@ It is a thin multi-tenant host on the packages of [`tl-framework`](https://githu
 | The migrator | `src/Host/App.DbMigrator` migrates every module and seeds; `seed-demo` creates the demo tenants `trislab` and `example` with users, roles and the samples' data |
 | The samples | `src/Samples/`: Catalog, Tickets and Chat, with their tests, as patterns to copy; they are modules of this host |
 | The React apps | `clients/admin` and `clients/dashboard`, with i18n from `@trislabcompany/framework-ui` |
-| `init-product` | `pwsh scripts/init-product.ps1`: a new product keeps only the modules it chooses; the rest is removed at creation, samples included |
+| `init-repo-setup` | `pwsh scripts/init-repo-setup.ps1`: a new product keeps only the modules it chooses; the rest is removed at creation, samples included |
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template`; the skills are in `.agents/skills/` |
 | CI | `ci / ci`: the tests, the integration tests, the lint of both apps, the image builds, Trivy, and the smoke test: the app starts, migrates and seeds in multi-tenant mode |
 
@@ -33,7 +33,7 @@ dotnet run --project src/Host/App.AppHost
 
 ## Make a product from it
 
-Onboarding copies this repository into the product's repository at a template release (`template-saas/vX.Y.Z`). The first pull request runs `init-product` with the modules the product keeps ([the skill](.agents/skills/init-product/SKILL.md)). From then on, scaffolding changes arrive as `update-from-template` pull requests and framework upgrades as Renovate pull requests ([docs/upgrading/README.md](docs/upgrading/README.md)).
+Onboarding copies this repository into the product's repository at a template release (`template-saas/vX.Y.Z`). The first pull request runs `init-repo-setup` with the modules the product keeps ([the skill](.agents/skills/init-repo-setup/SKILL.md)). From then on, scaffolding changes arrive as `update-from-template` pull requests and framework upgrades as Renovate pull requests ([docs/upgrading/README.md](docs/upgrading/README.md)).
 
 ## Documents
 

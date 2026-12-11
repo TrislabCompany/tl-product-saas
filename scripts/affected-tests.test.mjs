@@ -60,9 +60,10 @@ test('files that app-ci, their own workflow or the manifest check cover run no t
   );
 });
 
-test('the init-product script and its test run the scripts tests', () => {
-  assert.deepEqual(parts('scripts/init-product.ps1'), ['scripts']);
-  assert.deepEqual(parts('scripts/init-product.test.mjs'), ['scripts']);
+test('the init-repo-setup script and its test run the scripts tests', () => {
+  assert.deepEqual(parts('scripts/init-repo-setup.ps1'), ['scripts']);
+  assert.deepEqual(parts('scripts/init-repo-setup.test.mjs'), ['scripts']);
+  assert.deepEqual(parts('scripts/init/readme.template', 'scripts/init/agents-header.template'), ['scripts']);
 });
 
 test('each part names the first path that needs it', () => {

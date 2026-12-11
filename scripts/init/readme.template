@@ -1,0 +1,35 @@
+# {{Name}}
+
+{{Description}}.
+
+A multi-tenant SaaS product on the packages of [`tl-framework`](https://github.com/TrislabCompany/tl-framework): a .NET 11 API, a migrator, an Aspire AppHost and two React apps (`clients/admin` for the product admin, `clients/dashboard` for the tenant), in English and Slovenian. The building blocks, the modules and the React UI are packages at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props`.
+
+## Run it
+
+You need Docker, the .NET SDK in `global.json` and Node 24, and a token with `read:packages`, because the Trislab packages are on GitHub Packages:
+
+```sh
+export PACKAGES_TOKEN=<a personal token with read:packages>
+npm --prefix clients/admin install
+npm --prefix clients/dashboard install
+dotnet run --project src/Host/App.AppHost
+```
+
+The dashboard runs on http://localhost:{{DashboardPort}} and the admin console on http://localhost:{{AdminPort}} (the product's port block, `ports.json`). [docs/getting-started.md](docs/getting-started.md) has the details: Docker Compose, the demo accounts, the tests.
+
+## Documents
+
+| Document | What |
+| --- | --- |
+| [docs/getting-started.md](docs/getting-started.md) | Run it, sign in, test it |
+| [docs/architecture.md](docs/architecture.md) | How the host is built |
+| [docs/modules.md](docs/modules.md) | The modules, adding and deleting one |
+| [docs/packages.md](docs/packages.md) | How the framework packages are used here |
+| [docs/theme.md](docs/theme.md) | The look of the front ends and the one file that restyles the product |
+| [docs/configuration.md](docs/configuration.md) | The settings of the API |
+| [docs/local-ports.md](docs/local-ports.md) | Many products side by side: port blocks, the database, a shared Postgres |
+| [docs/deployment.md](docs/deployment.md) | Images, migrations, deploy and release |
+| [docs/upgrading/README.md](docs/upgrading/README.md) | Taking a new release of the template this repository started from |
+| [AGENTS.md](AGENTS.md) | The guide for coding agents |
+
+The repository is public. Its code is proprietary ([LICENSE](LICENSE)).
