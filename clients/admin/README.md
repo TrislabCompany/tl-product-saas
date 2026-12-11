@@ -22,7 +22,7 @@ npm install --prefix clients/admin   # one-time
 dotnet run --project src/Host/App.AppHost
 ```
 
-Aspire dashboard will exposes `app-admin` on <http://localhost:20107>.
+Aspire dashboard exposes `app-admin` on <http://localhost:20107>.
 
 ### Option B — run the frontend standalone
 

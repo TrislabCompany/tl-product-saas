@@ -40,7 +40,7 @@ test.describe("login — page chrome", () => {
     await setConfig(page, true);
   });
 
-  test("renders the Trislab logo lockup with the .NET 11 caption", async ({ page }) => {
+  test("renders the Trislab logo lockup with the multi-tenant starter caption", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByText("Trislab").first()).toBeVisible();
     await expect(page.getByText(/Multi-tenant SaaS starter/i)).toBeVisible();
