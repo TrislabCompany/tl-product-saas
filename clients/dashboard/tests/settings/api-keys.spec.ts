@@ -3,7 +3,7 @@ import { mockJsonResponse } from "../helpers/api-mocks";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { grantPermissions, installShellMocks, paged } from "../helpers/shell-mocks";
 
-// The API keys settings tab: the tenant's service accounts and their keys (D-46). A key's secret is shown once,
+// The API keys settings tab: the tenant's service accounts and their keys. A key's secret is shown once,
 // right after it is created; the page keeps it nowhere else.
 
 const VIEW = "Permissions.ServiceAccounts.View";

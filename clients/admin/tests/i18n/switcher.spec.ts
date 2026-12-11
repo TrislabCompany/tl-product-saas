@@ -6,7 +6,7 @@ import { mockJsonResponse } from "../helpers/api-mocks";
 // Task 10 — the topbar language switcher. Switching to Slovenščina must:
 //  (a) localize the UI in place (the "Language" section label becomes "Jezik"),
 //  (b) PUT the chosen locale to /identity/profile, and
-//  (c) renew nothing else: the token carries no language (D-46), and the BFF holds it.
+//  (c) renew nothing else: the token carries no language, and the BFF holds it.
 
 test.beforeEach(async ({ page }) => {
   await seedAuthedSession(page, { ...TEST_USER, permissions: [...ADMIN_PERMS] });

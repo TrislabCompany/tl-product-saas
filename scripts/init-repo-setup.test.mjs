@@ -149,6 +149,7 @@ test('init-repo-setup gives the copy its own identity and leaves no name of the 
   // Nothing a product keeps names the private planning repository, in Markdown or in code comments.
   for (const f of walk(dir).filter((x) => /\.(md|cs|csproj|ts|tsx|yml|yaml|json|template)$/.test(x) && !x.endsWith('package-lock.json') && x !== 'docs/upgrading/README.md' && !x.startsWith('docs/upgrading/template-v'))) {
     assert.doesNotMatch(read(f), /tl-product-ideas/, `${f} names a private repository`);
+    assert.doesNotMatch(read(f), /\bD-\d{2}\b/, `${f} cites a decision number a developer cannot open`);
   }
   // No project reference to a sample folder that is not there: a tagged line goes with its module.
   for (const f of walk(dir).filter((x) => /\.(csproj|slnx)$/.test(x))) {

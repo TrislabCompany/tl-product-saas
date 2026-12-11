@@ -3,7 +3,7 @@ import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks, ADMIN_PERMS, paged } from "../helpers/shell-mocks";
 import { mockJsonResponse } from "../helpers/api-mocks";
 
-// Impersonation only reads and needs the user's approval (D-44): the operator requests access with a reason,
+// Impersonation only reads and needs the user's approval: the operator requests access with a reason,
 // the user answers in the dashboard, and only an approved request starts, once, from the tenant's page.
 
 const TENANT_ID = "acme";

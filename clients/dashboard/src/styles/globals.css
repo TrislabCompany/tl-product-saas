@@ -7,7 +7,7 @@
 @import "@trislabcompany/framework-ui/fonts.css";
 @import "./starter/theme.css";
 @import "./theme.css";
-/* framework-ui's components and module-identity's pages (the identity pages, D-46): their classes, built from
+/* framework-ui's components and module-identity's pages (the identity pages): their classes, built from
    the packages, and the theme's variables as Tailwind colours. The app's own mapping below has the last word. */
 @import "@trislabcompany/framework-ui/tailwind.css";
 @import "@trislabcompany/module-identity/tailwind.css";

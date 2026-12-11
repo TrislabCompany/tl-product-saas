@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 /**
  * Seed an authenticated session before React boots, so tests targeting protected routes don't bounce to /login.
  *
- * The browser holds no token (D-46): the web app's BFF keeps the session, and the app asks `GET /bff/session` whether
+ * The browser holds no token: the web app's BFF keeps the session, and the app asks `GET /bff/session` whether
  * there is one, then who the user is (`GET /identity/me`, mockMe) and what they may do (`GET /identity/permissions`:
  * installShellMocks stubs it with SHELL_PERMISSIONS; permission-gated specs re-mock it with the grants they need, see
  * tests/system/trash.spec.ts).
@@ -63,7 +63,7 @@ export async function seedAuthedSession(page: Page, user: SeededUser) {
 }
 
 /**
- * Who the user is comes from GET /identity/me (D-46). Answer it with the seeded user (and, while impersonating, the
+ * Who the user is comes from GET /identity/me. Answer it with the seeded user (and, while impersonating, the
  * operator), so every spec that seeds a session sees its name.
  */
 export async function mockMe(page: Page, user: SeededUser, actor?: { userId: string; tenant: string; name: string }) {

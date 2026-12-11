@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// D-48: the app installs framework-ui's reporter at start-up, so an error the browser hits reaches the BFF's
+// The app installs framework-ui's reporter at start-up, so an error the browser hits reaches the BFF's
 // /bff/client-errors (CSRF header, small JSON body) and, from there, the logs. Nothing else is sent.
 
 test.describe("front-end error reporting", () => {

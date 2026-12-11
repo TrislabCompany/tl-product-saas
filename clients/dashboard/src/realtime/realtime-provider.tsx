@@ -28,7 +28,7 @@ type Listener = (payload: unknown) => void;
 
 /**
  * Opens a single shared SignalR connection to /api/v1/realtime/hub, on this origin: the browser sends the BFF's
- * cookie and the BFF adds the session's token (D-46), so no token is in the page. Reconnect with backoff [2s, 5s,
+ * cookie and the BFF adds the session's token, so no token is in the page. Reconnect with backoff [2s, 5s,
  * 10s, 30s]; signed out, it stops and is rebuilt when a session starts. Components subscribe via the
  * `on(event, handler)` hook.
  *

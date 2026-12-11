@@ -3,7 +3,7 @@ import { mockBffSession, mockMe, seedAuthedSession, TEST_USER } from "../helpers
 import { ADMIN_PERMS, installAdminShellMocks } from "../helpers/shell-mocks";
 
 // At start the console asks its web app's BFF whether this browser has a session (GET /bff/session); the browser
-// holds only the BFF's httpOnly cookie, never a token (D-46). The BFF refreshes the tokens itself:
+// holds only the BFF's httpOnly cookie, never a token. The BFF refreshes the tokens itself:
 //   • a session → the app reads who the user is and stays signed in, with nothing in its storage;
 //   • none, or a session the API no longer takes → /login, without flashing the console;
 //   • after a single sign-on, a pending authenticator code → the code step.

@@ -23,7 +23,7 @@ export const SHELL_PERMISSIONS = [
   "Permissions.Notifications.Inbox.View",
   "Permissions.Chat.Channels.View",
   "Permissions.Billing.View",
-  // The access requests notice (D-44): every user answers requests to impersonate them.
+  // The access requests notice: every user answers requests to impersonate them.
   "Permissions.Impersonation.Respond",
 ];
 

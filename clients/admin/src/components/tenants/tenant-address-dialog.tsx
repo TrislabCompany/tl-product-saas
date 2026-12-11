@@ -60,7 +60,7 @@ type DialogProps = {
 type Done = { title: string; description?: string };
 
 /**
- * Gives a tenant an Admin again, when its customer has lost every way in (D-44): an active member with the address
+ * Gives a tenant an Admin again, when its customer has lost every way in: an active member with the address
  * becomes Admin, or the address is invited as Admin. The tenant's active Admins are e-mailed and the tenant's audit
  * trail records it, so check with the customer first.
  */

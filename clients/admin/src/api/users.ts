@@ -45,7 +45,7 @@ const IDENTITY = "/api/v1/identity";
  */
 export type MeDto = Schemas["MeDto"];
 
-/** Who the signed-in user is in the token's tenant; the access token carries only ids (D-46). */
+/** Who the signed-in user is in the token's tenant; the access token carries only ids. */
 export async function getMe(): Promise<MeDto> {
   return apiFetch<MeDto>(`${IDENTITY}/me`);
 }

@@ -19,7 +19,7 @@ import {
   type PendingSso,
 } from "@/auth/auth-context";
 
-// No token in the browser (D-46). framework-ui's SessionProvider reads the session through the dashboard's BFF: who
+// No token in the browser. framework-ui's SessionProvider reads the session through the dashboard's BFF: who
 // the user is (/identity/me) and what they may do (/identity/permissions), the same session module-identity's pages
 // read. This provider adds what the dashboard needs on top: the sign-in steps, the tenant choice and switch, the
 // end of an impersonation, and the store the code outside React reads (session-store.ts).

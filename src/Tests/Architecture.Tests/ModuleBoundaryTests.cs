@@ -5,7 +5,7 @@ using Xunit;
 namespace Architecture.Tests;
 
 /// <summary>
-/// The module boundary rules for module boundaries, from the framework's <c>Trislab.Framework.Testing</c>, on every module the
+/// The module boundary rules, from the framework's <c>Trislab.Framework.Testing</c>, on every module the
 /// host references: the framework's, the samples and the product's own (src/Modules, docs/modules.md). A module
 /// owns the schema in the <c>Schema</c> constant of its DbContext, and uses another module only through that
 /// module's <c>.Contracts</c>. This project references the host, so every module's runtime assembly is in its output.

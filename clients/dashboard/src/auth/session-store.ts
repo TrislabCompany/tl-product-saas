@@ -1,5 +1,5 @@
 /**
- * Who is signed in, as the BFF and `GET /identity/me` said (D-46: no token in the browser). The session itself is the
+ * Who is signed in, as the BFF and `GET /identity/me` said (no token in the browser). The session itself is the
  * BFF's httpOnly cookie, which no script reads; this holds only what the app shows and gates on, in memory, and a
  * reload asks `/bff/session` again (auth-provider.tsx). The code outside React (the API client, the realtime hub, the
  * SSE stream) reads it and subscribes to it.

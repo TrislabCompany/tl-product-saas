@@ -105,7 +105,7 @@ The `SseProvider` in `src/sse/sse-context.tsx` is mounted inside `AppShell`, so 
 
 ## Authentication flow
 
-No token in the browser (D-46). The web app's BFF keeps the tokens in its session and gives the browser an
+No token in the browser. The web app's BFF keeps the tokens in its session and gives the browser an
 httpOnly cookie; it refreshes the tokens, and revokes the session at sign-out (`POST /bff/logout`). The app
 asks `GET /bff/session` at start, then `GET /identity/me` and `GET /identity/permissions`. `apiFetch` sends
 the cookie and `X-CSRF` on every call; a `401` ends the session. A single sign-on starts at

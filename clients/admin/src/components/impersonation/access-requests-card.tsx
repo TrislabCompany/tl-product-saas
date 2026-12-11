@@ -63,7 +63,7 @@ function RequestRow({ request: r }: { request: ImpersonationRequestDto }) {
   const { t } = useTranslation("impersonation");
   const key = statusKey(IMPERSONATION_REQUEST_STATUS_KEYS, r.status);
 
-  // The BFF keeps the impersonation's token in its session and the browser never holds it (D-46): the start is
+  // The BFF keeps the impersonation's token in its session and the browser never holds it: the start is
   // recognised there, then the BFF hands the impersonation over to the dashboard's BFF with a one-time code, which this
   // page posts to it in a form. The browser lands on the dashboard as the user, read only.
   const start = useMutation({

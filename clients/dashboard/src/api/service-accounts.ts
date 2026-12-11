@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api-client";
 import type { components } from "./generated/schema";
 
-// Machines use service accounts (D-46, the framework's Identity module): a tenant's admin creates one with roles and
+// Machines use service accounts (the framework's Identity module): a tenant's admin creates one with roles and
 // gives it API keys. A key's secret, `tlk_<prefix>_<secret>`, is shown once, when it is created; the API keeps only
 // its hash. A machine exchanges the key for a short access token at `POST /api/v1/identity/token/key`.
 

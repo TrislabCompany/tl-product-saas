@@ -1,5 +1,5 @@
 # The admin image: the admin console's build, served by the web app (src/Host/App.Web), which is also its
-# backend-for-frontend (BFF, D-46). Stage 1 builds dist/ with npm. Stage 2 publishes the web app with the .NET SDK.
+# backend-for-frontend (BFF). Stage 1 builds dist/ with npm. Stage 2 publishes the web app with the .NET SDK.
 # Stage 3 is the chiseled ASP.NET runtime: no shell, no package manager, a non-root user, on port 8080, with the build
 # in wwwroot, Bff__App=admin and its own prefix in the cache. The base images are pinned by digest; Renovate bumps them from roadmap phase 12
 # on. The build context is the repository root (platform.yaml). The framework's npm and NuGet packages come from

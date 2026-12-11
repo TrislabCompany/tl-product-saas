@@ -6,7 +6,7 @@ import { issueToken, OperatorOnlyError } from "@/auth/api";
 import { getMe, getMyPermissions, type MeDto } from "@/api/users";
 import { AuthContext, type AuthContextValue, type AuthUser } from "@/auth/auth-context";
 
-// No token in the browser (D-46): the console's web app, its BFF, keeps the tokens in its session and gives the
+// No token in the browser: the console's web app, its BFF, keeps the tokens in its session and gives the
 // browser an httpOnly cookie. Who the user is comes from /api/v1/identity/me and what they may do from
 // /api/v1/identity/permissions, read at start and after every sign-in.
 

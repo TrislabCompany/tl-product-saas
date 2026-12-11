@@ -25,7 +25,7 @@ type Listener = (payload: unknown) => void;
 
 /**
  * RealtimeProvider — single shared SignalR connection to /api/v1/realtime/hub, on this origin: the browser sends the
- * BFF's cookie and the BFF adds the session's token (D-46). Reconnect with backoff [2s, 5s, 10s, 30s].
+ * BFF's cookie and the BFF adds the session's token. Reconnect with backoff [2s, 5s, 10s, 30s].
  * Admin only wires NotificationCreated today; the dashboard's variant subscribes
  * to chat events too. Re-runs on every change of the session, so a sign-in or sign-out
  * cleanly tears down and rebuilds.

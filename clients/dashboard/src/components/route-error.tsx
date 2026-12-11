@@ -21,7 +21,7 @@ export function RouteError() {
   const error = useRouteError();
   const navigate = useNavigate();
 
-  // A render error the router caught never reaches the window's error event: report it (D-48).
+  // A render error the router caught never reaches the window's error event: report it.
   useEffect(() => {
     if (!isRouteErrorResponse(error)) reportRenderError(clientErrorReporter)(error);
   }, [error]);

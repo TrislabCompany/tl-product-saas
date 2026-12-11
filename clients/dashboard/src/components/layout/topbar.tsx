@@ -274,7 +274,7 @@ export function Topbar() {
       // The save rotated the concurrency stamp, so the cached tag is spent. Refetch it, or the
       // settings form would seed from the old tag and its first save would 412 against this one.
       // The hydration guard above keeps the refetch from reverting the language.
-      // The token carries no language (D-46): the API reads the saved one, so nothing else to renew.
+      // The token carries no language: the API reads the saved one, so nothing else to renew.
       void queryClient.invalidateQueries({ queryKey: ["identity", "me"] });
     },
     // The UI switched on click, so a failed PUT leaves the app in a language the server
