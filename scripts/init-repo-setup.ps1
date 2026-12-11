@@ -340,6 +340,12 @@ Edit-Text 'docs/local-ports.md' '\| `trislab_saas` \|' "| ``$db`` |"
 Edit-Text 'docs/local-ports.md' '\| The starter''s block \|' $(if ($hasBlock) { "| Block $PortBlock |" } else { '| See `ports.json` |' })
 Edit-Text 'docs/local-ports.md' '`init-repo-setup` writes all of them from the product''s id and port block \(`-Name`, `-Slug`, `-PortBlock`\)\.' 'They were written from the product''s id and port block when the repository was set up.'
 
+# Mentions of this script in comments and rules that stay.
+Edit-Text '.claude/rules/architecture.md' ', demo data, translations and `init-repo-setup` choices' ', demo data and translations'
+Edit-Text '.env.example' 'and init-repo-setup writes(?=\r?\n# both from)' 'and `node scripts/ports.mjs --block <n>` writes'
+Edit-Text 'scripts/ports.mjs' ' \(scripts/init-repo-setup\.ps1\)' ''
+Edit-Text 'scripts/smoke-test.sh' 'removed by init-repo-setup\.' 'removed.'
+Edit-Text 'src/Host/App.AppHost/AppHost.cs' ', which init-repo-setup writes \(scripts/ports\.mjs\)' ' (scripts/ports.mjs)'
 # The starter's name in the files that stay: the sample rules, the docs, the READMEs and the coding rules.
 Edit-Text '.claude/rules/modules/catalog.md' ': it moves to `tl-product-saas`' '' -Optional
 Edit-Text '.claude/rules/modules/tickets.md' ': it moves to `tl-product-saas`' '' -Optional
