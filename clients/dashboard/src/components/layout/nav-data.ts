@@ -139,7 +139,7 @@ export const sections: NavSection[] = [
       { to: "/identity/users", labelKey: "nav.users", icon: Users, perm: "Permissions.Users.Update" },
       { to: "/identity/roles", labelKey: "nav.roles", icon: ShieldCheck, perm: "Permissions.Roles.Update" },
       { to: "/identity/groups", labelKey: "nav.groups", icon: UsersRound, perm: "Permissions.Groups.Update" },
-      // module-identity's pages, like the three above (D-46): every session of the tenant, and whether its members
+      // module-identity's pages, like the three above: every session of the tenant, and whether its members
       // must sign in through one single sign-on provider.
       { to: "/identity/sessions", labelKey: "nav.sessions", icon: Wifi, perm: "Permissions.Sessions.ViewAll" },
       { to: "/identity/sign-in-policy", labelKey: "nav.signInPolicy", icon: KeyRound, perm: "Permissions.SignInPolicy.View" },

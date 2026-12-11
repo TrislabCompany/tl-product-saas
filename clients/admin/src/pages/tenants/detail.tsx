@@ -68,7 +68,7 @@ export function TenantDetailPage() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const permissions = currentUser?.permissions ?? [];
   const canImpersonate = permissions.includes(IdentityPermissions.Users.Impersonate);
-  // The one write the operator makes inside a tenant (D-44): an Admin again, the tenant's Admins told.
+  // The one write the operator makes inside a tenant: an Admin again, the tenant's Admins told.
   const canRestoreAdmin = permissions.includes(IdentityPermissions.Users.RestoreAdmin);
   // An invitation in the tenant's name, as a member without roles (step 38b); the tenant's audit trail records it.
   const canInvite = permissions.includes(IdentityPermissions.Users.InviteToTenant);

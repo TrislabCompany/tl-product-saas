@@ -30,15 +30,15 @@ Modules.Identity.Contracts/  ← public: ICommand/IQuery types, DTOs, events, se
 
 Cross-module communication: through Contracts service interfaces or integration events only.
 
-## Reuse first, share at three (D-45)
+## Reuse first, share at three
 
 Before you write a new entity, module, endpoint group or page, look in the framework: `tl-framework` `docs/modules.md`, the `Trislab.Modules.*` packages, `@trislabcompany/framework-ui`. Reuse what is there; never copy framework code here (golden rule 1).
 
 - **One product needs it:** build it here, in this product's own module or feature.
 - **A second product needs the same:** keep building it here, and mark it as a candidate with a comment that names the other product; say so in the PR.
-- **A third product needs it:** stop. Report to the user what can be shared, what stays in each product as a profile, and what moving it to `tl-framework` affects: the products and their migrations, the `.Contracts` and package API, breaking changes and the version, demo data, translations and `init-repo-setup` choices. Nothing moves without a yes; the move goes through tl-product-ideas (`propose-shared-capability`).
+- **A third product needs it:** stop. Report to the user what can be shared, what stays in each product as a profile, and what moving it to `tl-framework` affects: the products and their migrations, the `.Contracts` and package API, breaking changes and the version, demo data and translations. Nothing moves without a yes; the move is agreed with the team that owns the framework.
 
-## The client side of a module (D-45)
+## The client side of a module
 
 A framework module's pages become a package `@trislabcompany/module-<name>` (the first, `module-identity`, is the dashboard's identity pages since step 38b; Chat and Tickets follow in step 39). Until then their pages live in `clients/`, and the same rules hold for them and for a product's own features:
 
@@ -47,7 +47,7 @@ A framework module's pages become a package `@trislabcompany/module-<name>` (the
 - It hides what the user's permissions don't allow (`frontend/shared.md`); the server still checks.
 - The app composes features in its routes; a feature never imports another feature.
 
-## Shared cores: a party with profiles (D-45)
+## Shared cores: a party with profiles
 
 People and organizations several modules need live in one party module (in `tl-framework`; not built yet). A module keeps only a `PartyId` and reads the party through `Parties.Contracts`; what it adds (an employee, a member, a client) is a 1:1 profile table keyed by `PartyId` in its own module, never extra columns in the party and never inheritance. An issued document keeps its own copy of the party. Until the party module exists, a product's own person table is a candidate under the rule of three above.
 
@@ -128,10 +128,10 @@ No global mutable static collections enumerated under concurrency. `Audit` (Audi
 
 How to add a setting or a secret, step by step: `configuration.md`.
 
-- `appsettings.json` (+ `.Development`) live in `src/Host/App.Api/`; a deployed environment has no file of its own (D-47). DbMigrator links the same files.
+- `appsettings.json` (+ `.Development`) live in `src/Host/App.Api/`; a deployed environment has no file of its own. DbMigrator links the same files.
 - Bind config with the Options pattern: `AddOptions<T>().BindConfiguration(nameof(T))`, section name == type name (e.g. `JwtOptions`, `DatabaseOptions`, `CachingOptions`, `CorsOptions`, `QuotaOptions`, `RateLimitingOptions`; **storage section is `Storage`**, not `StorageOptions`). Add `.ValidateDataAnnotations().ValidateOnStart()` for fail-fast.
 - Validate critical options via `IValidatableObject` — `JwtOptions` requires `SigningKey` ≥32 chars and **rejects placeholder strings containing `"replace-with"`**; `DatabaseOptions` rejects empty connection strings.
 - **Tenancy mode** is an option, not a platform setting: `TenancyOptions:Mode` (`Multitenant` default, `SingleTenant`) and `TenancyOptions:SingleTenant:{Id,Name,Country,AdminEmail}`, read by `AddTrislabTenancy()` (`docs/configuration.md`). Code that must read the mode before the host is built uses `TenancyOptions.ReadMode(configuration)`; at run time it reads `IOptions<TenancyOptions>`.
 - **Platform settings** (`Program.cs`, first line after the builder): `AddPlatformSettings()` from `Platform/PlatformConfiguration.cs` maps `DATABASE_URL`, `REDIS_URL`, `MESSAGING_URL`, `S3_*` and the secrets onto the options. It is the only code that reads those names; the migrator compiles the same file. See `docs/configuration.md`.
-- **Validation at start, in every environment** (D-47): the packages validate every options class, so a missing `DatabaseOptions:ConnectionString` (`DATABASE_URL`), `JwtOptions:SigningKey` (`JWT_SIGNING_KEY`) or `FrontendOptions:DefaultOrigin` stops the host and names the key; `Program.cs` has no checks of its own. Every other service falls back to what needs no service. Local values for the AppHost are in `appsettings.Development.json` and `AppHost.cs`; the storage keys are Aspire secret parameters.
+- **Validation at start, in every environment**: the packages validate every options class, so a missing `DatabaseOptions:ConnectionString` (`DATABASE_URL`), `JwtOptions:SigningKey` (`JWT_SIGNING_KEY`) or `FrontendOptions:DefaultOrigin` stops the host and names the key; `Program.cs` has no checks of its own. Every other service falls back to what needs no service. Local values for the AppHost are in `appsettings.Development.json` and `AppHost.cs`; the storage keys are Aspire secret parameters.
 - Platform composition is one call each: `builder.AddTrislabPlatform(o => { o.Enable... })` (DI) and `app.UseTrislabPlatform(...)` (middleware). Feature flags toggle Caching/Jobs/Mailing/Quotas/Sse/Realtime/OpenTelemetry/CORS/Idempotency.

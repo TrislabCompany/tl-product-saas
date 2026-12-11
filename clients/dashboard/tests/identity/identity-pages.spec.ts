@@ -3,7 +3,7 @@ import { mockJsonResponse } from "../helpers/api-mocks";
 import { mockBffSession, seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { grantPermissions, installShellMocks, paged } from "../helpers/shell-mocks";
 
-// The identity pages are module-identity's (D-46): the dashboard mounts them under /identity, behind its own layout
+// The identity pages are module-identity's: the dashboard mounts them under /identity, behind its own layout
 // and gates, on one session (framework-ui's SessionProvider) and one API client through the BFF. The package tests
 // its pages itself; this checks the dashboard's side: the routes, the gates, the texts loading, and no token.
 

@@ -22,7 +22,7 @@ export async function mockBffSession(page: Page, isSignedIn: boolean, twoFactorR
 }
 
 /**
- * Seed an authenticated session before React boots. The browser holds no token (D-46): the console's web app, its
+ * Seed an authenticated session before React boots. The browser holds no token: the console's web app, its
  * BFF, keeps the session, and the app asks `GET /bff/session` whether there is one, then who the user is
  * (`GET /identity/me`, mockMe) and what they may do (`GET /identity/permissions`, answered with the user's
  * permissions; a later route in a spec wins).
@@ -36,7 +36,7 @@ export async function seedAuthedSession(page: Page, user: SeededUser) {
 }
 
 /**
- * Who the user is comes from GET /identity/me (D-46). Answer it with the seeded user, so every spec that seeds a
+ * Who the user is comes from GET /identity/me. Answer it with the seeded user, so every spec that seeds a
  * session sees its name.
  */
 export async function mockMe(page: Page, user: SeededUser, actor?: { userId: string; tenant: string; name: string }) {

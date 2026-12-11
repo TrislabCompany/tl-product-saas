@@ -38,8 +38,8 @@
     <PackageReference Include="Trislab.Modules.Multitenancy.Contracts" />
     <PackageReference Include="Trislab.Modules.Files" />
     <PackageReference Include="Trislab.Modules.Files.Contracts" />
-    <ProjectReference Include="..\..\Samples\Chat\Modules.Chat\Modules.Chat.csproj" />
-    <ProjectReference Include="..\..\Samples\Chat\Modules.Chat.Contracts\Modules.Chat.Contracts.csproj" />
+    <ProjectReference Include="..\..\Samples\Chat\Modules.Chat\Modules.Chat.csproj" /> <!-- [module:Chat] -->
+    <ProjectReference Include="..\..\Samples\Chat\Modules.Chat.Contracts\Modules.Chat.Contracts.csproj" /> <!-- [module:Chat] -->
     <ProjectReference Include="..\..\Host\App.Api\App.Api.csproj" />
   </ItemGroup>
 </Project>

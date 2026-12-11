@@ -166,7 +166,7 @@ export function preflight(opts, verify) {
 /** The files of a module, by path. */
 export function moduleFiles({ name, lower, ns, rt, ct, tt, order }) {
 const files = {
-  // D-51: the data model of the module, which the script's starting entity fills in. The person replaces it with the
+  // The data model of the module, which the script's starting entity fills in. The person replaces it with the
   // agreed model (step 0 of the add-module skill); Architecture.Tests fails a module without the two sections.
   [`src/Modules/${name}/data-model.md`]: `# ${name} data model
 

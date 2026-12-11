@@ -224,7 +224,7 @@ export function Topbar() {
 
   const updateProfile = useMutation({
     mutationFn: updateMyProfile,
-    // The token carries no language (D-46): the API reads the saved one, so nothing else to renew.
+    // The token carries no language: the API reads the saved one, so nothing else to renew.
     // The UI switched on click, so a failed PUT leaves the app in a language the server
     // does not know about, which reverts on the next fresh mount. Say so rather than let
     // the choice disappear silently.

@@ -156,12 +156,12 @@ export type GroupMemberDto = Schemas["GroupMemberDto"];
 export type ImpersonationResponse = Schemas["ImpersonationResponse"];
 
 /**
- * What the BFF answers to an end (D-46): no token. `restored` says the impersonator's own session in this app is back;
+ * What the BFF answers to an end: no token. `restored` says the impersonator's own session in this app is back;
  * false when there is none (a product admin handed over from the admin console), and the session has ended.
  */
 export type EndImpersonationResponse = { restored: boolean };
 
-// Impersonation only reads and needs the user's approval (the framework's D-44 rule): the actor requests access
+// Impersonation only reads and needs the user's approval: the actor requests access
 // with a reason, the user approves or denies it here, and only an approved request starts, once. The user can
 // deny it at any time, which also ends the impersonation it started.
 

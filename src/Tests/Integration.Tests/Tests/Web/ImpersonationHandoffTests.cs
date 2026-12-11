@@ -5,7 +5,7 @@ using Trislab.Framework.Bff;
 namespace Integration.Tests.Tests.Web;
 
 /// <summary>
-/// An impersonation through the two BFFs (D-44, D-46): the admin console's BFF keeps the token of a started
+/// An impersonation through the two BFFs: the admin console's BFF keeps the token of a started
 /// impersonation, hands it to the dashboard's BFF with a one-time code, and ends it, restoring the admin's own session.
 /// The browser holds cookies only, and the dashboard's redeem route refuses a page of another origin.
 /// </summary>

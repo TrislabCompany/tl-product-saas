@@ -5,7 +5,7 @@ using Xunit;
 namespace Architecture.Tests;
 
 /// <summary>
-/// The module boundary rules of D-45, from the framework's <c>Trislab.Framework.Testing</c>, on every module the
+/// The module boundary rules, from the framework's <c>Trislab.Framework.Testing</c>, on every module the
 /// host references: the framework's, the samples and the product's own (src/Modules, docs/modules.md). A module
 /// owns the schema in the <c>Schema</c> constant of its DbContext, and uses another module only through that
 /// module's <c>.Contracts</c>. This project references the host, so every module's runtime assembly is in its output.
@@ -24,7 +24,7 @@ public sealed class ModuleBoundaryTests
     public void No_Module_Queries_Another_Modules_Schema() =>
         ModuleBoundaryChecks.AssertModulesDoNotQueryOtherSchemas(Modules);
 
-    // D-51: every module of this solution has a data-model.md next to its two projects. The framework's modules
+    // Every module of this solution has a data-model.md next to its two projects. The framework's modules
     // reach the host as packages and are the framework's to document, so only the modules whose projects are in
     // this repository are checked. A product has no allow-list: a module gets its file before it is built
     // (the add-module skill).

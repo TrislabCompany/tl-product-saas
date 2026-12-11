@@ -10,7 +10,7 @@ import { ApiRequestError } from "@/lib/api-client";
 /**
  * TenantBrandingCard — a read-only preview of one tenant's theme.
  *
- * The platform operator only reads inside a tenant (the framework's D-44 rule): the framework refuses any write
+ * The platform operator only reads inside a tenant: the framework refuses any write
  * the operator sends with the `tenant` header. The tenant's Admins change their branding in the dashboard
  * (Settings, Branding). The read sends `tenantId` in the `tenant` header, which only a root operator may.
  */

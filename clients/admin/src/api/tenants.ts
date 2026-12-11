@@ -95,7 +95,7 @@ export type RestoreAdminAccessOutcome = Schemas["RestoreAdminAccessOutcome"];
 export type RestoreAdminAccessResponse = Schemas["RestoreAdminAccessResponse"];
 
 /**
- * Gives a tenant an Admin again, after the operator checked with the customer (D-44): an active member with the
+ * Gives a tenant an Admin again, after the operator checked with the customer: an active member with the
  * address becomes Admin, or the address is invited as Admin. Nothing else changes; the tenant's active Admins are
  * e-mailed and the tenant's audit trail records it. Root operators only (IdentityPermissions.Users.RestoreAdmin).
  */
@@ -175,5 +175,5 @@ export async function getTenantTheme(tenantId: string): Promise<TenantThemeDto> 
   });
 }
 
-// No write: the platform operator only reads inside a tenant (D-44); the tenant's Admins edit their theme in the
+// No write: the platform operator only reads inside a tenant; the tenant's Admins edit their theme in the
 // dashboard.

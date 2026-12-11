@@ -13,7 +13,7 @@ import { APP_LOAD_TIMEOUT, chooseLanguage, openApp } from "../helpers/app-ready"
 //  (a) localize the UI in place (the "Language" section label becomes "Jezik"),
 //  (b) PUT the chosen locale to /identity/profile with the name preserved
 //      (a locale-only save must not wipe FirstName/LastName), and
-//  (c) renew nothing else: the token carries no language (D-46), and the BFF holds it.
+//  (c) renew nothing else: the token carries no language, and the BFF holds it.
 
 test.beforeEach(async ({ page }) => {
   await seedAuthedSession(page, TEST_USER);

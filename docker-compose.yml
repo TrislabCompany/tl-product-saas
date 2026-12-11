@@ -76,7 +76,7 @@ services:
     build: { context: ., dockerfile: src/Host/App.Api/Dockerfile, secrets: [packages] }
     environment:
       <<: *api-settings
-      # Required in every environment (D-47). A stamp derives them from PLATFORM_PUBLIC_URLS; locally the apps are on http://localhost.
+      # Required in every environment. A stamp derives them from PLATFORM_PUBLIC_URLS; locally the apps are on http://localhost.
       FrontendOptions__DefaultOrigin: http://localhost:${WEB_PORT:-20100}
       FrontendOptions__AllowedOrigins__0: http://localhost:${WEB_PORT:-20100}
       FrontendOptions__AllowedOrigins__1: http://localhost:${ADMIN_PORT:-20101}
@@ -91,7 +91,7 @@ services:
       STORAGE_UPSTREAM: http://storage:9000
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
       PUBLIC_DASHBOARD_URL: ${PUBLIC_DASHBOARD_URL}
-      # The impersonation handoff to the dashboard's BFF (D-46); a stamp derives it from PLATFORM_PUBLIC_URLS.
+      # The impersonation handoff to the dashboard's BFF; a stamp derives it from PLATFORM_PUBLIC_URLS.
       Bff__Impersonation__Targets__dashboard__RedeemUrl: http://localhost:${WEB_PORT:-20100}/bff/impersonation/redeem
       Bff__Impersonation__Targets__dashboard__App: dashboard
     ports:
@@ -106,7 +106,7 @@ services:
       STORAGE_UPSTREAM: http://storage:9000
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
       PUBLIC_DEMO_MODE: ${SEED_DEMO}
-      # The pages of the admin console may post a handoff code to this BFF (D-46).
+      # The pages of the admin console may post a handoff code to this BFF.
       Bff__Impersonation__AllowedOrigins__0: http://localhost:${ADMIN_PORT:-20101}
     ports:
       - "127.0.0.1:${WEB_PORT:-20100}:8080"

@@ -26,7 +26,7 @@ function describe(err: unknown): string | undefined {
 }
 
 /**
- * Asks the signed-in user about every request to impersonate them (D-44): who asks and why, to approve or deny.
+ * Asks the signed-in user about every request to impersonate them: who asks and why, to approve or deny.
  * An approved request, and the read-only impersonation it started, stays listed so the user can take it back.
  * Hidden while impersonating, and without the permission, so no poll is a 403.
  */

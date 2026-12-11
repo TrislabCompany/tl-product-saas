@@ -115,9 +115,9 @@ Every string a user reads goes through `t()`; English and Slovenian ship today. 
 
 Then apply the app-specific steps in `admin.md` / `dashboard.md` (forms, permission gating, suspense, etc.).
 
-## The client contract (D-45)
+## The client contract
 
 - A feature (`src/pages/<area>`, its `src/api/<area>.ts`, its components) is imported only through what the app mounts: its routes and the components it exports for other places. A feature never imports another feature's internals; shared pieces go to `components/` or `@trislabcompany/framework-ui`.
 - A framework module's pages come from a package `@trislabcompany/module-<name>` (`module-identity` in the dashboard since step 38b): import only its index, never a deep path.
-- No page reads, stores or sends a token: the BFF holds them (D-46). The app's pages call `apiFetch` with a relative `/api` path; a module package's pages call framework-ui's client (`src/lib/api.ts` in the dashboard).
+- No page reads, stores or sends a token: the BFF holds them. The app's pages call `apiFetch` with a relative `/api` path; a module package's pages call framework-ui's client (`src/lib/api.ts` in the dashboard).
 - Gate by permission (`admin.md`, `dashboard.md`); the server still checks every call.

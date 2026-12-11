@@ -43,7 +43,7 @@ function keyHint(prefix: string): string {
 }
 
 /**
- * API keys: the tenant's service accounts, the machines that call the API (D-46). A tenant's admin creates one with
+ * API keys: the tenant's service accounts, the machines that call the API. A tenant's admin creates one with
  * roles and gives it keys; a key's secret is shown once, right after it is made, and only its hash is kept. Reading
  * needs `ServiceAccounts.View`, every change `ServiceAccounts.Manage`, and giving roles `Users.ManageRoles` too; the
  * API checks each call, and the page only hides what the user can't do.

@@ -1,4 +1,4 @@
-// The app's one way to the API: through its web app, the BFF, on this origin (D-46). The BFF holds the tokens in its
+// The app's one way to the API: through its web app, the BFF, on this origin. The BFF holds the tokens in its
 // session and the browser only its httpOnly cookie, which the browser sends by itself; no script reads, stores or
 // sends a token. Every call carries X-CSRF, which a cross-site form can't set, so the BFF refuses a forged unsafe one.
 import { CSRF_HEADER } from "@trislabcompany/framework-ui";
@@ -95,7 +95,7 @@ export async function apiFetch<T = unknown>(
   mergedHeaders.set(CSRF_HEADER, "1");
 
   // No tenant header by default: the session's token names root. A call that looks into a customer's tenant sets
-  // its own `tenant` header, which the BFF passes on (read-only for a product admin, D-44).
+  // its own `tenant` header, which the BFF passes on (read-only for a product admin).
 
   // Tell the backend which culture to localize responses in. The active UI
   // locale drives it; the backend resolution chain still falls through to its

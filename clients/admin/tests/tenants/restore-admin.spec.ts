@@ -3,7 +3,7 @@ import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installAdminShellMocks, ADMIN_PERMS } from "../helpers/shell-mocks";
 import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
 
-// "Restore admin access" is the one write the operator makes inside a tenant (D-44): an address becomes the
+// "Restore admin access" is the one write the operator makes inside a tenant: an address becomes the
 // tenant's Admin again; the tenant's active Admins are e-mailed and the audit trail records it.
 
 const TENANT_ID = "acme";

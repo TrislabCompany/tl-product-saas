@@ -7,7 +7,7 @@ namespace Integration.Tests.Tests.Health;
 /// deployment actually gets. An environment overlay cannot clear a JSON array (an empty <c>[]</c> writes no
 /// indices), so a dev origin in the base file would survive into a deployment: the dev origins live in
 /// <c>appsettings.Development.json</c> only. A deployed environment (the stamp's <c>Production</c>) has no file of its
-/// own: it gets <c>appsettings.json</c> and the stamp's variables (D-47). Needs no container.
+/// own: it gets <c>appsettings.json</c> and the stamp's variables. Needs no container.
 /// </summary>
 public sealed class ShippedConfigurationTests
 {

@@ -27,7 +27,7 @@ export function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        {/* One session for the app and module-identity's pages (D-46): framework-ui reads it through the BFF. */}
+        {/* One session for the app and module-identity's pages: framework-ui reads it through the BFF. */}
         <SessionProvider client={apiClient}>
           <AuthProvider>
             <IdentityProvider

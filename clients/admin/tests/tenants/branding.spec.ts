@@ -5,7 +5,7 @@ import { installAdminShellMocks } from "../helpers/shell-mocks";
 
 const TENANT_ID = "acme";
 
-// The operator only reads inside a tenant (D-44): the card is a preview, and the tenant's Admins change their
+// The operator only reads inside a tenant: the card is a preview, and the tenant's Admins change their
 // branding in the dashboard. The page's RouteGuard needs Tenants.View; ViewTheme is what the read needs.
 const ROOT_PERMS = [
   "Permissions.Tenants.View",

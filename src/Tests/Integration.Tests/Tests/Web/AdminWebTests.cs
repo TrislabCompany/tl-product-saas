@@ -5,9 +5,9 @@ using Trislab.Framework.Bff;
 namespace Integration.Tests.Tests.Web;
 
 /// <summary>
-/// The admin console's web app (src/Host/App.Web with Bff:App=admin) in front of the API (D-46 of tl-product-ideas):
+/// The admin console's web app (src/Host/App.Web with Bff:App=admin) in front of the API:
 /// a product admin signs in through its BFF and holds only its cookie, no tenant's account gets in, and a product
-/// admin still looks into a customer's tenant with the tenant header, read-only (D-44).
+/// admin still looks into a customer's tenant with the tenant header, read-only.
 /// </summary>
 [Collection(TrislabCollectionDefinition.Name)]
 public sealed class AdminWebTests : IAsyncLifetime

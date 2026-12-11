@@ -158,7 +158,7 @@ builder.AddTrislabPlatform(o =>
     o.EnableFeatureFlags = false;
     o.EnableIdempotency = false;
     o.EnableCaching = true;
-    // The migrator builds no link to a front end, so it registers no FrontendOptions and needs no origin (D-47).
+    // The migrator builds no link to a front end, so it registers no FrontendOptions and needs no origin.
     o.EnableFrontendOrigins = false;
 });
 

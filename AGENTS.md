@@ -20,40 +20,32 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - a product's own feature: that product's repository;
   - a reusable infrastructure module, stamp template or app workflow: `tl-platform`;
   - a repository, environment or hostname: `tl-cloud-infrastructure`;
-  - a product idea, plan, decision or hand-off plan: `tl-product-ideas` (private).
+  - product plans and decisions: the team's planning repository (not part of this repository).
 - **Released as:** a product releases a tag `vX.Y.Z`, made by the `release` skill. The starter itself is released only with its `release-template` skill, which a product does not have; each of its releases pins a tested framework version. The starter is not a package and is not deployed anywhere; a framework release is smoke-tested in it by `ci / ci` before any product takes it.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `scripts/`, listed in [`scripts/README.md`](scripts/README.md); read it first.
 
-## Working in c:\tl
+## Working on a change
 
-How agent sessions and subagents work across the Trislab repositories (D-49, `c:\tl\tl-product-ideas\docs\decisions\d-49-agent-work-across-repositories.md`, explained in `c:\tl\tl-product-ideas\docs\v1\agents.md#working-in-ctl`). This repository's own rules below still say how to write its code.
+These steps work from a clone of this repository alone. This repository's own rules below say how to write its code.
 
-**Before you change a file** (every agent, in every session and worktree):
+**Before you change a file** (every person and agent):
 
 1. Read this `AGENTS.md`.
 2. Read each file in `.claude/rules/` whose `paths:` front matter matches a file you will change, and each rule without `paths:`.
 3. When the task matches a skill in `.agents/skills/`, read its `SKILL.md` and follow it.
-4. Read them from your worktree, not from memory or another repository: each repository has its own.
-5. A rule or skill that no longer matches the code is fixed in the same pull request. If another repository has the same rule, say so in the pull request.
+4. A rule or skill that no longer matches the code is fixed in the same pull request.
 
-**Before you open a pull request,** and before you push to one that is open, run this repository's own precheck in your worktree: `node scripts/precheck.mjs`. It runs what this repository's CI runs on your changes without building or testing them, Markdown lint included. Fix every failure, also an older one in a file you touched, because CI checks the whole file. Then run this repository's tests. Anything it reports as not run, run another way or name in the pull request. When CI gains or changes a check of this kind, change the precheck in the same pull request.
+**Before you open a pull request,** and before you push to one that is open, run this repository's precheck: `node scripts/precheck.mjs`. It runs what this repository's CI runs on your changes without building or testing them, Markdown lint included. Fix every failure, also an older one in a file you touched, because CI checks the whole file. Then run this repository's tests. Anything it reports as not run, run another way or name in the pull request. When CI gains or changes a check of this kind, change the precheck in the same pull request.
 
 | Topic | Rule |
 | --- | --- |
-| Sessions | One orchestrator session per roadmap step, started in `tl-product-ideas` and ended when the step's pull requests are merged. The next step starts a fresh session; its state is in `tl-product-ideas` `docs/v1/factory-handoff.yaml`, set with `handoff-set`. |
-| Orchestrator | Plans, starts workers, reviews and records. It never builds code itself, so it stays small. It offers one plan per step, with all of its pull requests, after the open questions are answered in the chat. |
-| Workers | One `builder` per pull request, in its own worktree. It reads the target repository's rules and skills as above, uses that repository's scripts, runs the affected tests, pushes and opens the pull request. |
-| Reviews | One `reviewer` per pull request, read-only. It applies the target repository's `.claude/agents/code-reviewer.md` and `architecture-guard.md`. |
-| Models | Sonnet for builders and reviewers, Haiku for searches, Opus only for the orchestrator and hard design questions. Never a `fork` subagent. |
-| Machine budget | At most two heavy runs at once: .NET integration tests, Playwright suites, image builds, `docker compose up --build`. Unit tests, lint and type checks run freely. Never repeat a run without an edit in between. |
+| Branches | One branch from an up-to-date `main` per change, named for what it does. Work in parallel in `git worktree`s, one per branch; never switch a checkout someone else is using. |
+| Reviews | Before asking for review, check the diff, read-only. Apply `.claude/agents/code-reviewer.md` and `architecture-guard.md`. |
 | Docker | [.claude/rules/docker.md](.claude/rules/docker.md). Worktrees share one Docker, so one AppHost runs at a time. Testcontainers in tests; a one-off image is `tl-tmp-<topic>` and is removed at the end. |
-| Worktrees | One per session and pull request: `c:\tl\<repo>-<topic>` on branch `<topic>`, named for its step or feature and locked while in use: `git worktree add --lock --reason "<topic>: session working" -b <topic> ../<repo>-<topic> origin/main`. The main clone stays on `main`, so parallel waves never switch each other's files. An existing branch or folder belongs to another session: pick another topic, never force it. |
-| Cleanup | As soon as the pull request is merged, without being asked: `python c:/tl/tl-product-ideas/scripts/product.py worktrees --remove <your worktree folders>` removes the worktree and its local and GitHub branches and updates `main`. It keeps unmerged commits, changes and other sessions' locked worktrees: report them. Never `rm -rf` a worktree. |
-| Status | `python c:/tl/tl-product-ideas/scripts/product.py prs` before every summary and every "status?" answer: the live state of every open pull request, in one table. |
-| Waiting | Wait for CI with `gh pr checks <n> --watch` in the background or a monitor, never with `sleep`. |
-
-The user-level agents `builder` and `reviewer` live in `~/.claude/agents/` on each developer machine, so they load from any folder. `~/.claude/settings.json` blocks `fork`.
+| Heavy runs | At most two at once on one computer: integration tests, browser test suites, image builds, `docker compose up --build`. Never repeat a run without an edit in between. |
+| Cleanup | After a merge, delete the branch and its worktree. Never remove a worktree with `rm -rf`: it can follow a link and delete another folder. |
+| Waiting | Wait for CI with `gh pr checks <n> --watch`, never with `sleep`. |
 
 ## This guide
 
@@ -75,7 +67,7 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 | ------ | ------ |
 | `src/Host/App.Api` | The host. `Program.cs` registers tenancy (`AddTrislabTenancy(t => t.UseMultitenant())`, `UseTrislabTenancy()`) and every module. `Platform/PlatformConfiguration.cs` maps the platform's settings onto options. |
 | `src/Host/App.AppHost` | .NET Aspire orchestrator: Postgres, Valkey, rustfs storage, the migrator, the API and both React apps. |
-| `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF, D-46), so the browser holds no token. Both front ends' images run it, each with its own `Bff:App`. |
+| `src/Host/App.Web` | The web app of a front end: it serves the app's build and is its backend-for-frontend (BFF), so the browser holds no token. Both front ends' images run it, each with its own `Bff:App`. |
 | `src/Host/App.DbMigrator` | One-shot migrate/seed runner, the init container of `api`. `seed-demo` provisions the demo tenants `trislab` and `example`. The API never migrates at startup. |
 | `src/Samples/{Name}` | The samples Catalog, Tickets and Chat, each a runtime project, its `.Contracts` and its tests: patterns to copy. They are modules of this host like any other. |
 | `src/Tests/` | `Architecture.Tests` (NetArchTest) and `Integration.Tests` (Testcontainers, needs Docker). |
@@ -129,7 +121,7 @@ Migrations and seed (the migrator, a separate step): `DATABASE_URL=... dotnet ru
 10. **Colours only in a `theme.css`.** The front ends use the theme's variables; a product restyles itself in `clients/<app>/src/styles/theme.css`, and `scripts/test-clients.sh` fails on a raw colour ([docs/theme.md](docs/theme.md)).
 11. **Docs travel with the change**: a change to a setting, a module, an endpoint the front ends use or the way the product runs isn't done until `README.md` and `docs/` match it.
 12. **Tags `[module:<Name>]`** in code mark what `init-repo-setup` removes with a module. Keep them on the lines of a module's registration, seed and UI; a new line that belongs to a removable module gets the tag.
-13. **Reuse first, share at three (D-45).** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
+13. **Reuse first, share at three.** Look in the framework before you write a new entity, module or page. A need a second product has too is a marked candidate; at the third, stop and report what could be shared and what moving it affects (`architecture.md`). Features never import each other; the app composes them.
 14. **Ports come from `ports.json`.** A pull request that adds or changes a local port or a service updates `ports.json`, the configuration that uses it, `scripts/ports.mjs` and `docs/local-ports.md`; `node scripts/ports.mjs` fails on any other fixed port (the precheck, and `ci / ci` except on a pull request of only documentation).
 15. **Run tests sparingly.** The affected tests once before the push, only what failed after a fix, never a re-run without an edit, never the whole suite locally, at most two heavy runs at once on the machine: .NET integration tests, Playwright suites, image builds, `docker compose up --build`; unit tests, lint and type checks run freely (`testing.md`).
 
@@ -166,7 +158,7 @@ The rules were written inside the framework and mention its `src/BuildingBlocks`
 ## Git and review
 
 - Branch from `main` with a short kebab-case topic (`billing-proration`). One change per PR; a workflow change goes in its own PR.
-- **Worktrees and cleanup** follow [Working in c:\tl](#working-in-ctl): one locked worktree per pull request, removed with its branches as soon as it is merged.
+- **Worktrees and cleanup** follow [Working on a change](#working-on-a-change): one worktree per parallel change, removed with its branches as soon as it is merged.
 - The PR title is an imperative plain sentence of 72 characters or fewer; it becomes the squash commit. The body follows `.github/pull_request_template.md`.
 - A PR merges with the check `ci / ci` green and one code owner's approval, never your own. The author resolves the threads.
 - A release is a `vX.Y.Z` tag made with the `release` skill. The starter itself never takes a `v*` tag: it is released only with its `release-template` skill, which a product does not have.

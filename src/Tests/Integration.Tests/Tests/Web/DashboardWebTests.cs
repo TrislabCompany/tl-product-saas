@@ -11,8 +11,8 @@ using Trislab.Framework.Bff;
 namespace Integration.Tests.Tests.Web;
 
 /// <summary>
-/// The dashboard's web app (src/Host/App.Web) in front of the API, as the browser meets it (D-46 of tl-product-ideas,
-/// docs/architecture.md): it serves the dashboard with nginx's headers, and its BFF signs a tenant's user in through
+/// The dashboard's web app (src/Host/App.Web) in front of the API, as the browser meets it (docs/architecture.md):
+/// it serves the dashboard with nginx's headers, and its BFF signs a tenant's user in through
 /// the API as the dashboard, keeps the tokens and gives the browser only an httpOnly cookie.
 /// </summary>
 [Collection(TrislabCollectionDefinition.Name)]

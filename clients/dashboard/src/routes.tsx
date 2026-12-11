@@ -105,7 +105,7 @@ const AuditsPage = lazyNamed(() => import("@/pages/audits"), "AuditsPage", ["aud
 const TicketsPage = lazyNamed(() => import("@/pages/tickets/tickets"), "TicketsPage", ["tickets"]); // [module:Tickets]
 const TicketDetailPage = lazyNamed(() => import("@/pages/tickets/ticket-detail"), "TicketDetailPage", ["tickets"]); // [module:Tickets]
 const TrashPage = lazyNamed(() => import("@/pages/system/trash"), "TrashPage", ["system"]);
-// The identity pages are module-identity's (D-46): the package's page and its texts load together, as for the
+// The identity pages are module-identity's: the package's page and its texts load together, as for the
 // app's own pages. The app mounts them under /identity, behind its own layout and gates; the account's security is
 // the settings tab, the invitation link is public, and the audit log stays the app's own (it covers every module).
 const SessionsPage = identityPage("sessions");

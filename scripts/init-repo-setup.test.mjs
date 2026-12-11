@@ -146,6 +146,22 @@ test('init-repo-setup gives the copy its own identity and leaves no name of the 
     assert.ok(!existsSync(join(dir, gone)), `${gone} stays in the product`);
   }
   assert.doesNotMatch(read('AGENTS.md'), /init-repo-setup|release-template|template-releases|Template-only skills/);
+  // Nothing a product keeps names the private planning repository, in Markdown or in code comments.
+  for (const f of walk(dir).filter((x) => /\.(md|cs|csproj|ts|tsx|yml|yaml|json|template)$/.test(x) && !x.endsWith('package-lock.json') && x !== 'docs/upgrading/README.md' && !x.startsWith('docs/upgrading/template-v'))) {
+    assert.doesNotMatch(read(f), /tl-product-ideas/, `${f} names a private repository`);
+    assert.doesNotMatch(read(f), /\bD-\d{2}\b/, `${f} cites a decision number a developer cannot open`);
+  }
+  // No project reference to a sample folder that is not there: a tagged line goes with its module.
+  for (const f of walk(dir).filter((x) => /\.(csproj|slnx)$/.test(x))) {
+    for (const m of read(f).matchAll(/(?:Include|Path)="([^"]*Samples[^"]*)"/g)) {
+      assert.ok(existsSync(resolve(dirname(join(dir, f)), m[1].replaceAll('\\', '/'))), `${f} references ${m[1]}, which does not exist`);
+    }
+  }
+  // The script is named only where the product refers to its template, and in the test rules of the scripts.
+  const mayName = new Set(['docs/upgrading/README.md', 'scripts/affected-tests.mjs', 'scripts/affected-tests.test.mjs']);
+  for (const f of walk(dir).filter((x) => !mayName.has(x) && !/\.(png|ico|svg|woff2?|zip)$/.test(x) && !x.endsWith('package-lock.json'))) {
+    assert.doesNotMatch(read(f), /init-repo-setup|release-template/, `${f} still names a template-only script or skill`);
+  }
   assert.doesNotMatch(read('scripts/README.md'), /init-repo-setup/);
   assert.doesNotMatch(read('docs/modules.md'), /init-repo-setup/);
 

@@ -9,7 +9,7 @@ import {
 } from "../helpers/auth-seed";
 import { installShellMocks, SHELL_PERMISSIONS } from "../helpers/shell-mocks";
 
-// Impersonation only reads and needs the user's approval (D-44). The user answers every request in a notice
+// Impersonation only reads and needs the user's approval. The user answers every request in a notice
 // under the top bar; an actor (here a tenant Admin) requests access on a user's page and starts it once approved.
 
 const request = (over: Record<string, unknown>) => ({
