@@ -9,12 +9,14 @@ import {
   buildReport,
   canaryGate,
   chooseTarget,
+  cutToFit,
   firstActiveRepo,
   hasSteps,
   ownershipOf,
   parseArgs,
   planUpdate,
   replaceBlock,
+  REPORT_LIMIT,
   section,
   writeTemplateVersion,
 } from './update-from-template.mjs';
@@ -87,6 +89,37 @@ test('the canary is the first active product of the template', () => {
   assert.deepEqual(canaryGate({ plan, thisRepo: 'b-webapp-z', readFile }), { go: true, canary: 'b-webapp-y', canaryVersion: 'v0.2.0' });
   assert.equal(canaryGate({ plan: { ...plan, target: 'v0.3.0' }, thisRepo: 'b-webapp-z', readFile }).go, false);
   assert.equal(canaryGate({ plan: { ...plan, target: 'v0.3.0' }, thisRepo: 'b-webapp-y', readFile }).go, true);
+});
+
+/** A plan and its result with `count` suggestions whose diffs are `size` characters, for the report alone. */
+function bigUpdate(count, size, conflicts = []) {
+  const plan = {
+    template: 'template-webapp', repoName: 'tl-product-webapp', base: 'v0.1.0', target: 'v0.2.0',
+    baseRef: 'refs/template/template-webapp/v0.1.0', targetRef: 'refs/template/template-webapp/v0.2.0',
+  };
+  const suggestions = Array.from({ length: count }, (_, i) => ({ path: `src/Samples/Feature${i}/Some/Long/Folder/Endpoint${i}.cs`, status: 'M', diff: 'x'.repeat(size) }));
+  return [plan, { notes: [], platform: [], shared: [], skipped: [], conflicts, kept: [], problems: [], suggestions, needsAgent: true }];
+}
+
+test('a PR body never passes the limit, and names every suggested path', () => {
+  // Many paths after the diffs filled the room: each added a line of its own, and GitHub refused the PR.
+  for (const [count, size] of [[120, 2000], [400, 500], [3, REPORT_LIMIT], [1, 10]]) {
+    const { body } = buildReport(...bigUpdate(count, size));
+    assert.ok(body.length <= REPORT_LIMIT, `${count} paths of ${size}: ${body.length}`);
+    for (let i = 0; i < count; i++) assert.ok(body.includes(`Endpoint${i}.cs`), `path ${i} of ${count} is missing`);
+    assert.doesNotMatch(body, /Cut here/);
+    assert.match(body, /## Checks/);
+  }
+  assert.match(buildReport(...bigUpdate(120, 2000)).body, /<details>/);
+});
+
+test('a PR body whose lists alone pass the limit is cut at a whole line', () => {
+  const { body } = buildReport(...bigUpdate(2000, 10, ['`docs/first.md`: 1 conflict, marked in the file']));
+  assert.ok(body.length <= REPORT_LIMIT);
+  assert.match(body, /docs\/first\.md/);
+  assert.match(body, /\(M\)\n\n\*\*Cut here:\*\*/);
+  assert.match(body, /## Checks/);
+  assert.equal(cutToFit('short', 10), 'short');
 });
 
 test('parses the options', () => {

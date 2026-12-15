@@ -36,7 +36,8 @@ export const PRODUCTS_CATALOG = { repo: 'tl-cloud-infrastructure', path: 'catalo
 export const BLOCK_START = '<!-- template-skills:start -->';
 export const BLOCK_END = '<!-- template-skills:end -->';
 const YAML_VERSION = '2.9.1';
-const REPORT_LIMIT = 60000;
+/** The longest PR body this script writes: GitHub refuses one over 65536 characters. */
+export const REPORT_LIMIT = 60000;
 
 // ---- YAML: the yaml package of the repository, or a copy installed once in the temp folder.
 
@@ -436,20 +437,36 @@ export function buildReport(plan, done, { repo } = {}) {
     done.notes.map((n) => `### ${n.version}\n\n${n.steps ?? 'no notes'}`).join('\n\n'),
     '',
   ];
-  const tail = ['', '## Checks', '', '`ci / ci` runs on this PR. Before merging, the product also checks its own screens and features against the changes.'];
-  let body = out.join('\n');
-  const suggestions = ['## Suggestions for product paths', '', done.suggestions.length ? 'The template changed these paths, which are this repository\'s own. Take what fits.' : 'none', ''];
-  for (const s of done.suggestions) {
+  const tail = '\n## Checks\n\n`ci / ci` runs on this PR. Before merging, the product also checks its own screens and features against the changes.\n';
+  const intro = done.suggestions.length
+    ? `The template changed these paths, which are this repository's own. Take what fits. A path without its diff did not fit here: \`git diff ${plan.baseRef} ${plan.targetRef} -- <path>\` shows it.`
+    : 'none';
+  out.push('## Suggestions for product paths', '', intro, '');
+  // Every path gets at least its line, so a diff is shown only when the lines of all the others still fit.
+  const line = (s) => `- \`${s.path}\` (${s.status})`;
+  const lines = done.suggestions.map(line);
+  let used = out.join('\n').length + lines.join('\n').length + tail.length;
+  const diffs = [];
+  const without = [];
+  done.suggestions.forEach((s, i) => {
     const block = `<details><summary><code>${s.path}</code> (${s.status})</summary>\n\n\`\`\`diff\n${s.diff.trimEnd()}\n\`\`\`\n\n</details>\n`;
-    const room = REPORT_LIMIT - body.length - suggestions.join('\n').length - tail.join('\n').length;
-    suggestions.push(
-      block.length < room
-        ? block
-        : `- \`${s.path}\` (${s.status}): \`git diff ${plan.baseRef} ${plan.targetRef} -- ${s.path}\``,
-    );
-  }
-  body += `\n${suggestions.join('\n')}${tail.join('\n')}\n`;
-  return { title, body };
+    const more = block.length + 1 - lines[i].length;
+    if (used + more < REPORT_LIMIT) {
+      used += more;
+      diffs.push(block);
+    } else {
+      without.push(lines[i]);
+    }
+  });
+  return { title, body: cutToFit([...out, ...diffs, ...without].join('\n'), REPORT_LIMIT - tail.length) + tail };
+}
+
+/** The text cut after its last whole line that fits `limit`, with a note that says so. */
+export function cutToFit(text, limit) {
+  if (text.length <= limit) return text;
+  const note = '\n\n**Cut here:** the rest did not fit in a pull request. The commit has every change, and conflicts are marked in the files.\n';
+  const room = text.slice(0, limit - note.length);
+  return room.slice(0, Math.max(room.lastIndexOf('\n'), 0)) + note;
 }
 
 // ---- Command line

@@ -13,7 +13,7 @@ name: template-update
 #
 # Nothing happens in the template itself, in a repository without
 # .template-version, or when a PR for that release already exists (open,
-# closed or merged).
+# closed or merged). A branch that a failed run left without a PR is replaced.
 #
 # The branch and the PR are made with a token of the org's GitHub App (org
 # variable RELEASE_APP_ID, org secret RELEASE_APP_PRIVATE_KEY). A PR opened
@@ -108,7 +108,20 @@ jobs:
           git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "$TITLE"
-          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+          # A run that failed after its push leaves the branch without a PR. Replace it when
+          # every commit on it is the App's; a person's commits are never overwritten.
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          old=$(git ls-remote "$remote" "refs/heads/$BRANCH" | cut -f1)
+          if [ -n "$old" ]; then
+            git fetch -q "$remote" "$old"
+            authors=$(git log --format=%ae "origin/$BASE..$old" | sort -u)
+            if [ -n "$authors" ] && [ "$authors" != "$(git config user.email)" ]; then
+              echo "::error::The branch $BRANCH exists without a PR and has commits of others. Open its PR by hand, or delete the branch."
+              exit 1
+            fi
+            echo "Replaced the branch $BRANCH, which an earlier run left without a PR." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          git push -q --force-with-lease="refs/heads/$BRANCH:$old" "$remote" "HEAD:refs/heads/$BRANCH"
 
           gh label create template-update --repo "$GITHUB_REPOSITORY" --color 0E8A16 --description "An update from the template" --force > /dev/null
           labels=(--label template-update)
