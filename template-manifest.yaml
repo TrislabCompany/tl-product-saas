@@ -93,6 +93,7 @@ paths:
   - { path: .claude/rules/**, ownership: shared }
   - { path: .claude/agents/**, ownership: shared }
   - { path: .claude/settings.json, ownership: shared }
+  - { path: .claude/hooks/**, ownership: platform }
   - { path: .claude/skills/**, ownership: shared }
   - { path: .agents/skills/**, ownership: shared }
   - { path: .github/pull_request_template.md, ownership: shared }
