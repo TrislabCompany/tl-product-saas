@@ -142,7 +142,7 @@ test('init-repo-setup gives the copy its own identity and leaves no name of the 
 
   // What only the template needs is gone, with the rows and links that named it.
   for (const gone of ['scripts/init', 'scripts/init-repo-setup.ps1', 'scripts/init-repo-setup.test.mjs', 'template-manifest.yaml',
-    'docs/template-releases.md', '.agents/skills/init-repo-setup', '.claude/skills/init-repo-setup', '.agents/skills/release-template']) {
+    'docs/template-releases.md', '.agents/skills/init-repo-setup', '.claude/skills/init-repo-setup', '.github/workflows/release-please.yml']) {
     assert.ok(!existsSync(join(dir, gone)), `${gone} stays in the product`);
   }
   assert.doesNotMatch(read('AGENTS.md'), /init-repo-setup|release-template|template-releases|Template-only skills/);
@@ -186,7 +186,7 @@ test('the init templates exist and fill every placeholder the script knows', () 
   }
 });
 
-test('the template release workflow runs only in the template repository', () => {
-  const workflow = readFileSync(resolve(root, '.github/workflows/template-release.yml'), 'utf8');
-  assert.match(workflow, /github\.repository == 'TrislabCompany\/tl-product-saas' &&/);
+test('the template release-please workflow runs only in the template repository', () => {
+  const workflow = readFileSync(resolve(root, '.github/workflows/release-please.yml'), 'utf8');
+  assert.match(workflow, /github\.repository == 'TrislabCompany\/tl-product-saas'/);
 });
