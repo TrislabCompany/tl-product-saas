@@ -1,0 +1,51 @@
+name: release-please
+
+# Releases this template (docs/template-releases.md). release-please keeps one release
+# pull request open with the next version and the changelog, read from the Conventional
+# Commits titles of the merged pull requests. Merging it tags `template-saas/vX.Y.Z` and
+# creates the GitHub Release. The tag keeps its form because tag-separator is `/`
+# (release-please-config.json). Nobody tags by hand.
+#
+# The pull request and the tag are made with a token of the app trislab-release-please
+# (Contents and Pull requests write only). The app is a bypass actor of the tag ruleset
+# release-tag-creation, and only a pull request opened by an app starts the required
+# checks. Its private key is the secret RELEASE_APP_KEY of the environment `release`,
+# which only `main` can use.
+#
+# Until the reusable workflow `release.yml` of tl-platform is live (step C4), this file
+# does what it does; then it becomes a call to it.
+# Template-only: never copied to a product repository.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release:
+    # Only in the template: a copy that init-site has not run on still has this file.
+    if: github.repository == 'TrislabCompany/tl-product-saas'
+    name: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
+    permissions: {}
+    steps:
+      - name: Get the app's token
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: Iv23liStd6mKTontgp0K
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Update the release pull request, or release
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          token: ${{ steps.token.outputs.token }}
+          target-branch: ${{ github.ref_name }}

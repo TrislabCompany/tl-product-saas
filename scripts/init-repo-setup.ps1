@@ -326,7 +326,7 @@ Edit-Text 'AGENTS.md' '(?m)^\| `template-manifest\.yaml` \|.*\r?\n' ''
 Edit-Text 'AGENTS.md' '`init-repo-setup\.ps1`, ' ''
 Edit-Text 'AGENTS.md' 'packages, template releases\.' 'packages, theme and local ports.'
 Edit-Text 'AGENTS.md' '(?m)^12\. \*\*Tags `\[module:<Name>\]`\*\*.*$' '12. **No `[module:<Name>]` tags.** Setup removed them: a module the product no longer wants is taken out by hand, as [docs/modules.md](docs/modules.md) says.'
-Edit-Text 'AGENTS.md' ' The starter itself never takes a `v\*` tag: it is released only with its `release-template` skill, which a product does not have\.' ''
+Edit-Text 'AGENTS.md' ' The starter itself never takes a `v\*` tag: it is released by release-please, which a product does not have\.' ''
 Edit-Text 'AGENTS.md' '### Template-only skills\r?\n\r?\n.*?\r?\n\r?\n(?=### Project skills)' '' -Single
 Edit-Text 'scripts/README.md' '(?m)^\| `pwsh scripts/init-repo-setup\.ps1.*\r?\n' ''
 Edit-Text 'scripts/README.md' ' \(`init-repo-setup` runs it\)' ''
