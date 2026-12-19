@@ -15,7 +15,7 @@
 // template-manifest.yaml: platform copied, shared 3-way merged (git merge-file),
 // product left alone and shown as a suggestion, template-only and sample skipped.
 // It rewrites the template block of AGENTS.md, collects the release notes and lists
-// every conflict. It never commits: the template-update workflow or a person does.
+// every conflict. It never commits: the factory or a person does.
 // It stops when a template skill would take the name of a project skill.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';

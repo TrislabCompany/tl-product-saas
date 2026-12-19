@@ -81,7 +81,7 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 | `scripts/` | `add-module.mjs`, `init-repo-setup.ps1`, `affected-tests.mjs`, `smoke-test.sh`, `test-clients.sh`, `check-template-manifest.ps1`, `update-from-template.mjs` ([scripts/README.md](scripts/README.md)). |
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)). Deleted by `init-repo-setup`. |
 | `docs/` | Getting started, architecture, configuration, deployment, modules, packages, template releases. |
-| `platform.yaml`, `.github/workflows/` | The images and app sizing for the platform; `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`, and `template-update.yml`, which opens the next template update every day. |
+| `platform.yaml`, `.github/workflows/` | The images and app sizing for the platform; `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, and `audit.yml`. The factory, not a workflow, opens the next template update. |
 
 ## Build & run
 
