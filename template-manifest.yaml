@@ -47,6 +47,7 @@ paths:
   - { path: .github/workflows/release-please.yml, ownership: template-only }
   - { path: release-please-config.json, ownership: template-only }
   - { path: .release-please-manifest.json, ownership: template-only }
+  - { path: .markdownlint-cli2.jsonc, ownership: template-only }
   - { path: version.txt, ownership: template-only }
   - { path: CHANGELOG.md, ownership: template-only }
 

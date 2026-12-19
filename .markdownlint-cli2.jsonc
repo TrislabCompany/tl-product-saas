@@ -1,0 +1,5 @@
+{
+  // The CI default (platform ci.yml), plus: CHANGELOG.md is written by release-please, never by hand.
+  "config": { "default": true, "MD013": false, "MD024": { "siblings_only": true }, "MD033": false, "MD041": false, "MD060": false },
+  "ignores": ["CHANGELOG.md"]
+}
