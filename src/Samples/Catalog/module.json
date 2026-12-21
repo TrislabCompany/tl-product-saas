@@ -1,0 +1,7 @@
+{
+  "moduleType": "Trislab.Modules.Catalog.CatalogModule",
+  "mediator": [
+    "Trislab.Modules.Catalog.Contracts.CatalogContractsMarker",
+    "Trislab.Modules.Catalog.CatalogModule"
+  ]
+}

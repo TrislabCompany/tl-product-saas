@@ -20,7 +20,7 @@ The frontend slice. Read `.claude/rules/frontend/shared.md` plus the app file (`
 | Forms | **react-hook-form + zod** | **hand-rolled** controlled inputs (no RHF/zod) |
 | List + create | separate routed pages (`list.tsx`, `create.tsx`) | one file with `<Dialog>` editors |
 | Route wrapper | `<RouteGuard perms={[…]}>` | `withSuspense(<X/>)`, or `guarded(navGate("/x"), <X/>)` for a page behind a permission |
-| Permissions | mirror in `src/lib/permissions.ts` | fetched from `GET /identity/permissions` (not JWT); the gate is `perm`/`anyPerm` on the item in `nav-data.ts`, read by both the menu and the route (`navGate`); the server 403 backstops |
+| Permissions | mirror in `src/lib/permissions.ts` | fetched from `GET /identity/permissions` (not JWT); the gate is `perm`/`anyPerm` on the item in `nav-data.ts` (for a module's page, on its item in `src/modules/<module>/module.ts`, which also holds its route and menu texts: never edit `routes.tsx` or `i18n.ts` for it), read by both the menu and the route (`navGate`); the server 403 backstops |
 
 Shared everywhere: types come from the API's OpenAPI document (`src/api/generated/schema.d.ts`, `node scripts/api-contract.mjs` after the backend change), aliased in `src/api/{resource}.ts`; `apiFetch<T>` from `@/lib/api-client`; `cn()` from `@/lib/cn`; `env.apiBase` from runtime `/config.json`; CVA `components/ui` + `components/list` primitives; Tailwind v4 CSS-first (tokens in `src/styles/globals.css`); `toast` from `sonner`; pages are **named exports**; `placeholderData: keepPreviousData` (v5).
 

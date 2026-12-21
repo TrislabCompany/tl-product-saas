@@ -1,0 +1,11 @@
+{
+  "moduleType": "Trislab.Modules.Files.FilesModule",
+  "mediator": [
+    "Trislab.Modules.Files.Contracts.v1.Commands.RequestUploadUrlCommand",
+    "Trislab.Modules.Files.FilesModule"
+  ],
+  "packages": [
+    "Trislab.Modules.Files",
+    "Trislab.Modules.Files.Contracts"
+  ]
+}

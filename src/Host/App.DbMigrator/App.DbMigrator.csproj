@@ -25,33 +25,19 @@
     <PackageReference Include="Trislab.Framework.Tenancy" />
     <PackageReference Include="Trislab.Modules.Auditing" />
     <PackageReference Include="Trislab.Modules.Auditing.Contracts" />
-    <PackageReference Include="Trislab.Modules.SubscriptionsUsage" /> <!-- [module:SubscriptionsUsage] -->
-    <PackageReference Include="Trislab.Modules.SubscriptionsUsage.Contracts" /> <!-- [module:SubscriptionsUsage] -->
-    <ProjectReference Include="..\..\Samples\Catalog\Modules.Catalog\Modules.Catalog.csproj" /> <!-- [module:Catalog] -->
-    <ProjectReference Include="..\..\Samples\Catalog\Modules.Catalog.Contracts\Modules.Catalog.Contracts.csproj" /> <!-- [module:Catalog] -->
-    <ProjectReference Include="..\..\Samples\Chat\Modules.Chat\Modules.Chat.csproj" /> <!-- [module:Chat] -->
-    <ProjectReference Include="..\..\Samples\Chat\Modules.Chat.Contracts\Modules.Chat.Contracts.csproj" /> <!-- [module:Chat] -->
-    <!-- [product-modules] scripts/add-module.mjs adds a product module's two project references above this line -->
-    <PackageReference Include="Trislab.Modules.Files" /> <!-- [module:Files] -->
-    <PackageReference Include="Trislab.Modules.Files.Contracts" /> <!-- [module:Files] -->
     <PackageReference Include="Trislab.Modules.Identity" />
     <PackageReference Include="Trislab.Modules.Multitenancy" />
-    <ProjectReference Include="..\..\Samples\Tickets\Modules.Tickets\Modules.Tickets.csproj" /> <!-- [module:Tickets] -->
-    <ProjectReference Include="..\..\Samples\Tickets\Modules.Tickets.Contracts\Modules.Tickets.Contracts.csproj" /> <!-- [module:Tickets] -->
-    <PackageReference Include="Trislab.Modules.Webhooks" /> <!-- [module:Webhooks] -->
-    <PackageReference Include="Trislab.Modules.Notifications" /> <!-- [module:Notifications] -->
-    <PackageReference Include="Trislab.Modules.Translations" /> <!-- [module:Translations] -->
-    <PackageReference Include="Trislab.Modules.Parties" /> <!-- [module:Parties] -->
-    <PackageReference Include="Trislab.Modules.Parties.Contracts" /> <!-- [module:Parties] -->
-    <PackageReference Include="Trislab.Modules.InvoiceDocuments" /> <!-- [module:InvoiceDocuments] -->
-    <PackageReference Include="Trislab.Modules.InvoiceDocuments.Contracts" /> <!-- [module:InvoiceDocuments] -->
-    <PackageReference Include="Trislab.Modules.InvoiceDocuments.Si" /> <!-- [module:InvoiceDocuments] -->
   </ItemGroup>
+
+  <!-- The other modules: generated from their descriptions by scripts/generate-modules.py. -->
+  <Import Project="..\Modules.g.props" />
 
   <!-- Share configuration with the API so connection strings + tenant options
        stay in lock-step. Production deployments override via env vars. -->
   <ItemGroup>
     <Compile Include="..\App.Api\Platform\PlatformConfiguration.cs" Link="Platform\PlatformConfiguration.cs" />
+    <!-- The same module list as the API's (generated), so the migrator wires every module like it. -->
+    <Compile Include="..\App.Api\Modules.g.cs" Link="Modules.g.cs" />
     <None Include="..\App.Api\appsettings.json"
           Link="appsettings.json"
           CopyToOutputDirectory="PreserveNewest" />

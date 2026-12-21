@@ -1,0 +1,18 @@
+{
+  "moduleType": "Trislab.Modules.InvoiceDocuments.InvoiceDocumentsModule",
+  "mediator": [
+    "Trislab.Modules.InvoiceDocuments.Contracts.InvoiceDocumentsContractsMarker",
+    "Trislab.Modules.InvoiceDocuments.InvoiceDocumentsModule"
+  ],
+  "packages": [
+    "Trislab.Modules.InvoiceDocuments",
+    "Trislab.Modules.InvoiceDocuments.Contracts",
+    "Trislab.Modules.InvoiceDocuments.Si"
+  ],
+  "usings": [
+    "Trislab.Modules.InvoiceDocuments.Si"
+  ],
+  "services": [
+    "AddInvoiceDocumentsSi()"
+  ]
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { UserError, insertAtAnchor, moduleFiles, parseArgs, removeBlock, validate } from './add-module.mjs';
+import { GENERATED, UserError, moduleFiles, parseArgs, validate } from './add-module.mjs';
 
 const taken = { modules: ['Catalog', 'Files'], orders: [1000], schemas: ['catalog', 'files'] };
 
@@ -25,18 +25,12 @@ test('a framework module, a sample, a used schema and a used order are refused',
   assert.throws(() => validate({ ...ok, name: 'a.b' }, taken), /PascalCase/);
 });
 
-test('a block is inserted before its anchor and taken out again, byte for byte', () => {
-  for (const eol of ['\n', '\r\n']) {
-    const text = `a${eol}    // [product-modules] anchor${eol}b${eol}`;
-    const { text: after, block } = insertAtAnchor(text, '[product-modules]', ['x', 'y'], 'f');
-    assert.equal(after, `a${eol}    x${eol}    y${eol}    // [product-modules] anchor${eol}b${eol}`);
-    assert.equal(removeBlock(after, block), text);
-  }
-});
-
-test('a missing anchor throws, and a block that changed is not taken out', () => {
-  assert.throws(() => insertAtAnchor('nothing', '[product-modules]', ['x'], 'f'), /no "\[product-modules\]" anchor/);
-  assert.equal(removeBlock('changed', 'x\n'), null);
+test('the module describes itself for the generator, and the generated files are the ones the hosts compile', () => {
+  const c = { name: 'Invoices', lower: 'invoices', ns: 'Trislab.Modules.Invoices', rt: 'r', ct: 'c', tt: 't', order: 1000 };
+  const meta = JSON.parse(moduleFiles(c)['src/Modules/Invoices/module.json']);
+  assert.equal(meta.moduleType, 'Trislab.Modules.Invoices.InvoicesModule');
+  assert.deepEqual(meta.mediator, ['Trislab.Modules.Invoices.Contracts.InvoicesContractsMarker', 'Trislab.Modules.Invoices.InvoicesModule']);
+  assert.ok(GENERATED.includes('src/Host/App.Api/Modules.g.cs') && GENERATED.includes('src/Host/Modules.g.props') && GENERATED.includes('src/App.slnx'));
 });
 
 test('the module declares its schema and a tenant isolation test', () => {

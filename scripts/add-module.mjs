@@ -3,9 +3,10 @@
 //
 // Creates src/Modules/<Name>/ (runtime, Contracts, tests) with its own schema, one entity with a create and a get
 // endpoint, permissions, the localization catalog and the first migration `Baseline`, and a tenant isolation test in
-// src/Tests/Integration.Tests/Tests/<Name>/. Adds the projects to src/App.slnx and registers the module in the host and
-// the migrator at the `[product-modules]` anchors. Module order 1000 and up is a product's own (the framework's modules
-// and the samples stay below).
+// src/Tests/Integration.Tests/Tests/<Name>/, and its description src/Modules/<Name>/module.json. It edits no file that
+// another module edits: `python3 scripts/generate-modules.py` writes the host's module list, the project references
+// and the solution folders from the module folders (docs/modules.md). Module order 1000 and up is a product's own (the
+// framework's modules and the samples stay below).
 //
 //   node scripts/add-module.mjs Invoices            add the module, build, create the migration
 //   node scripts/add-module.mjs Invoices --no-migration
@@ -24,15 +25,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The hosts' files that get a line, with the anchor each is inserted at. */
-export const ANCHORS = [
-  ['src/Host/App.Api/Program.cs', '[product-modules:mediator]'],
-  ['src/Host/App.Api/Program.cs', '[product-modules:assemblies]'],
-  ['src/Host/App.Api/App.Api.csproj', '[product-modules]'],
-  ['src/Host/App.DbMigrator/Program.cs', '[product-modules:mediator]'],
-  ['src/Host/App.DbMigrator/Program.cs', '[product-modules:assemblies]'],
-  ['src/Host/App.DbMigrator/App.DbMigrator.csproj', '[product-modules]'],
-  ['src/App.slnx', '[product-modules]'],
+/** The files `scripts/generate-modules.py` writes from the module folders: the host's module list among them. */
+export const GENERATED = [
+  'src/Host/App.Api/Modules.g.cs',
+  'src/Host/Modules.g.props',
+  'src/App.slnx',
+  'clients/dashboard/src/modules/modules.g.ts',
 ];
 /** Modules of the framework and the samples, always off limits, besides the ones found in the hosts. */
 export const FRAMEWORK_MODULES = ['Identity', 'Multitenancy', 'Auditing', 'Files', 'Notifications', 'Webhooks', 'Translations', 'Parties',
@@ -78,22 +76,6 @@ export function validate({ name, order }, taken) {
   if (taken.orders.includes(order)) throw new UserError(`module order ${order} is already used; pass --order with a free number from 1000 up`);
 }
 
-/** Returns the text with `block` inserted before the line holding `anchor`, or throws when the anchor is missing. */
-export function insertAtAnchor(text, anchor, lines, label) {
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const lineRe = new RegExp(`^([ \\t]*)[^\\r\\n]*${anchor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\r\\n]*$`, 'm');
-  const m = lineRe.exec(text);
-  if (!m) throw new UserError(`${label} has no "${anchor}" anchor; restore it from the template (docs/modules.md)`);
-  const block = lines.map((l) => `${m[1]}${l}${eol}`).join('');
-  return { text: text.slice(0, m.index) + block + text.slice(m.index), block };
-}
-
-/** Takes out one inserted block, and nothing else. Returns the text, or null when the block is no longer in it. */
-export function removeBlock(text, block) {
-  const i = text.lastIndexOf(block);
-  return i < 0 ? null : text.slice(0, i) + text.slice(i + block.length);
-}
-
 const abs = (p) => join(root, p);
 const read = (p) => readFileSync(abs(p), 'utf8');
 function write(p, text) {
@@ -115,10 +97,9 @@ export function scanProduct() {
   const modules = new Set();
   const orders = [];
   const schemas = [];
-  for (const p of ['src/Host/App.Api/Program.cs', 'src/Host/App.DbMigrator/Program.cs', 'src/Host/App.Api/App.Api.csproj', 'src/Host/App.DbMigrator/App.DbMigrator.csproj']) {
-    if (!existsSync(abs(p))) continue;
-    for (const m of read(p).matchAll(/\[module:(\w+)/g)) modules.add(m[1]);
-    for (const m of read(p).matchAll(/Trislab\.Modules\.(\w+)/g)) modules.add(m[1]);
+  // The framework's modules that arrive as packages have a description, not a folder.
+  if (existsSync(abs('src/Host/PackageModules'))) {
+    for (const f of readdirSync(abs('src/Host/PackageModules'))) if (f.endsWith('.json')) modules.add(f.slice(0, -'.json'.length));
   }
   for (const d of ['src/Samples', 'src/Modules']) {
     if (existsSync(abs(d))) for (const e of readdirSync(abs(d), { withFileTypes: true })) if (e.isDirectory()) modules.add(e.name);
@@ -151,13 +132,11 @@ export function preflight(opts, verify) {
   for (const p of Object.keys(moduleFiles(contextOf(name, opts.order)))) {
     if (existsSync(abs(p))) throw new UserError(`${p} already exists; the script never overwrites a file`);
   }
-  for (const [p, anchor] of ANCHORS) {
-    if (!existsSync(abs(p))) throw new UserError(`${p} is missing`);
-    insertAtAnchor(read(p), anchor, ['x'], p); // throws when the anchor is not there
-  }
+  if (!existsSync(abs('scripts/generate-modules.py'))) throw new UserError('scripts/generate-modules.py is missing; restore it from the template (docs/modules.md)');
+  if (!generatorCommand()) throw new UserError('Python 3 is not installed: scripts/generate-modules.py needs it');
   if (spawnSync('dotnet', ['--version'], { cwd: root, encoding: 'utf8' }).status !== 0) throw new UserError('the .NET SDK is not installed');
   if (verify) {
-    const dirty = git('status', '--porcelain', '--', ...new Set(ANCHORS.map(([p]) => p)), 'src/Tests/Architecture.Tests', 'src/Tests/Integration.Tests');
+    const dirty = git('status', '--porcelain', '--', ...GENERATED, 'src/Tests/Architecture.Tests', 'src/Tests/Integration.Tests');
     if (dirty === null) throw new UserError('--verify needs a git checkout');
     if (dirty.trim()) throw new UserError(`--verify changes and restores files you have not committed; commit or stash them first:\n${dirty.trim()}`);
   }
@@ -187,6 +166,10 @@ A starting entity to rename or replace.
 ## Demo data
 
 None yet.
+`,
+  // What the host needs to know about the module: scripts/generate-modules.py writes the host's module list, the
+  // project references and the solution folders from it (the Mediator list holds a Contracts type and the module).
+  [`src/Modules/${name}/module.json`]: `${JSON.stringify({ moduleType: `${ns}.${name}Module`, mediator: [`${ns}.Contracts.${name}ContractsMarker`, `${ns}.${name}Module`] }, null, 2)}
 `,
   [`${ct}/Modules.${name}.Contracts.csproj`]: `<Project Sdk="Microsoft.NET.Sdk">
 
@@ -719,36 +702,24 @@ public sealed class ${name}TenantIsolationTests
 
 // ---- registration ---------------------------------------------------------------------------------------------
 
-/** What `register` writes, per file: the inserted block, to take out again exactly. */
-function register(c) {
-  const { name, ns } = c;
-  const mediator = [`typeof(${ns}.Contracts.${name}ContractsMarker),`, `typeof(${ns}.${name}Module),`];
-  const assembly = [`typeof(${ns}.${name}Module).Assembly,`];
-  const rtRef = `..\\..\\Modules\\${name}\\Modules.${name}\\Modules.${name}.csproj`;
-  const ctRef = `..\\..\\Modules\\${name}\\Modules.${name}.Contracts\\Modules.${name}.Contracts.csproj`;
-  const lines = {
-    'src/Host/App.Api/Program.cs [product-modules:mediator]': mediator,
-    'src/Host/App.DbMigrator/Program.cs [product-modules:mediator]': mediator,
-    'src/Host/App.Api/Program.cs [product-modules:assemblies]': assembly,
-    'src/Host/App.DbMigrator/Program.cs [product-modules:assemblies]': assembly,
-    'src/Host/App.Api/App.Api.csproj [product-modules]': [`<ProjectReference Include="${rtRef}" />`, `<ProjectReference Include="${ctRef}" />`],
-    'src/Host/App.DbMigrator/App.DbMigrator.csproj [product-modules]': [`<ProjectReference Include="${rtRef}" />`, `<ProjectReference Include="${ctRef}" />`],
-    'src/App.slnx [product-modules]': [
-      `<Folder Name="/Modules/${name}/">`,
-      `  <Project Path="Modules/${name}/Modules.${name}.Contracts/Modules.${name}.Contracts.csproj" />`,
-      `  <Project Path="Modules/${name}/Modules.${name}/Modules.${name}.csproj" />`,
-      `  <Project Path="Modules/${name}/${name}.Tests/${name}.Tests.csproj" />`,
-      `</Folder>`,
-    ],
-  };
-  const inserted = [];
-  for (const [key, l] of Object.entries(lines)) {
-    const [p, anchor] = key.split(' ');
-    const r = insertAtAnchor(read(p), anchor, l, p);
-    write(p, r.text);
-    inserted.push({ path: p, block: r.block, after: r.text });
+/** Python 3 as this machine calls it (`python3`, or `python` on Windows), or null. */
+function generatorCommand() {
+  for (const cmd of ['python3', 'python']) {
+    const r = spawnSync(cmd, ['--version'], { cwd: root, encoding: 'utf8' });
+    if (r.status === 0 && /Python 3/.test(`${r.stdout}${r.stderr}`)) return cmd;
   }
-  return inserted;
+  return null;
+}
+
+/** Writes the host's module list, the project references and the solution folders from the module folders. */
+function generate() {
+  const r = spawnSync(generatorCommand(), ['scripts/generate-modules.py'], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) throw new UserError(`scripts/generate-modules.py failed: ${`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-5).join(' ')}`);
+}
+
+/** Registers the module: its module.json is already written, so the generated files list it. */
+function register() {
+  generate();
 }
 
 function run(cmd, cmdArgs, quiet = false, env = {}, expectTests = false) {
@@ -795,18 +766,11 @@ function main(argv) {
   }
 
   const files = moduleFiles(c);
-  let inserted = [];
   let done = false;
   const undo = () => {
     if (done) return;
     done = true;
-    // Take out exactly what was added: the module's files, and each inserted block of the hosts. A file you changed
-    // since is left as it is, and named.
-    for (const { path, block } of inserted) {
-      const back = removeBlock(read(path), block);
-      if (back === null) console.error(`add-module: could not take the lines out of ${path} (changed since); remove the ${name} lines by hand`);
-      else write(path, back);
-    }
+    // Take out exactly what was added: the module's folders; the generated files are written again without it.
     for (const d of [`src/Modules/${name}`, `src/Tests/Integration.Tests/Tests/${name}`]) {
       try {
         if (existsSync(abs(d))) rmSync(abs(d), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
@@ -814,6 +778,12 @@ function main(argv) {
         console.error(`add-module: could not delete ${d} (${e.message}); delete it by hand`);
         process.exitCode = 1;
       }
+    }
+    try {
+      generate();
+    } catch (e) {
+      console.error(`add-module: ${e.message}; run python3 scripts/generate-modules.py by hand`);
+      process.exitCode = 1;
     }
     console.log(`add-module: ${verify ? 'verify run' : 'failed run'}: what the script added is taken out`);
   };
@@ -828,7 +798,7 @@ function main(argv) {
   let ok = false;
   try {
     for (const [p, text] of Object.entries(files)) write(p, text);
-    inserted = register(c);
+    register();
     console.log(`add-module: created src/Modules/${name} (${Object.keys(files).length} files), registered in App.Api and App.DbMigrator, order ${order}`);
 
     if (!flags.has('no-migration') || verify) {

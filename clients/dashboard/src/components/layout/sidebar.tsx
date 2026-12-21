@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { useAuth } from "@/auth/use-auth";
 import {
   findSectionForPath,
+  navText,
   topNavBottom,
   topNavTop,
   visibleItems,
@@ -325,7 +326,7 @@ function AccordionSection({
         )}
       >
         <SectionIcon className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate">{t(section.captionKey)}</span>
+        <span className="flex-1 truncate">{navText(t, section.captionKey, section.ns)}</span>
         <ChevronDown
           aria-hidden
           className={cn(
@@ -396,7 +397,7 @@ function NavItemLink({
 }) {
   const { t } = useTranslation("common");
   const Icon = item.icon;
-  const label = t(item.labelKey);
+  const label = navText(t, item.labelKey, item.ns);
   return (
     <NavLink
       to={item.to}

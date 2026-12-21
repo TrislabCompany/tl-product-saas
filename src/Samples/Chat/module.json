@@ -1,0 +1,7 @@
+{
+  "moduleType": "Trislab.Modules.Chat.ChatModule",
+  "mediator": [
+    "Trislab.Modules.Chat.Contracts.v1.Commands.CreateChannelCommand",
+    "Trislab.Modules.Chat.ChatModule"
+  ]
+}

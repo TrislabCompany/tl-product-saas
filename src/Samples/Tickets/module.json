@@ -1,0 +1,7 @@
+{
+  "moduleType": "Trislab.Modules.Tickets.TicketsModule",
+  "mediator": [
+    "Trislab.Modules.Tickets.Contracts.TicketsContractsMarker",
+    "Trislab.Modules.Tickets.TicketsModule"
+  ]
+}

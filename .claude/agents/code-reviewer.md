@@ -22,7 +22,7 @@ playbook is the review procedure, not a second copy of the rules.
 
 - Cross-module references go only through `.Contracts` (never another module's runtime). Enforced by `Architecture.Tests`.
 - `src/BuildingBlocks/**` not modified without explicit approval (flag if it is).
-- New module → registered in **all four** places (Mediator + `moduleAssemblies` in Api **and** DbMigrator).
+- New module → has a `module.json` (Contracts marker and module type in `mediator`) and the generated files are current (`python3 scripts/generate-modules.py --check`); no host list edited by hand.
 
 ### CQRS / Mediator (not MediatR)
 

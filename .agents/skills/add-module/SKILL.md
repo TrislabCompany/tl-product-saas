@@ -1,6 +1,6 @@
 ---
 name: add-module
-description: Create a new module (bounded context) — runtime + Contracts projects, IModule, DbContext, permissions, migrations, and the four registration sites. Use when adding a distinct business domain. For a feature in an existing module, use add-feature.
+description: Create a new module (bounded context) — runtime + Contracts projects, IModule, DbContext, permissions, migrations, and its module.json (the host's lists are generated from it). Use when adding a distinct business domain. For a feature in an existing module, use add-feature.
 argument-hint: "[ModuleName]"
 metadata:
   owner: template-saas
@@ -9,8 +9,10 @@ metadata:
 
 # Add Module
 
-High-ceremony. The part people get wrong is **registration — a module must be wired in FOUR places**
-(see Step 6). Architecture rules: `.claude/rules/architecture.md`.
+High-ceremony. The part people get wrong is **registration — a missing Mediator type leaves the handlers
+silently undiscovered**. Registration is generated from the module's own `module.json` (see Step 6): adding a
+module edits no file another module edits, so two modules built in parallel merge without a conflict.
+Architecture rules: `.claude/rules/architecture.md`.
 
 ## Step 0 — Data model first
 
@@ -161,14 +163,31 @@ Add a `<ProjectReference>` to the runtime module from **both** `App.Api` and `Ap
 
 The module ships its own migrations. Register its context with its schema, `AddTrislabDbContext<{Name}DbContext>({Name}DbContext.Schema)`, so its history table lives there; then create its first migration, named `Baseline`, into `Migrations/` of the runtime project (see **create-migration**, `--project src/Modules/{Name}/Modules.{Name} --output-dir Migrations`).
 
-## Step 6 — ⚠️ Register in ALL FOUR places (the footgun)
+## Step 6 — ⚠️ Describe the module; the host's lists are generated
 
-Identical edits in **both** `App.Api/Program.cs` **and** `App.DbMigrator/Program.cs`:
+Write `src/Modules/{Name}/module.json` (the script does it):
 
-1. Mediator `o.Assemblies` — add **two** markers: a Contracts type (e.g. `typeof(Trislab.Modules.{Name}.Contracts.{Name}ContractsMarker)`) **and** the module type (`typeof({Name}Module)`).
-2. `moduleAssemblies` array — add `typeof({Name}Module).Assembly`.
+```json
+{
+  "moduleType": "Trislab.Modules.{Name}.{Name}Module",
+  "mediator": ["Trislab.Modules.{Name}.Contracts.{Name}ContractsMarker", "Trislab.Modules.{Name}.{Name}Module"]
+}
+```
 
-Miss the Mediator marker → handlers silently undiscovered. Miss the assembly entry → module never loads. Miss the DbMigrator pair → migrate/seed skips the module.
+Then run `python3 scripts/generate-modules.py`. It writes the Mediator registration, the module assemblies and the
+services of the module (`src/Host/App.Api/Modules.g.cs`, compiled into **both** the API and the migrator), the
+package and project references (`src/Host/Modules.g.props`) and the solution folders (`src/App.slnx`). **Never edit
+those files, `Program.cs` of a host or `App.Api.csproj` to list a module.**
+
+Miss the Mediator type in `mediator` → handlers silently undiscovered. Two modules built in parallel each add only their
+own folder, so they merge without a conflict (`.gitattributes` gives the generated files `merge=union`); after a
+merge of both, run the generator once more. Each module has its own `DbContext` and `Migrations` folder, so there is no
+shared EF snapshot.
+
+A module with pages in the dashboard also adds `clients/dashboard/src/modules/{module}/module.ts` (its menu
+section or item, its routes with the gate of the menu item, the menu texts in both languages and the catalogs of its
+pages: copy `catalog/module.ts`), then runs the generator again. `nav-data.ts`, `routes.tsx` and `i18n.ts` are not
+edited.
 
 ## Step 7 — Verify
 
@@ -184,13 +203,13 @@ Then call one endpoint and confirm its handler runs: a missing Mediator marker c
 ## Checklist
 
 - [ ] `data-model.md` agreed with the person before the code (Step 0)
-- [ ] Two projects (copied csproj), added to `.slnx`, referenced from Api + DbMigrator (+ Migrations)
+- [ ] Two projects (copied csproj) and a test project; `module.json` written; `python3 scripts/generate-modules.py` run (it adds them to `.slnx` and references them from Api + DbMigrator)
 - [ ] `[assembly: TrislabModule(typeof({Name}Module), order)]` (assembly-level, positional)
 - [ ] `IModule`: `SupportedTenancyModes`, `AddTrislabDbContext<T>()`, `PermissionConstants.Register`, version-set group, eventing trio if needed
 - [ ] `{Name}DbContext : BaseDbContext`, 4-arg ctor, `base.OnModelCreating` last
 - [ ] `{Name}Permissions` in Contracts/Authorization
 - [ ] `Localization/{Name}Resources.cs` marker + `en-US/{Name}Resources.json` and `sl-SI/{Name}Resources.json`, `S2094` in `<NoWarn>`
 - [ ] Migrations folder + initial migration (`--context {Name}DbContext`)
-- [ ] **Registered in all four places** (Api + DbMigrator × Mediator + moduleAssemblies)
+- [ ] **Registered through `module.json`** (Contracts marker + module type in `mediator`); `python3 scripts/generate-modules.py --check` passes; no host file edited by hand
 - [ ] `public const string Schema` on the DbContext, no other module uses its schema or its runtime project
 - [ ] Build + Architecture.Tests green (module boundary tests included)

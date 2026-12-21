@@ -6,20 +6,6 @@ using Trislab.Framework.Shared.Multitenancy;
 using Trislab.Framework.Tenancy;
 using Trislab.Framework.Web;
 using Trislab.Framework.Web.Modules;
-using Trislab.Modules.Auditing;
-using Trislab.Modules.Identity;
-using Trislab.Modules.Identity.Contracts.v1.Tokens.TokenGeneration;
-using Trislab.Modules.Identity.Features.v1.Tokens.TokenGeneration;
-using Trislab.Modules.Multitenancy;
-using Trislab.Modules.Multitenancy.Contracts.v1.GetTenantStatus;
-using Trislab.Modules.Webhooks; // [module:Webhooks]
-using Trislab.Modules.Parties; // [module:Parties]
-using Trislab.Modules.InvoiceDocuments; // [module:InvoiceDocuments]
-using Trislab.Modules.InvoiceDocuments.Si; // [module:InvoiceDocuments]
-using Trislab.Modules.SubscriptionsUsage; // [module:SubscriptionsUsage]
-using Trislab.Modules.Catalog; // [module:Catalog]
-using Trislab.Modules.Tickets; // [module:Tickets]
-using Trislab.Modules.Multitenancy.Features.v1.GetTenantStatus;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Reflection;
@@ -37,58 +23,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-builder.Services.AddMediator(o =>
-{
-    o.ServiceLifetime = ServiceLifetime.Scoped;
-    o.Assemblies =
-    [
-        typeof(GenerateTokenCommand),
-        typeof(GenerateTokenCommandHandler),
-        typeof(GetTenantStatusQuery),
-        typeof(GetTenantStatusQueryHandler),
-        typeof(Trislab.Modules.Auditing.Contracts.AuditEnvelope),
-        typeof(Trislab.Modules.Auditing.Persistence.AuditDbContext),
-        typeof(Trislab.Modules.Webhooks.Contracts.v1.CreateWebhookSubscription.CreateWebhookSubscriptionCommand), // [module:Webhooks]
-        typeof(Trislab.Modules.Webhooks.WebhooksModule), // [module:Webhooks]
-        typeof(Trislab.Modules.SubscriptionsUsage.Contracts.BillingContractsMarker), // [module:SubscriptionsUsage]
-        typeof(Trislab.Modules.SubscriptionsUsage.SubscriptionsUsageModule), // [module:SubscriptionsUsage]
-        typeof(Trislab.Modules.Catalog.Contracts.CatalogContractsMarker), // [module:Catalog]
-        typeof(Trislab.Modules.Catalog.CatalogModule), // [module:Catalog]
-        typeof(Trislab.Modules.Tickets.Contracts.TicketsContractsMarker), // [module:Tickets]
-        typeof(Trislab.Modules.Tickets.TicketsModule), // [module:Tickets]
-        typeof(Trislab.Modules.Files.Contracts.v1.Commands.RequestUploadUrlCommand), // [module:Files]
-        typeof(Trislab.Modules.Files.FilesModule), // [module:Files]
-        typeof(Trislab.Modules.Chat.Contracts.v1.Commands.CreateChannelCommand), // [module:Chat]
-        typeof(Trislab.Modules.Chat.ChatModule), // [module:Chat]
-        typeof(Trislab.Modules.Notifications.Contracts.v1.Commands.MarkNotificationReadCommand), // [module:Notifications]
-        typeof(Trislab.Modules.Notifications.NotificationsModule), // [module:Notifications]
-        typeof(Trislab.Modules.Translations.Contracts.TranslationsContractsMarker), // [module:Translations]
-        typeof(Trislab.Modules.Translations.TranslationsModule), // [module:Translations]
-        typeof(Trislab.Modules.Parties.Contracts.PartiesContractsMarker), // [module:Parties]
-        typeof(Trislab.Modules.Parties.PartiesModule), // [module:Parties]
-        typeof(Trislab.Modules.InvoiceDocuments.Contracts.InvoiceDocumentsContractsMarker), // [module:InvoiceDocuments]
-        typeof(Trislab.Modules.InvoiceDocuments.InvoiceDocumentsModule), // [module:InvoiceDocuments]
-        // [product-modules:mediator] scripts/add-module.mjs adds a product module's two markers above this line
-    ];
-});
-
-var moduleAssemblies = new Assembly[]
-{
-    typeof(IdentityModule).Assembly,
-    typeof(MultitenancyModule).Assembly,
-    typeof(AuditingModule).Assembly,
-    typeof(Trislab.Modules.Files.FilesModule).Assembly, // [module:Files]
-    typeof(WebhooksModule).Assembly, // [module:Webhooks]
-    typeof(SubscriptionsUsageModule).Assembly, // [module:SubscriptionsUsage]
-    typeof(CatalogModule).Assembly, // [module:Catalog]
-    typeof(TicketsModule).Assembly, // [module:Tickets]
-    typeof(Trislab.Modules.Chat.ChatModule).Assembly, // [module:Chat]
-    typeof(Trislab.Modules.Notifications.NotificationsModule).Assembly, // [module:Notifications]
-    typeof(Trislab.Modules.Translations.TranslationsModule).Assembly, // [module:Translations]
-    typeof(PartiesModule).Assembly, // [module:Parties]
-    typeof(InvoiceDocumentsModule).Assembly, // [module:InvoiceDocuments]
-    // [product-modules:assemblies] scripts/add-module.mjs adds a product module's assembly above this line
-};
+// The modules: Mediator over their Contracts and handlers, and their assemblies, are generated from the module
+// descriptions by scripts/generate-modules.py (src/Host/App.Api/Modules.g.cs); adding a module edits no file here.
+builder.Services.AddGeneratedMediator();
 
 // Tenancy first: this host serves many tenants, from the tenant catalog of the Multitenancy module. Every module
 // registered above supports multi-tenant mode. A single-tenant product starts from tl-product-webapp instead.
@@ -108,11 +45,10 @@ builder.AddTrislabPlatform(o =>
 // (EventingDbContext), so the host registers it once for every module (issue #1349).
 builder.Services.AddEventingCore(builder.Configuration);
 
-builder.AddModules(moduleAssemblies);
-// [module:InvoiceDocuments:begin]
-// The Slovenian rule pack of InvoiceDocuments; a product adds the packs of the countries it serves.
-builder.Services.AddInvoiceDocumentsSi();
-// [module:InvoiceDocuments:end]
+builder.AddModules(GeneratedModules.Assemblies);
+// What a module registers beyond its module class (InvoiceDocuments' Slovenian rule pack; a product adds the packs
+// of the countries it serves): the "services" of its description.
+builder.Services.AddGeneratedModuleServices();
 
 // Self-heal deployments carrying retired per-module `{module}-outbox-dispatcher` Hangfire recurring jobs
 // (the outbox is now dispatched by OutboxDispatcherHostedService). No-op once the storage is clean.

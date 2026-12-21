@@ -43,25 +43,21 @@ Rules: handlers return **`ValueTask<T>`** (not `Task<T>`); parameter named `comm
 `public sealed`; `.ConfigureAwait(false)` on awaits. Send via `mediator.Send(command, ct)` (the `IMediator`
 interface name matches MediatR's — that part is fine).
 
-## Registration — the four places
+## Registration — generated from the module's `module.json`
 
-The source generator only scans assemblies listed in `o.Assemblies`, and that list exists in **two host
-files**. A new module needs **two markers** (a Contracts type **and** the module type) added to the Mediator
-list **plus** an entry in the `moduleAssemblies` array — in **both** `App.Api/Program.cs` **and**
-`App.DbMigrator/Program.cs`:
+The source generator only scans assemblies listed in `o.Assemblies`. That list is **generated**
+(`src/Host/App.Api/Modules.g.cs`, compiled into the API and the migrator) by `python3 scripts/generate-modules.py`
+from each module's `module.json`: a module needs **two markers** in its `mediator` list (a Contracts type **and**
+the module type); never edit the host files for it:
 
-```csharp
-builder.Services.AddMediator(o =>
+```json
 {
-    o.ServiceLifetime = ServiceLifetime.Scoped;
-    o.Assemblies = [
-        /* … */
-        typeof(Trislab.Modules.{X}.Contracts.{X}ContractsMarker),   // Contracts assembly
-        typeof(Trislab.Modules.{X}.{X}Module)];                     // runtime assembly
-});
+  "moduleType": "Trislab.Modules.{X}.{X}Module",
+  "mediator": ["Trislab.Modules.{X}.Contracts.{X}ContractsMarker", "Trislab.Modules.{X}.{X}Module"]
+}
 ```
 
-See `add-module` for the full procedure.
+The generated call is `o.Assemblies = [typeof(…ContractsMarker), typeof(…Module), …]`. See `add-module` for the full procedure.
 
 ## Common errors
 

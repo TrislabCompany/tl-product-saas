@@ -1,6 +1,6 @@
 ---
 name: add-module
-description: Create a new module (bounded context) — runtime + Contracts projects, IModule, DbContext, permissions, migrations, and the four registration sites. Use when adding a distinct business domain. For a feature in an existing module, use add-feature.
+description: Create a new module (bounded context) — runtime + Contracts projects, IModule, DbContext, permissions, migrations, and its module.json (the host's lists are generated from it). Use when adding a distinct business domain. For a feature in an existing module, use add-feature.
 argument-hint: "[ModuleName]"
 metadata:
   owner: template-saas
