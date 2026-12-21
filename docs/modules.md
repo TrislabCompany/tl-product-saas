@@ -66,7 +66,7 @@ A new product keeps only the modules it chooses: `pwsh scripts/init-repo-setup.p
 
 1. Delete `src/Modules/<Name>` (its description, its migrations and its tests go with it; for a framework module, its `src/Host/PackageModules/<Name>.json`) and run `python3 scripts/generate-modules.py`: the host's registration, the project references and the solution folders lose the module.
 2. Delete its pages, API calls and `clients/dashboard/src/modules/<module>` (its menu entries, routes and texts) in `clients/admin` and `clients/dashboard`, then run the generator again; delete its permission entries, and its part of the demo data in `src/Host/App.DbMigrator/DemoSeed/DemoSeeder.cs`.
-4. Run `node scripts/api-contract.mjs` (the OpenAPI document and the apps' generated types lose the module), then `dotnet test src/App.slnx`, `bash scripts/smoke-test.sh` and build both front ends. A module that another one still uses fails the build, through the other's reference to its `.Contracts`.
+3. Run `node scripts/api-contract.mjs` (the OpenAPI document and the apps' generated types lose the module), then `dotnet test src/App.slnx`, `bash scripts/smoke-test.sh` and build both front ends. A module that another one still uses fails the build, through the other's reference to its `.Contracts`.
 
 Deleting a module leaves its tables in an existing database: a later migration in another module doesn't touch them. Drop them by hand, or start the Environment's database empty.
 
