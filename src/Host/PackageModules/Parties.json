@@ -1,0 +1,11 @@
+{
+  "moduleType": "Trislab.Modules.Parties.PartiesModule",
+  "mediator": [
+    "Trislab.Modules.Parties.Contracts.PartiesContractsMarker",
+    "Trislab.Modules.Parties.PartiesModule"
+  ],
+  "packages": [
+    "Trislab.Modules.Parties",
+    "Trislab.Modules.Parties.Contracts"
+  ]
+}

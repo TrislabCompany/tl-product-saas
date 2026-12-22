@@ -87,18 +87,16 @@ public sealed class IdentityModule : IModule
 
 `ModuleLoader.AddModules` (tl-framework `src/BuildingBlocks/Web/Modules/ModuleLoader.cs`) discovers `[TrislabModule]` attributes, orders by `Order` then name, instantiates each, and calls `ConfigureServices`. Endpoints map under `api/v{version:apiVersion}/{module}`.
 
-## ⚠️ The four-place registration footgun
+## ⚠️ Module registration is generated: describe the module, never edit a host list
 
-Adding a module requires editing **four** lists. Miss one and it fails *silently*:
+The lists that name every module (Mediator, the module assemblies, the project references, the solution folders, the dashboard's menu) are **generated** by `python3 scripts/generate-modules.py` from a description each module owns, so adding a module edits no file another module edits. Never edit `Modules.g.cs`, `Modules.g.props`, the `[modules:begin]` region of `src/App.slnx` or `modules.g.ts` by hand: run the generator.
 
-| Place | File | Symptom if missed |
+| What you write | Where | If it is wrong |
 | --- | --- | --- |
-| Mediator `o.Assemblies` (two markers: Contracts type **and** module type) | `src/Host/App.Api/Program.cs` | Handlers silently undiscovered |
-| `moduleAssemblies` array | `src/Host/App.Api/Program.cs` | Module never loaded |
-| Mediator assemblies (same pair) | `src/Host/App.DbMigrator/Program.cs` | Migrate/seed misses the module |
-| module assemblies array | `src/Host/App.DbMigrator/Program.cs` | Migrate/seed misses the module |
+| `moduleType` and `mediator` (a Contracts type **and** the module type) | `src/Modules/<Name>/module.json` (a package module: `src/Host/PackageModules/<Name>.json`) | A missing Mediator type: handlers silently undiscovered. A wrong `moduleType`: the host does not compile |
+| the module's projects | `src/Modules/<Name>/Modules.<Name>`, `.Contracts`, `<Name>.Tests` | Not referenced by the hosts or the solution |
 
-After wiring, the fastest sanity check is: build, hit the endpoint, confirm the handler runs.
+The generated `src/Host/App.Api/Modules.g.cs` is compiled into the API and linked into the migrator, so the two hosts always have the same modules. `python3 scripts/generate-modules.py --check` (in `ci / ci`) fails on a stale file. After wiring, the fastest sanity check is: build, hit the endpoint, confirm the handler runs.
 
 ## DI & handler conventions
 

@@ -55,5 +55,6 @@ The Trislab theme of `framework-ui` (dark slate, the orange accent, Inter), with
 
 - Hand-roll forms (no RHF/zod).
 - Wrap the route element in `withSuspense(<X/>)`; if the page needs a permission, give its menu item the gate in `nav-data.ts` and wrap the route in `guarded(navGate("/path"), <X/>)`.
+- **A page of a module** (Catalog, Tickets, a product's own) is not added to `routes.tsx`, `nav-data.ts` or `i18n.ts`: its menu item or section, its route (`gate` names the menu item's `to`), the menu texts in both languages and the catalogs of its page go in `src/modules/<module>/module.ts` (copy `catalog/module.ts`), and `python3 scripts/generate-modules.py` collects them into `modules.g.ts`. Two modules built in parallel then edit no common file ([docs/modules.md](../../../docs/modules.md)).
 - If it consumes pushes: `useRealtimeEvent("EventName", handler)` (register the name in `realtime-context.tsx`) or `useSseEvents()` for SSE.
 - Use `react-virtual` for long lists; keep neutrals chroma 0.

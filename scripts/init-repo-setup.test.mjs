@@ -51,7 +51,9 @@ test('InvoiceDocuments appears only in tagged lines, its own files and the files
   // Edited by name or not shipped to a product: the script, its test, the scripts' docs and the module list.
   const named = new Set(['scripts/add-module.mjs', 'scripts/init-repo-setup.ps1', 'scripts/init-repo-setup.test.mjs', 'scripts/README.md']);
   const sources = /\.(cs|csproj|slnx|ts|tsx|css|sh|props)$/;
-  for (const f of files.filter((f) => sources.test(f) && !named.has(f) && !f.includes('/generated/'))) {
+  // The files scripts/generate-modules.py writes list every module: init-repo-setup writes them again without the removed ones.
+  const generated = /\.g\.(cs|props|ts)$/;
+  for (const f of files.filter((f) => sources.test(f) && !named.has(f) && !generated.test(f) && !f.includes('/generated/'))) {
     if (owned.some((p) => f === p || f.startsWith(`${p}/`))) continue;
     const text = readFileSync(resolve(root, f), 'utf8');
     const left = untaggedLines(text, 'InvoiceDocuments').filter((l) => /InvoiceDocuments|invoiceDocuments|invoice-documents/.test(l));

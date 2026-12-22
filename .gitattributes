@@ -1,5 +1,11 @@
 # Line endings stay LF in every checkout, also on Windows, so the shell scripts
 # and the nginx configuration work in the images.
 * text=auto eol=lf
+# Generated from the module descriptions (scripts/generate-modules.py). Two branches that each add a module
+# keep both lines on a merge instead of conflicting; the generator then rewrites the file in order.
+src/Host/App.Api/Modules.g.cs merge=union
+src/Host/Modules.g.props merge=union
+src/App.slnx merge=union
+clients/dashboard/src/modules/modules.g.ts merge=union
 *.png binary
 *.ico binary

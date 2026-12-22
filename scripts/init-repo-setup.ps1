@@ -16,7 +16,10 @@
 
   A module that is not kept is removed at creation, so the product never carries code it does not use:
     - the lines tagged `[module:<Name>]` and the blocks between `[module:<Name>:begin]` and `[module:<Name>:end]`
-      in the host, the migrator, the demo seed, the solution, the front end and the smoke test;
+      in the demo seed, the front end and the smoke test;
+    - its description (src/Host/PackageModules/<Name>.json or the module.json of its sample) and its folder in
+      clients/dashboard/src/modules; then scripts/generate-modules.py writes the host's module list, the project
+      references, the solution folders and the dashboard's menu, pages and texts without it;
     - a sample's folder in src/Samples, its integration tests, its pages, API calls and catalogs in clients/dashboard,
       and its coding rule;
     - when no sample is kept, src/Samples itself.
@@ -102,24 +105,29 @@ $alwaysKept = @('Identity', 'Multitenancy', 'Auditing')
 # What a module owns outside its package (a framework module) or src/Samples/<Name> (a sample).
 $sampleFiles = @{
   Translations = @('src/Tests/Integration.Tests/Tests/Translations')
+  Parties = @('clients/dashboard/src/modules/parties')
   InvoiceDocuments = @(
+    'clients/dashboard/src/modules/invoice-documents',
     'src/Host/App.DbMigrator/DemoSeed/InvoiceDocumentsDemoData.cs',
     'src/Tests/Integration.Tests/Tests/InvoiceDocuments',
     'clients/dashboard/src/pages/invoice-documents', 'clients/dashboard/src/api/invoice-documents.ts',
     'clients/dashboard/src/locales/en-US/invoiceDocuments.json', 'clients/dashboard/src/locales/sl-SI/invoiceDocuments.json',
     'clients/dashboard/tests/invoice-documents')
   Catalog = @(
+    'clients/dashboard/src/modules/catalog',
     'src/Tests/Integration.Tests/Tests/Catalog',
     'clients/dashboard/src/pages/catalog', 'clients/dashboard/src/api/catalog.ts',
     'clients/dashboard/src/components/file/product-image-manager.tsx',
     'clients/dashboard/src/locales/en-US/catalog.json', 'clients/dashboard/src/locales/sl-SI/catalog.json',
     'clients/dashboard/tests/catalog', '.claude/rules/modules/catalog.md')
   Tickets = @(
+    'clients/dashboard/src/modules/tickets',
     'src/Tests/Integration.Tests/Tests/Tickets',
     'clients/dashboard/src/pages/tickets', 'clients/dashboard/src/api/tickets.ts', 'clients/dashboard/src/lib/ticket-enums.ts',
     'clients/dashboard/src/locales/en-US/tickets.json', 'clients/dashboard/src/locales/sl-SI/tickets.json',
     'clients/dashboard/tests/tickets', '.claude/rules/modules/tickets.md')
   Chat = @(
+    'clients/dashboard/src/modules/chat',
     'src/Tests/Integration.Tests/Tests/Chat',
     'clients/dashboard/src/pages/chat', 'clients/dashboard/src/api/chat.ts', 'clients/dashboard/src/realtime/use-presence.ts',
     'clients/dashboard/src/components/notifications/chat-global-notifier.tsx',
@@ -213,8 +221,18 @@ foreach ($module in $removed) {
   if ($sampleFiles.Contains($module)) {
     foreach ($p in $sampleFiles[$module]) { Remove-Path $p }
   }
+  Remove-Path "src/Host/PackageModules/$module.json"   # a framework module's description (a package, no folder)
 }
 if (-not $anySample) { Remove-Path 'src/Samples' }
+
+# The host's module list, the project references, the solution folders and the dashboard's menu, pages and texts are
+# generated from the descriptions that are left.
+if (-not $DryRun) {
+  $python = @('python3', 'python') | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue } | Select-Object -First 1
+  if (-not $python) { throw 'init-repo-setup: Python 3 is needed to write the generated module files (scripts/generate-modules.py).' }
+  & $python scripts/generate-modules.py
+  if ($LASTEXITCODE -ne 0) { throw 'init-repo-setup: scripts/generate-modules.py failed.' }
+}
 
 # ---- what a removed framework module leaves in files that carry no tags -----------------------------------------------
 # JSON and Markdown take no tag, so each such file is edited by name. Parties: the dashboard's npm package and its lock

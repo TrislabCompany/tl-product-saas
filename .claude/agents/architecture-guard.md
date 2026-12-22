@@ -1,6 +1,6 @@
 ---
 name: architecture-guard
-description: Read-only check that a change keeps the architecture intact — BuildingBlocks untouched, module boundaries only through .Contracts, the four-place module registration, a single permission metadata, and Architecture.Tests green. Use before a commit or PR, and after adding a module.
+description: Read-only check that a change keeps the architecture intact — BuildingBlocks untouched, module boundaries only through .Contracts, the generated module registration, a single permission metadata, and Architecture.Tests green. Use before a commit or PR, and after adding a module.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -47,12 +47,13 @@ Cross-module `using`s should resolve only to `*.Contracts` namespaces (same-modu
 grep -rn "MediatR\|IRequest<\|IRequestHandler<" src/Modules src/Samples --include="*.cs"   # must be empty
 ```
 
-### 6. New-module registration (the four-place footgun)
+### 6. New-module registration (generated)
 
-If a new `*Module` was added, confirm it appears in **all four**: Mediator `o.Assemblies` (Contracts marker **and** module type) + `moduleAssemblies` array, in **both** `App.Api/Program.cs` and `App.DbMigrator/Program.cs`.
+If a new `*Module` was added, confirm it has a `module.json` (`moduleType`, and `mediator` with the Contracts marker **and** the module type) and that `python3 scripts/generate-modules.py --check` passes. The host lists (`Modules.g.cs`, `Modules.g.props`, `src/App.slnx`, the dashboard's `modules.g.ts`) are generated: flag any hand edit of them, and any change to `Program.cs` of `App.Api` or `App.DbMigrator` that lists a module.
 
 ```bash
-grep -rn "{New}Module\|{New}ContractsMarker" src/Host/App.Api/Program.cs src/Host/App.DbMigrator/Program.cs
+python3 scripts/generate-modules.py --check
+grep -n "{New}Module\|{New}ContractsMarker" src/Host/App.Api/Modules.g.cs
 ```
 
 ### 7. Permission-gate integrity

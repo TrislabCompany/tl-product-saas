@@ -86,7 +86,7 @@ const initial = closure(path.join(src, "main.tsx"));
 
 test.describe("route translation namespaces", () => {
   test("the eager namespace list was found", () => {
-    expect([...EAGER].sort()).toEqual(["auth", "common", "notifications"]);
+    expect([...EAGER].sort()).toEqual(["auth", "common", "modules", "notifications"]);
   });
 
   test("the app shell only uses eager namespaces", () => {

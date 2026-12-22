@@ -1,0 +1,10 @@
+{
+  "moduleType": "Trislab.Modules.Translations.TranslationsModule",
+  "mediator": [
+    "Trislab.Modules.Translations.Contracts.TranslationsContractsMarker",
+    "Trislab.Modules.Translations.TranslationsModule"
+  ],
+  "packages": [
+    "Trislab.Modules.Translations"
+  ]
+}
