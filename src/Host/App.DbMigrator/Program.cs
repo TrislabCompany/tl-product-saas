@@ -104,7 +104,7 @@ builder.AddTrislabPlatform(o =>
 builder.Services.AddEventingCore(builder.Configuration);
 
 builder.AddModules(GeneratedModules.Assemblies);
-// What a module registers beyond its module class (InvoiceDocuments' Slovenian rule pack): the "services" of its description.
+// What a module registers beyond its module class (a country's rule pack, for one): the "services" of its description.
 builder.Services.AddGeneratedModuleServices();
 
 // TenantProvisioningService needs IJobService, but Hangfire's is gated behind EnableJobs (off here).
