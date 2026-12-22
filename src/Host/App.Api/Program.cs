@@ -46,7 +46,7 @@ builder.AddTrislabPlatform(o =>
 builder.Services.AddEventingCore(builder.Configuration);
 
 builder.AddModules(GeneratedModules.Assemblies);
-// What a module registers beyond its module class (InvoiceDocuments' Slovenian rule pack; a product adds the packs
+// What a module registers beyond its module class (a country's rule pack, for one; a product adds the packs
 // of the countries it serves): the "services" of its description.
 builder.Services.AddGeneratedModuleServices();
 
