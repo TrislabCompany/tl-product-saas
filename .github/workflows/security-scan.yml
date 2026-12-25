@@ -1,0 +1,18 @@
+name: security-scan
+
+# The required check `security-scan / security-scan`: secrets, dependencies and
+# static analysis.
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  security-scan:
+    permissions:
+      contents: read
+    uses: TrislabCompany/tl-platform/.github/workflows/security-scan.yml@4b7f348d0ecf9f9d17eb3e0027a7d20714a3ce3c # main, 2026-12-25
