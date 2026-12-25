@@ -6,12 +6,12 @@
 
 # Only the files dotnet restore reads, at their paths. This stage runs on every change, but its result changes
 # only when a project or props file does, so the restore layer of the build stage stays cached.
-FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS projects
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS projects
 WORKDIR /repo
 COPY src/ src/
 RUN find src -type f ! -name '*.csproj' ! -name '*.props' ! -name '*.targets' -delete
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS build
 WORKDIR /repo
 COPY global.json nuget.config ./
 COPY --from=projects /repo/src src/
@@ -24,7 +24,7 @@ NUGET_HTTP_CACHE_PATH=/nuget-http PACKAGES_TOKEN="$(cat /run/secrets/packages)" 
 COPY src/ src/
 RUN dotnet publish src/Host/App.DbMigrator/App.DbMigrator.csproj --configuration Release --no-restore --output /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled@sha256:c0ae9f8e4c8d69cee1d66dbed6b0fcc9fbbe460ac20315ea4abd1fc11fc8adf6
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled@sha256:a6fc620aae47a926d932f1e076c5f0e97028e39ae3619ddffb8bdc7570b163d4
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID
