@@ -1,5 +1,5 @@
 ---
-# Generated from `tl-product-ideas` (.claude/agents/perf-reviewer.md), do not edit here.
+# Generated from `tl-framework` (.claude/agents/perf-reviewer.md), do not edit here.
 name: perf-reviewer
 description: Performance review of a change or of a whole milestone — queries, indexes, migrations, caching and background jobs. Started by the verifier when a changed path calls for it, and by the wave lead before UAT. It reads only and returns findings.
 tools: Read, Grep, Glob
