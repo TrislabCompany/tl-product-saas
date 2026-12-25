@@ -24,6 +24,7 @@ function copy() {
 test('a block owns 100 ports from 20000 + 100n', () => {
   assert.equal(portsOf(0).app, 20000);
   assert.equal(portsOf(7).postgres, 20722);
+  assert.equal(portsOf(7).app_prototype, 20726); // the position framework-ui-prototype expects
 });
 
 test('ports.json, the configuration and the documents agree', () => {

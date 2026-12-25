@@ -10,7 +10,7 @@
   <PropertyGroup>
     <!-- The one framework version every Trislab.* package uses (lockstep, docs/packages.md of tl-framework).
          Renovate raises it in one pull request per framework release. -->
-    <TrislabFrameworkVersion>0.21.0</TrislabFrameworkVersion>
+    <TrislabFrameworkVersion>0.22.0</TrislabFrameworkVersion>
   </PropertyGroup>
   <ItemGroup Label="Trislab framework">
     <PackageVersion Include="Trislab.Framework.Core" Version="$(TrislabFrameworkVersion)" />
@@ -167,11 +167,5 @@
          AccessViolation). Transitive pinning is enabled, so this entry alone bumps it.
          Remove once the SignalR backplane package depends on a patched version itself. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
-  </ItemGroup>
-  <ItemGroup Label="Security fixes of packages that others bring in; drop one when its parent asks for it">
-    <!-- CVE-2026-128145 -->
-    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-    <!-- GHSA-47j5-f64q-w7xc: the framework's Identity module brings 11.0.0 -->
-    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
   </ItemGroup>
 </Project>

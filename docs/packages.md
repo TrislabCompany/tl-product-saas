@@ -13,6 +13,17 @@ How this repository uses the packages of `tl-framework`. The framework's own pag
 
 A project reference to a framework module is a package reference here, so the host and the samples use the framework as a product does. Migrations ship inside each module's package, and the migrator finds them there.
 
+### The UI prototype tool
+
+`@trislabcompany/framework-ui-prototype` shows a product's pages before its backend exists. It is not a dependency of the starter. A product creates `clients/dashboard-prototype`, on the port `app_prototype` of [`ports.json`](local-ports.md), from its root, with the version the dashboard has `framework-ui` at:
+
+```sh
+NPM_CONFIG_USERCONFIG="$PWD/clients/dashboard/.npmrc" \
+  npx --package @trislabcompany/framework-ui-prototype@<version> framework-ui-prototype-create
+```
+
+The root has no `.npmrc`, so the variable lends `npx` the dashboard's, which names the registry and reads the token of [section 3](#3-the-feed-and-the-token). How to build and delete a prototype: [the package's README](https://github.com/TrislabCompany/tl-framework/blob/main/packages/framework-ui-prototype/README.md).
+
 ## 2. One version
 
 `src/Directory.Packages.props` sets one property and every `Trislab.*` package uses it:

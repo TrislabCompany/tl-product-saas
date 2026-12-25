@@ -22,6 +22,7 @@
     "apphost_http": 20117,
     "apphost_otlp": 20118,
     "apphost_mcp": 20119,
-    "apphost_resources": 20120
+    "apphost_resources": 20120,
+    "app_prototype": 20126
   }
 }
