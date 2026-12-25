@@ -149,7 +149,10 @@ test('init-repo-setup gives the copy its own identity and leaves no name of the 
   }
   assert.doesNotMatch(read('AGENTS.md'), /init-repo-setup|release-template|template-releases|Template-only skills/);
   // Nothing a product keeps names the private planning repository, in Markdown or in code comments.
+  // The factory's copies name it as their source, and are not the template's text.
+  const copy = /Generated from `[^`]+` \([^)]+\), do not edit here\./;
   for (const f of walk(dir).filter((x) => /\.(md|cs|csproj|ts|tsx|yml|yaml|json|template)$/.test(x) && !x.endsWith('package-lock.json') && x !== 'docs/upgrading/README.md' && !x.startsWith('docs/upgrading/template-v'))) {
+    if (f.startsWith('.factory/') || copy.test(read(f))) continue;
     assert.doesNotMatch(read(f), /tl-product-ideas/, `${f} names a private repository`);
     assert.doesNotMatch(read(f), /\bD-\d{2}\b/, `${f} cites a decision number a developer cannot open`);
   }
@@ -162,6 +165,7 @@ test('init-repo-setup gives the copy its own identity and leaves no name of the 
   // The script is named only where the product refers to its template, and in the test rules of the scripts.
   const mayName = new Set(['docs/upgrading/README.md', 'scripts/affected-tests.mjs', 'scripts/affected-tests.test.mjs']);
   for (const f of walk(dir).filter((x) => !mayName.has(x) && !/\.(png|ico|svg|woff2?|zip)$/.test(x) && !x.endsWith('package-lock.json'))) {
+    if (f.startsWith('.factory/') || copy.test(read(f))) continue;
     assert.doesNotMatch(read(f), /init-repo-setup|release-template/, `${f} still names a template-only script or skill`);
   }
   assert.doesNotMatch(read('scripts/README.md'), /init-repo-setup/);

@@ -1,1 +1,14 @@
-* @TrislabCompany/devops
+# Generated from .factory/gates.yaml by `factory gates --write`. Never edited by hand: `factory check` fails
+# when this file and the list differ. A pull request that touches one of these paths waits for the team.
+/docs/plan/ @TrislabCompany/factory-owners
+/tests/acceptance/ @TrislabCompany/factory-owners
+/.github/workflows/verifier.yml @TrislabCompany/factory-owners
+/.github/workflows/verifier-rerun.yml @TrislabCompany/factory-owners
+/.github/workflows/merge-gate.yml @TrislabCompany/factory-owners
+/.github/workflows/acceptance.yml @TrislabCompany/factory-owners
+/.github/workflows/security-scan.yml @TrislabCompany/factory-owners
+/.github/CODEOWNERS @TrislabCompany/factory-owners
+/.factory/ @TrislabCompany/factory-owners
+/.claude/hooks/ @TrislabCompany/factory-owners
+/.claude/agents/ @TrislabCompany/factory-owners
+/.claude/settings.json @TrislabCompany/factory-owners

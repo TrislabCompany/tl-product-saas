@@ -65,7 +65,13 @@ function Get-FrontMatter([string] $text) {
   if ($m.Success) { return ($m.Groups[1].Value -replace '\r', '') } else { return '' }
 }
 
-$skillFolders = @(Get-ChildItem '.agents/skills' -Directory | ForEach-Object { $_.Name })
+# A skill that the factory copies here says so in its file. It is not the template's to list; its paths have rules above.
+function Test-Copy([string] $folder) {
+  $path = Join-Path $folder 'SKILL.md'
+  return (Test-Path $path) -and (Get-Content $path -Raw) -match 'Generated from `[^`]+` \([^)]+\), do not edit here\.'
+}
+
+$skillFolders = @(Get-ChildItem '.agents/skills' -Directory | Where-Object { -not (Test-Copy $_.FullName) } | ForEach-Object { $_.Name })
 foreach ($name in $skillFolders) {
   if (-not $skills.Contains($name)) { $errors.Add(".agents/skills/$name is not listed under skills in template-manifest.yaml") }
 }
@@ -88,7 +94,7 @@ foreach ($name in $skills.Keys) {
   $pointerOwnership = Get-Ownership $pointer
   if ($pointerOwnership -ne $ownership) { $errors.Add("${pointer} is ${pointerOwnership} but the skill is ${ownership}") }
 }
-foreach ($pointer in @(Get-ChildItem '.claude/skills' -Directory | ForEach-Object { $_.Name })) {
+foreach ($pointer in @(Get-ChildItem '.claude/skills' -Directory | Where-Object { -not (Test-Copy $_.FullName) } | ForEach-Object { $_.Name })) {
   if ($skillFolders -notcontains $pointer) { $errors.Add(".claude/skills/$pointer has no skill in .agents/skills") }
 }
 
