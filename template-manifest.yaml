@@ -53,6 +53,7 @@ paths:
 
   # The starter's own backlog, and the starter guard: a product has neither.
   - { path: docs/plan/**, ownership: template-only }
+  - { path: tests/acceptance/**, ownership: template-only }
   - { path: .claude/agents/starter-guard.md, ownership: template-only }
   - { path: .claude/skills/keep-starter-generic/**, ownership: template-only }
   - { path: .agents/skills/keep-starter-generic/**, ownership: template-only }
