@@ -20,4 +20,4 @@ jobs:
       contents: read
       packages: read
       pull-requests: read
-    uses: TrislabCompany/tl-platform/.github/workflows/acceptance.yml@4b7f348d0ecf9f9d17eb3e0027a7d20714a3ce3c # main, 2026-12-25
+    uses: TrislabCompany/tl-platform/.github/workflows/acceptance.yml@fde9462d22da2e51cb3f2139d36999758773527f # main, 2026-12-25
