@@ -40,6 +40,7 @@ Block `n` owns the ports `20000 + 100n` to `20099 + 100n` on `127.0.0.1`, and a 
 | AppHost telemetry intake | `apphost_otlp` | 20118 | `App.AppHost/Properties/launchSettings.json`; the API's OTLP endpoint in `appsettings.Development.json` |
 | AppHost MCP endpoint | `apphost_mcp` | 20119 | `App.AppHost/Properties/launchSettings.json` |
 | AppHost resource service | `apphost_resources` | 20120 | `App.AppHost/Properties/launchSettings.json` |
+| The dashboard's UI prototype, while there is one | `app_prototype` | 20126 | `clients/dashboard-prototype` reads `ports.json` ([packages.md](packages.md#the-ui-prototype-tool)) |
 
 The smoke test and the integration tests take random free ports. Ports inside containers don't change. Two checkouts of one product share its block, so one runs the app at a time.
 

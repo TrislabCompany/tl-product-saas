@@ -35,6 +35,7 @@ export const SERVICES = {
   apphost_otlp: 18,
   apphost_mcp: 19,
   apphost_resources: 20,
+  app_prototype: 26,
 };
 
 export const portsOf = (block) =>
