@@ -167,5 +167,8 @@
          AccessViolation). Transitive pinning is enabled, so this entry alone bumps it.
          Remove once the SignalR backplane package depends on a patched version itself. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
+    <!-- Pulled transitively by the Aspire hosting packages; versions below 18.1.2 fail NuGet audit
+         (GHSA-r5w3-c3gf-w53h). Remove once Aspire depends on a patched version itself. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
