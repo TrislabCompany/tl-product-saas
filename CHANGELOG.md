@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/TrislabCompany/tl-product-saas/compare/template-saas/v0.2.1...template-saas/v0.3.0) (2026-12-25)
+
+
+### Features
+
+* adopt the factory's v3 (core, kits, checks and backlog) ([#106](https://github.com/TrislabCompany/tl-product-saas/issues/106)) ([2ae38cb](https://github.com/TrislabCompany/tl-product-saas/commit/2ae38cbff9ccc38131a69a50eb592a5688c4231b))
+* take framework 0.22.0 and add the prototype port ([#110](https://github.com/TrislabCompany/tl-product-saas/issues/110)) ([0073f2f](https://github.com/TrislabCompany/tl-product-saas/commit/0073f2f59509053f9d5089fec7001f1ad0a27ecf))
+
+
+### Bug Fixes
+
+* update the .NET base images and drop the expired libc6 exception ([#107](https://github.com/TrislabCompany/tl-product-saas/issues/107)) ([9caccc4](https://github.com/TrislabCompany/tl-product-saas/commit/9caccc44c8a21b64e6488c5c117d3d32f4c7d7ab))
+
 ## [0.2.1](https://github.com/TrislabCompany/tl-product-saas/compare/template-saas/v0.2.0...template-saas/v0.2.1) (2026-12-19)
 
 
