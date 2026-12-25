@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/TrislabCompany/tl-product-saas/compare/template-saas/v0.3.0...template-saas/v0.3.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* pin YamlDotNet 18.1.2 so that the audit passes ([#114](https://github.com/TrislabCompany/tl-product-saas/issues/114)) ([712c9e2](https://github.com/TrislabCompany/tl-product-saas/commit/712c9e23c4bff6149366112fc51927949d55e1cc))
+
 ## [0.3.0](https://github.com/TrislabCompany/tl-product-saas/compare/template-saas/v0.2.1...template-saas/v0.3.0) (2026-12-25)
 
 
