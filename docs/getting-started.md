@@ -8,7 +8,7 @@ How to run the product on your machine, and how to run the tests.
 | --- | --- | --- |
 | Docker, with Compose | Any current version | The backing services, the whole product with `docker compose`, and the integration tests' containers |
 | .NET SDK | The version in `global.json` | The AppHost, the API, the migrator and the tests |
-| Node.js | 22, with npm | The two front ends |
+| Node.js | 26 LTS, with npm | The two front ends |
 
 Docker alone is enough to run the product with `docker compose`. The SDK and Node are needed to work on the code and to run the tests.
 

@@ -20,7 +20,7 @@ It is not deployed anywhere. Each framework release passes `ci / ci`, the smoke 
 
 ## Run it
 
-You need Docker, the .NET SDK in `global.json` and Node 24, and a token with `read:packages`, because the Trislab packages are on GitHub Packages:
+You need Docker, the .NET SDK in `global.json` and Node 26, and a token with `read:packages`, because the Trislab packages are on GitHub Packages:
 
 ```sh
 export PACKAGES_TOKEN=<a personal token with read:packages>

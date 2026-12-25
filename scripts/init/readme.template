@@ -6,7 +6,7 @@ A multi-tenant SaaS product on the packages of [`tl-framework`](https://github.c
 
 ## Run it
 
-You need Docker, the .NET SDK in `global.json` and Node 24, and a token with `read:packages`, because the Trislab packages are on GitHub Packages:
+You need Docker, the .NET SDK in `global.json` and Node 26, and a token with `read:packages`, because the Trislab packages are on GitHub Packages:
 
 ```sh
 export PACKAGES_TOKEN=<a personal token with read:packages>
