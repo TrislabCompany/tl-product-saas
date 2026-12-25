@@ -6,7 +6,7 @@ Built with React 19, Vite 8, TypeScript 6, TanStack Query, React Router, Tailwin
 
 ## Prerequisites
 
-- Node.js 24, as the images and CI use
+- Node.js 26, as the images and CI use
 - The API running (locally or remote)
 
 ## Install & run
