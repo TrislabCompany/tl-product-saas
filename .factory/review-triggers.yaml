@@ -34,7 +34,14 @@ triggers:
       - "**/.trivyignore"
       - ".audit-accepted"
 
-  # dotnet: kits/dotnet/review-triggers.yaml in tl-product-ideas
+  # starter-guard: kits/starter-guard/review-triggers.yaml in tl-product-ideas
+  - reviewer: starter-guard
+    why: every product is copied from this repository
+    high_risk: false
+    paths:
+      - "**"
+
+  # dotnet: kits/dotnet/review-triggers.yaml in tl-framework
   - reviewer: security-reviewer
     why: sign-in, sessions and permissions
     high_risk: true
@@ -103,14 +110,7 @@ triggers:
       - "src/**/Eventing/**"
       - "src/**/Outbox/**"
 
-  # starter-guard: kits/starter-guard/review-triggers.yaml in tl-product-ideas
-  - reviewer: starter-guard
-    why: every product is copied from this repository
-    high_risk: false
-    paths:
-      - "**"
-
-  # ui: kits/ui/review-triggers.yaml in tl-product-ideas
+  # ui: kits/ui/review-triggers.yaml in tl-framework
   - reviewer: ui-reviewer
     why: what a user sees and reads
     high_risk: false
