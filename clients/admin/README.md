@@ -6,7 +6,7 @@ This is a **standalone Vite app** — not part of a pnpm workspace — so it can
 
 ## Prerequisites
 
-- Node.js 24, as the images and CI use
+- Node.js 26, as the images and CI use
 - The API running locally (`dotnet run --project src/Host/App.Api`, on `http://localhost:20102`)
 
 ## Install & run
