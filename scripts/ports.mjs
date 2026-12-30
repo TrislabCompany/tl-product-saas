@@ -105,6 +105,7 @@ const FIXED = [
 // Not ports this repository opens: [file, number].
 const ALLOWED = [
   ['src/Host/App.Api/appsettings.json', 587], // the mail server's own port
+  ['.factory/factory.yaml', 14318], // the shared local collector of tl-platform: connected to, never opened here
   // The standard ports of a Postgres or Redis URL that names none.
   ['src/Host/App.Api/Platform/PlatformConfiguration.cs', 5432],
   ['src/Host/App.Api/Platform/PlatformConfiguration.cs', 6379],
