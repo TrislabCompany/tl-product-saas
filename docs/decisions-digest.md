@@ -1,27 +1,15 @@
 # Decisions digest
 
 The decisions that bind this repository, each in one or two sentences. `factory digest` writes this file: never edit it.
-The full texts are in the private repository `tl-product-ideas`, in `docs/v3/decisions/`.
-
-## ADR-001: Personal apps: one app per idea, and a household is the tenant
-
-Each personal app is its own product with its own deployment, built from the same shared modules. Its tenant is a household or workspace: a person who uses the app alone has a workspace of one, and others join by invite.
+The full texts are with the factory's headquarters, which is private.
 
 ## ADR-002: Self-service sign-up of new tenants
 
 Every product has self-service sign-up: a visitor signs up, confirms the e-mail and gets a new tenant on a trial plan. A platform change is needed only for a custom domain or a dedicated environment.
 
-## ADR-003: Associations: one product per kind of club
-
-Each kind of club gets its own product (hunting club, trade union, fan club, sports club). They share the modules underneath: members, news, events and fees.
-
 ## ADR-004: Product names are working names
 
 Every product name is a working name and may change; the brand is chosen later. The product's id is the stable key and never changes, so code and links use the id.
-
-## ADR-005: Health data in my-health
-
-`my-health` covers wellness only: data that users enter about themselves, with no diagnoses or medical records. A data protection impact assessment is done before the pilot.
 
 ## ADR-006: One shared legal pack
 
@@ -33,7 +21,7 @@ Households pay through a merchant of record, which handles EU VAT; companies and
 
 ## ADR-008: Invoicing: who issues which invoice
 
-A SaaS product never issues Trislab's invoices: at the end of a tenant's billing period it sends a usage statement to `trislab-billing-hub`, and shows the bill it gets back. A tenant's invoices to its own clients come from the `invoice-documents` module; `construction` issues its own that way. The two stay apart.
+A SaaS product never issues Trislab's invoices: at the end of a tenant's billing period it sends a usage statement to Trislab's billing app, and shows the bill it gets back. A tenant's invoices to its own clients come from the `invoice-documents` module. The two stay apart.
 
 ## ADR-009: Every sold or public product has a presentation page in its own web app
 
@@ -114,10 +102,6 @@ Visitor analytics on a website are off by default. A site can turn on Plausible 
 ## ADR-028: Image optimisation on websites, webapps and SaaS products
 
 Websites optimise images at build time with Astro (AVIF and WebP, several widths). Images that people upload in webapps and SaaS products are resized at the edge with Cloudflare Image Transformations.
-
-## ADR-029: Start Project submissions arrive as pull requests
-
-A confirmed Start Project submission arrives in Trislab's private records as a pull request with the answers in a file. Trislab reviews and merges it.
 
 ## ADR-030: One delivery process from idea to live
 
