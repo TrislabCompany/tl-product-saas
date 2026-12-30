@@ -3,7 +3,7 @@ milestone: m1
 title: Node 26 and product docs
 steps: [0.1.7, 0.1.12]
 fixes: []
-decisions: [D-17, D-40]
+decisions: [ADR-030, ADR-023]
 ---
 
 # M1 Node 26 and product docs

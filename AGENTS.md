@@ -71,6 +71,9 @@ A **multi-tenant modular monolith** (Vertical Slice Architecture) backend with t
 
 ## Repo map
 
+The constraints every change stays within (security, privacy, cost, budgets, accessibility, versions) are on one page:
+[`docs/constraints.md`](docs/constraints.md).
+
 | Path | What |
 | ------ | ------ |
 | `src/Host/App.Api` | The host. `Program.cs` registers tenancy (`AddTrislabTenancy(t => t.UseMultitenant())`, `UseTrislabTenancy()`) and every module. `Platform/PlatformConfiguration.cs` maps the platform's settings onto options. |
