@@ -77,6 +77,21 @@ paths:
   - { path: .agents/skills/finish-step/**, ownership: platform }
   - { path: .agents/skills/milestone-spec/**, ownership: platform }
   - { path: .agents/skills/uat/**, ownership: platform }
+  - { path: .claude/agents/accessibility-reviewer.md, ownership: platform }
+  - { path: .claude/agents/architect.md, ownership: platform }
+  - { path: .claude/agents/builder-*.md, ownership: platform }
+  - { path: .claude/agents/data-reviewer.md, ownership: platform }
+  - { path: .claude/agents/lane-agent.md, ownership: platform }
+  - { path: .claude/agents/orchestrator.md, ownership: platform }
+  - { path: .claude/agents/test-author.md, ownership: platform }
+  - { path: .claude/skills/build-task/**, ownership: platform }
+  - { path: .claude/skills/fix-ci/**, ownership: platform }
+  - { path: .claude/skills/run-lane/**, ownership: platform }
+  - { path: .agents/skills/build-task/**, ownership: platform }
+  - { path: .agents/skills/fix-ci/**, ownership: platform }
+  - { path: .agents/skills/run-lane/**, ownership: platform }
+  # The MCP servers of the kits; a product may add its own.
+  - { path: .mcp.json, ownership: shared }
 
   # The platform's part: the same in every product repository, never edited there.
   # The workflows call the platform's reusable workflows; the release process rests on them.
