@@ -67,10 +67,6 @@ The framework uses Finbuckle 11 for tenancy, with EF Core 11 and the matching Np
 
 SaaS products and webapps send their e-mail with Azure Communication Services Email, in the EU, through the framework's mail building block.
 
-## ADR-020: AI and OCR provider
-
-Receipts are read with Azure AI Document Intelligence and recommendations come from Azure OpenAI, both in an EU region.
-
 ## ADR-021: Environments: local first, then its own sandbox, then production
 
 Trislab owns every SaaS product. It is built and accepted locally; an Azure environment is created only when it is mature and Trislab says go. It then runs in its own sandbox at `dev-<product>.trislab.com` for user acceptance, and moves to production only after Trislab approves that.
