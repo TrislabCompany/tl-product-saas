@@ -3,7 +3,7 @@ milestone: m2
 title: The starter takes the framework's next features
 steps: [0.2.1, 0.2.6, 0.2.7, 0.2.8, 0.2.9]
 fixes: []
-decisions: [ADR-011, ADR-009, ADR-010]
+decisions: [ADR-023, ADR-011, ADR-009, ADR-010]
 ---
 
 # M2 The starter takes the framework's next features
