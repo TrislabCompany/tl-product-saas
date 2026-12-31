@@ -2,6 +2,8 @@
 
 The starter of every Trislab SaaS product, and the multi-tenant test app of the framework.
 
+What it lets people do, without the technical detail: [docs/product/](docs/product/README.md).
+
 It is a thin multi-tenant host on the packages of [`tl-framework`](https://github.com/TrislabCompany/tl-framework): a .NET 11 API, a migrator, an Aspire AppHost and two React apps (`clients/admin` for the product admin, `clients/dashboard` for the tenant), in English and Slovenian. It holds no framework code: the building blocks, the modules and the React UI are packages at one version, `TrislabFrameworkVersion` in `src/Directory.Packages.props`.
 
 ## What is in it
