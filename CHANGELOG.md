@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/TrislabCompany/tl-product-saas/compare/template-saas/v0.3.1...template-saas/v0.3.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **scripts:** init-repo-setup drops the rule paths of the samples that are gone ([#135](https://github.com/TrislabCompany/tl-product-saas/issues/135)) ([b2a27dd](https://github.com/TrislabCompany/tl-product-saas/commit/b2a27dd95f9e11f2db4c86dd436ba4718c9aba61))
+
 ## [0.3.1](https://github.com/TrislabCompany/tl-product-saas/compare/template-saas/v0.3.0...template-saas/v0.3.1) (2026-12-25)
 
 
