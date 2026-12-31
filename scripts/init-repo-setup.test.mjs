@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, matchesGlob, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -108,6 +108,24 @@ function walk(dir, base = dir) {
   });
 }
 
+/** No path of a coding rule points at nothing. A line with a comment (a product's own modules) may match no file yet. */
+function assertRulePathsMatch(dir) {
+  const all = walk(dir);
+  for (const f of all.filter((x) => x.startsWith('.claude/rules/'))) {
+    const front = readFileSync(join(dir, f), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+    for (const [, glob] of front.matchAll(/^[ \t]*- "([^"]+)"[ \t]*\r?$/gm)) {
+      assert.ok(all.some((x) => matchesGlob(x, glob)), `${f}: the path ${glob} matches no file`);
+    }
+  }
+}
+
+test('init-repo-setup keeps only the rule paths of the samples that stay', { timeout: 180_000 }, (t) => {
+  const dir = copyOfRepository(t);
+  init(dir, 'Tickets');
+  assertRulePathsMatch(dir);
+  assert.match(readFileSync(join(dir, '.claude/rules/security.md'), 'utf8'), /"src\/Samples\/\*\*"/);
+});
+
 test('init-repo-setup gives the copy its own identity and leaves no name of the starter', { timeout: 180_000 }, (t) => {
   const dir = copyOfRepository(t);
   const out = init(dir, 'Files,Notifications');   // pwsh -File passes the list as one string
@@ -170,6 +188,10 @@ test('init-repo-setup gives the copy its own identity and leaves no name of the 
   }
   assert.doesNotMatch(read('scripts/README.md'), /init-repo-setup/);
   assert.doesNotMatch(read('docs/modules.md'), /init-repo-setup/);
+
+  // With no sample kept, no coding rule names one.
+  assertRulePathsMatch(dir);
+  for (const f of walk(dir).filter((x) => x.startsWith('.claude/rules/'))) assert.doesNotMatch(read(f), /^[ \t]*- "src\/Samples\//m, f);
 
   // Every relative link of the top documents resolves.
   for (const f of ['README.md', 'AGENTS.md', 'scripts/README.md', ...walk(join(dir, 'docs')).filter((x) => x.endsWith('.md')).map((x) => `docs/${x}`)]) {
