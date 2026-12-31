@@ -32,6 +32,8 @@ name: ci
 
 on:
   pull_request:
+  # The merge queue: every part is built and tested on the commit that would land.
+  merge_group:
   push:
     branches: [main]
 
