@@ -2,7 +2,7 @@
 
 This page says what the starter's users can do on the first day. It is for people who use, sell or decide about a product made from it. A product rewrites this page for itself. Every pull request that changes what a user can see updates it. How it works is in [the other pages](../modules.md).
 
-**Status:** the starter is not deployed anywhere. A product made from it keeps only the features it chooses.
+The starter can be deployed to the Trislab sandbox to show it, with demo data only. A product made from it keeps only the features it chooses.
 
 ## What it is
 

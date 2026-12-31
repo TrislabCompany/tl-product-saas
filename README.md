@@ -18,7 +18,7 @@ It is a thin multi-tenant host on the packages of [`tl-framework`](https://githu
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template`; the skills are in `.agents/skills/` |
 | CI | `ci / ci`: the tests, the integration tests, the lint of both apps, the image builds, Trivy, and the smoke test: the app starts, migrates and seeds in multi-tenant mode |
 
-It is not deployed anywhere. Each framework release passes `ci / ci`, the smoke test included, here before any product takes it.
+It can be deployed to the Trislab sandbox, with demo data only, for demos and to check the deploy process. The gate for an upgrade of the framework or the platform is `ci / ci`, the smoke test included: each one passes it here before any product takes it.
 
 ## Run it
 
