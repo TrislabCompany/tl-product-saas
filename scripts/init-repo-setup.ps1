@@ -22,7 +22,8 @@
       references, the solution folders and the dashboard's menu, pages and texts without it;
     - a sample's folder in src/Samples, its integration tests, its pages, API calls and catalogs in clients/dashboard,
       and its coding rule;
-    - when no sample is kept, src/Samples itself.
+    - when no sample is kept, src/Samples itself;
+    - every `paths:` line of a coding rule that names src/Samples and no longer matches a file.
   Every tag of a module that is kept is stripped, so no tag is left in the product. A framework module's pages in the
   two front ends stay: delete them by hand, as docs/modules.md section 3 says.
 
@@ -409,6 +410,23 @@ for (const lang of ['en-US', 'sl-SI']) {
 Edit-Text 'clients/dashboard/tests/auth/login.spec.ts' 'with the multi-tenant starter caption' 'with the product caption'
 Edit-Text 'clients/dashboard/tests/auth/login.spec.ts' 'page\.getByText\(/Multi-tenant SaaS starter/i\)' "page.getByText(`"$Description`")"
 Edit-Text 'clients/dashboard/tests/auth/login.spec.ts' '"Multi-tenant SaaS starter" caption' "`"$Description`" caption"
+
+# ---- the rule paths of the samples that are gone -------------------------------------------------------------------
+if (-not $DryRun) {
+  $samples = @(if (Test-Path 'src/Samples') {
+      Get-ChildItem 'src/Samples' -Recurse -File | Where-Object { $_.FullName -notmatch $skip } |
+        ForEach-Object { [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/') }
+    })
+  foreach ($rule in Get-ChildItem '.claude/rules' -Recurse -File -Filter '*.md') {
+    $text = [System.IO.File]::ReadAllText($rule.FullName)
+    $new = [regex]::Replace($text, '(?m)^[ \t]*- "(?<glob>src/Samples/[^"]*)"\r?\n', {
+        param($m)
+        $re = '^' + [regex]::Escape($m.Groups['glob'].Value).Replace('\*\*/', '(?:.*/)?').Replace('\*\*', '.*').Replace('\*', '[^/]*') + '$'
+        if ($samples | Where-Object { $_ -cmatch $re }) { $m.Value } else { '' }
+      })
+    if ($new -cne $text) { [System.IO.File]::WriteAllText($rule.FullName, $new, $utf8) }
+  }
+}
 
 # ---- what only the template needs ---------------------------------------------------------------------------------
 if (Test-Path 'template-manifest.yaml') {

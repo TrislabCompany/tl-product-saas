@@ -5,7 +5,8 @@ paths:
   - "src/Modules/**/Persistence/**"  # a product's own modules
   - "src/Modules/**/Domain/**"  # a product's own modules
   - "src/Samples/**/Domain/**"
-  - "src/**/Migrations/**"
+  - "src/Modules/**/Migrations/**"  # a product's own modules
+  - "src/Samples/**/Migrations/**"
   - "src/Host/App.DbMigrator/**"
 ---
 
